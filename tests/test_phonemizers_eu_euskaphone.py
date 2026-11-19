@@ -43,6 +43,14 @@ class TestEuskaphoneOwnsNormalize(unittest.TestCase):
         self.assertTrue(inputs, "euskaphone was never called")
         return phonemes, " ".join(inputs)
 
+    def test_an_ordinal_before_a_lowercase_word_stays_in_its_sentence(self):
+        text = "XX. mendean 1990. urtean jaio zen."
+        with mock.patch.object(EuskaphonePhonemizer, "phonemize_string", return_value="a") as call:
+            self._phonemes(self._frontend(lambda text, lang: text), text)
+        pieces = [args[0] for args, _ in call.call_args_list]
+        self.assertEqual(len(pieces), 1, pieces)
+        self.assertIn("XX. mendean 1990. urtean", pieces[0])
+
     def test_normalizer_hook_is_not_called(self):
         calls = []
         frontend = self._frontend(lambda text, lang: calls.append((text, lang)) or text)
