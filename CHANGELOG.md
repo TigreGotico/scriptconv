@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a192](https://github.com/TigreGotico/scriptconv/tree/0.0.4a192) (2026-11-28)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a191...0.0.4a192)
+
+**Merged pull requests:**
+
+- docs: add the agent hint after the README title [\#507](https://github.com/TigreGotico/scriptconv/pull/507) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a191](https://github.com/TigreGotico/scriptconv/tree/0.0.4a191) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a190...0.0.4a191)
@@ -362,17 +370,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a140...0.0.4a141)
 
-**Merged pull requests:**
-
-- fix: Shami reads the emphatics that espeak-ng writes with a bridge below [\#384](https://github.com/TigreGotico/scriptconv/pull/384) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.4a140](https://github.com/TigreGotico/scriptconv/tree/0.0.4a140) (2026-11-22)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a139...0.0.4a140)
-
-**Merged pull requests:**
-
-- fix: cap tokenizers below 1.0 in the he extra [\#385](https://github.com/TigreGotico/scriptconv/pull/385) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a139](https://github.com/TigreGotico/scriptconv/tree/0.0.4a139) (2026-11-22)
 
