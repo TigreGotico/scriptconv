@@ -13,7 +13,10 @@ see: index.md, backends.md, phonemizers.md
 The core installs with no dependencies. Each capability is an extra. Some
 extras install scriptconv-copyleft or scriptconv-nonfree: see
 [Licensing](#licensing). [backends.md](backends.md) names the extra
-of each phonemizer backend.
+of each phonemizer backend. `detect_script`, `convert` and `strip` need no
+extra. `phonemize` needs the extra of its backend, for example
+`pt-phonemizers` for tugaphone. Each of these calls is also a command of
+`python -m scriptconv` ([graph.md](graph.md#cli)).
 
 | Extra | Enables |
 |---|---|

@@ -4,10 +4,10 @@
 
 <!-- agent-hint
 covers: what scriptconv is, how to install it, a quickstart, and links to the docs
-source: scriptconv/__init__.py, scriptconv/frontend.py, pyproject.toml
+source: `__all__` in scriptconv/__init__.py, scriptconv/frontend.py, scriptconv/phonemizers/registry.py, scriptconv/phonemizers/_moved.py, pyproject.toml
 generated: no
 verify: python scripts/check_doc_page.py README.md
-see: docs/index.md
+see: docs/index.md, docs/stack.md, docs/reference.md, AGENTS.md
 -->
 
 **Every way text is written, and every path between them.**
@@ -17,14 +17,6 @@ see: docs/index.md
 [![PyPI version](https://img.shields.io/pypi/v/scriptconv.svg)](https://pypi.org/project/scriptconv/)
 
 </div>
-
-<!-- agent-hint
-covers: what scriptconv does, the quickstart, and the documentation pages
-source: `__all__` in scriptconv/__init__.py, scriptconv/phonemizers/registry.py, scriptconv/phonemizers/_moved.py, pyproject.toml
-generated: no
-verify: python scripts/check_doc_page.py README.md
-see: docs/index.md, docs/stack.md, docs/reference.md, AGENTS.md
--->
 
 scriptconv tells you which representation a text is in, converts it to
 another representation, and phonemizes it. It covers scripts (Cyrillic,
@@ -54,10 +46,6 @@ convert("HH AH0 L OW1", "arpa", "ipa")    # 'həloʊ'
 strip("مُحَمَّد", "tashkeel")               # 'محمد'
 phonemize("Olá mundo", "pt")              # 'ɔˈla ˈmũdu'
 ```
-
-The first three calls need no extra. The last one needs the extra of its
-backend, here `pt-phonemizers` for tugaphone. Every call is also a command
-of `python -m scriptconv` ([docs/graph.md](docs/graph.md#cli)).
 
 ## Documentation
 
