@@ -2,6 +2,14 @@
 
 # scriptconv
 
+<!-- agent-hint
+covers: what scriptconv is, how to install it, a quickstart, and links to the docs
+source: scriptconv/__init__.py, scriptconv/frontend.py, pyproject.toml
+generated: no
+verify: python scripts/check_doc_page.py README.md
+see: docs/index.md
+-->
+
 **Every way text is written, and every path between them.**
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
