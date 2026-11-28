@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a191](https://github.com/TigreGotico/scriptconv/tree/0.0.4a191) (2026-11-28)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a190...0.0.4a191)
+
+**Merged pull requests:**
+
+- ci: add docs standard check [\#505](https://github.com/TigreGotico/scriptconv/pull/505) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a190](https://github.com/TigreGotico/scriptconv/tree/0.0.4a190) (2026-11-27)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a189...0.0.4a190)
@@ -357,7 +365,6 @@
 **Merged pull requests:**
 
 - fix: Shami reads the emphatics that espeak-ng writes with a bridge below [\#384](https://github.com/TigreGotico/scriptconv/pull/384) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: join sentences with the space that the text writes [\#382](https://github.com/TigreGotico/scriptconv/pull/382) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a140](https://github.com/TigreGotico/scriptconv/tree/0.0.4a140) (2026-11-22)
 
