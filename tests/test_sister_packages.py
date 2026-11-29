@@ -39,7 +39,7 @@ COPYLEFT = {Phonemizer.ESPEAK, Phonemizer.TRANSPHONE, Phonemizer.MISAKI, Phonemi
             Phonemizer.MISAKI_VI, Phonemizer.COTOVIA, Phonemizer.AHOTTS, Phonemizer.G2PFA,
             Phonemizer.PYKAKASI, Phonemizer.G2PK, Phonemizer.KOG2PK,
             Phonemizer.ESPEAK_LT_ACCENT, Phonemizer.HEBREW_IPA,
-            Phonemizer.OPENJTALK_PROSODY, Phonemizer.TLTK}
+            Phonemizer.OPENJTALK_PROSODY, Phonemizer.TLTK, Phonemizer.PAWP}
 NONFREE = {Phonemizer.MANTOQ, Phonemizer.HALABI, Phonemizer.IQRA, Phonemizer.VIPHONEME,
            Phonemizer.AFRICA_G2P, Phonemizer.GHANA_G2P}
 MOVED_MEMBERS = sorted(COPYLEFT | NONFREE, key=lambda m: m.value)
@@ -57,6 +57,9 @@ def _extras():
 
 @pytest.mark.parametrize("member", MOVED_MEMBERS)
 def test_the_registry_imports_the_class_from_its_sister_package(member):
+    if member is Phonemizer.PAWP:
+        # no published scriptconv-copyleft holds pawp yet
+        pytest.importorskip("scriptconv_copyleft.phonemizers.pawp")
     cls = get_phonemizer_class(member)
     assert cls.__module__.split(".")[0] == _package(member)
     assert cls.__name__ == PHONEMIZER_REGISTRY[member][1]

@@ -39,7 +39,7 @@ class TestEnums(unittest.TestCase):
         self.assertEqual(Phonemizer.HEBREW_IPA.value, "hebrew_ipa")
         self.assertEqual(Phonemizer.OPENJTALK_PROSODY.value, "openjtalk_prosody")
         self.assertEqual(Phonemizer.TLTK.value, "tltk")
-        self.assertEqual(len(list(Phonemizer)), 59)  # +HALABI, +IQRA, +GHANA_G2P, +PHONETISAURUS, +MATOUB_KAB, +DIZIONE, +G2PW, +F5TTS_CHAR, +F5TTS_PINYIN, +LEOKANI, +KOLOKWA, +ESPEAK_LT_ACCENT, +HEBREW_IPA, +OPENJTALK_PROSODY, +TLTK, +NEMO_IPA
+        self.assertEqual(len(list(Phonemizer)), 60)  # +PAWP, +HALABI, +IQRA, +GHANA_G2P, +PHONETISAURUS, +MATOUB_KAB, +DIZIONE, +G2PW, +F5TTS_CHAR, +F5TTS_PINYIN, +LEOKANI, +KOLOKWA, +ESPEAK_LT_ACCENT, +HEBREW_IPA, +OPENJTALK_PROSODY, +TLTK, +NEMO_IPA
         self.assertEqual(len(list(Alphabet)), 24)  # incl. HALABI, VOSK, AFRICA_G2P, MISAKI
 
 
