@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a194](https://github.com/TigreGotico/scriptconv/tree/0.0.4a194) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a193...0.0.4a194)
+
+**Merged pull requests:**
+
+- fix: map kab, rif and zgh in lang\_to\_script [\#512](https://github.com/TigreGotico/scriptconv/pull/512) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a193](https://github.com/TigreGotico/scriptconv/tree/0.0.4a193) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a192...0.0.4a193)
@@ -354,10 +362,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a144...0.0.4a145)
 
-**Merged pull requests:**
-
-- fix\(frontend\): no casing for a backend that owns normalize [\#390](https://github.com/TigreGotico/scriptconv/pull/390) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.4a144](https://github.com/TigreGotico/scriptconv/tree/0.0.4a144) (2026-11-22)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a143...0.0.4a144)
@@ -365,10 +369,6 @@
 ## [0.0.4a143](https://github.com/TigreGotico/scriptconv/tree/0.0.4a143) (2026-11-22)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a142...0.0.4a143)
-
-**Merged pull requests:**
-
-- feat: FrontendConfig.phonemizer\_lang, a backend language apart from the text language [\#389](https://github.com/TigreGotico/scriptconv/pull/389) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a142](https://github.com/TigreGotico/scriptconv/tree/0.0.4a142) (2026-11-22)
 
