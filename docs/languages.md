@@ -39,10 +39,10 @@ espeak-ng has no voice for `kab` or `mwr`.
 | `de-DE` | `orthography2ipa` | `o2i` | `Latn` | [o2i scoreboard](https://github.com/TigreGotico/orthography2ipa/blob/dev/docs/evaluation/generated/scoreboard.md) |
 | `nl-NL` | `orthography2ipa` | `o2i` | `Latn` | [o2i scoreboard](https://github.com/TigreGotico/orthography2ipa/blob/dev/docs/evaluation/generated/scoreboard.md) |
 | `da-DK` | `orthography2ipa` | `o2i` | `Latn` | [o2i scoreboard](https://github.com/TigreGotico/orthography2ipa/blob/dev/docs/evaluation/generated/scoreboard.md) |
-| `kab` | `orthography2ipa` | `o2i` | not in the map ([#494](https://github.com/TigreGotico/scriptconv/issues/494)) | [o2i scoreboard](https://github.com/TigreGotico/orthography2ipa/blob/dev/docs/evaluation/generated/scoreboard.md) |
+| `kab` | `orthography2ipa` | `o2i` | `Latn` | [o2i scoreboard](https://github.com/TigreGotico/orthography2ipa/blob/dev/docs/evaluation/generated/scoreboard.md) |
 | `hi-IN` | `orthography2ipa` | `o2i` | `Deva` | [o2i scoreboard](https://github.com/TigreGotico/orthography2ipa/blob/dev/docs/evaluation/generated/scoreboard.md) |
 | `bn-IN` | `orthography2ipa` | `o2i` | `Beng` | [o2i scoreboard](https://github.com/TigreGotico/orthography2ipa/blob/dev/docs/evaluation/generated/scoreboard.md) |
-| `mwr` | unsupported: `orthography2ipa` returns no phonemes | `o2i` | not in the map ([#494](https://github.com/TigreGotico/scriptconv/issues/494)) | none |
+| `mwr` | unsupported: `orthography2ipa` returns no phonemes | `o2i` | `Deva` | none |
 <!-- languages:end -->
 
 Run `python scripts/backend_table.py --write` to write the table again after
