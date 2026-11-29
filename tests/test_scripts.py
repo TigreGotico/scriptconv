@@ -159,6 +159,7 @@ def test_lang_to_script_unknown():
     ("kab-DZ", "Latn"),
     ("rif", "Latn"),     # rif_Latn_MA
     ("zgh", "Tfng"),     # zgh_Tfng_MA
+    ("mwr", "Deva"),     # mwr_Deva_IN, CLDR 48 likelySubtags.xml
 ])
 def test_lang_to_script_extended(lang, expected):
     assert lang_to_script(lang) == expected
