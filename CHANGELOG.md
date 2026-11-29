@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a193](https://github.com/TigreGotico/scriptconv/tree/0.0.4a193) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a192...0.0.4a193)
+
+**Merged pull requests:**
+
+- feat: pawp registry row for the PAWP-TTS frontend [\#510](https://github.com/TigreGotico/scriptconv/pull/510) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a192](https://github.com/TigreGotico/scriptconv/tree/0.0.4a192) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a191...0.0.4a192)
