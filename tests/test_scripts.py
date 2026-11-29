@@ -154,6 +154,11 @@ def test_lang_to_script_unknown():
     ("ce", "Cyrl"),   # Chechen
     # Hebrew
     ("he", "Hebr"),
+    # Berber, from CLDR 48 likelySubtags.xml
+    ("kab", "Latn"),     # kab_Latn_DZ
+    ("kab-DZ", "Latn"),
+    ("rif", "Latn"),     # rif_Latn_MA
+    ("zgh", "Tfng"),     # zgh_Tfng_MA
 ])
 def test_lang_to_script_extended(lang, expected):
     assert lang_to_script(lang) == expected
