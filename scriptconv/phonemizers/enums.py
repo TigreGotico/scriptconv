@@ -76,6 +76,7 @@ class Phonemizer(str, Enum):
     PHONIKUD = "phonikud"  # hebrew
     HEBREW_IPA = "hebrew_ipa"  # hebrew — IPA with stress from text that carries niqqud
     TLTK = "tltk"  # thai — TLTK IPA with a tone digit per syllable
+    PAWP = "pawp"  # nepali and english — the PAWP-TTS frontend, with a language per token
     MANTOQ = "mantoq"  # arabic — the mantoq wrapper around Halabi's Arabic-Phonetiser
     HALABI = "halabi"  # arabic — raw Halabi Arabic-Phonetiser, no diacritizer (vowelized input only)
     IQRA = "iqra"  # arabic — Halabi phonetiser output post-processed to the IqraEval phoneme_ref convention

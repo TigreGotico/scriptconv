@@ -29,8 +29,9 @@ FLOOR = {"scriptconv-copyleft": Version("0.1.2a1"), "scriptconv-nonfree": Versio
 # 0.1.2a1 installs pyopenjtalk, the module that the openjtalk backend refuses.
 # 0.2.0a1 holds the Lithuanian pitch-accent backend of the espeak extra. 0.3.0a1
 # holds hebrew_ipa, openjtalk_prosody and tltk, the backends of the he,
-# ja-phonemizers and th extras.
-EXTRA_FLOOR = {"misaki": Version("0.2.0a1"), "espeak": Version("0.2.0a1"),
+# ja-phonemizers and th extras. 0.5.0a1 holds pawp, the PAWP-TTS backend of the
+# espeak extra.
+EXTRA_FLOOR = {"misaki": Version("0.2.0a1"), "espeak": Version("0.5.0a1"),
                "he": Version("0.3.0a1"), "ja-phonemizers": Version("0.3.0a1"),
                "th": Version("0.3.0a1")}
 
@@ -39,7 +40,7 @@ COPYLEFT = {Phonemizer.ESPEAK, Phonemizer.TRANSPHONE, Phonemizer.MISAKI, Phonemi
             Phonemizer.MISAKI_VI, Phonemizer.COTOVIA, Phonemizer.AHOTTS, Phonemizer.G2PFA,
             Phonemizer.PYKAKASI, Phonemizer.G2PK, Phonemizer.KOG2PK,
             Phonemizer.ESPEAK_LT_ACCENT, Phonemizer.HEBREW_IPA,
-            Phonemizer.OPENJTALK_PROSODY, Phonemizer.TLTK}
+            Phonemizer.OPENJTALK_PROSODY, Phonemizer.TLTK, Phonemizer.PAWP}
 NONFREE = {Phonemizer.MANTOQ, Phonemizer.HALABI, Phonemizer.IQRA, Phonemizer.VIPHONEME,
            Phonemizer.AFRICA_G2P, Phonemizer.GHANA_G2P}
 MOVED_MEMBERS = sorted(COPYLEFT | NONFREE, key=lambda m: m.value)
