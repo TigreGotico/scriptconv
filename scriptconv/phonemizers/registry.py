@@ -85,6 +85,7 @@ PHONEMIZER_REGISTRY: Dict[Phonemizer, Tuple[str, str, Optional[str]]] = {
     _P.ARBTOK: (f"{_BASE}.ar", "ArbtokPhonemizer", "ar-phonemizers"),
     _P.SHAMI: (f"{_BASE}.shami", "ShamiPhonemizer", "shami"),
     _P.VOSK: (f"{_BASE}.ru", "VoskPhonemizer", "phonemizers"),
+    _P.TINYVOCA_RU: (f"{_BASE}.tinyvoca_ru", "TinyVocaRuPhonemizer", "stress"),
 }
 
 

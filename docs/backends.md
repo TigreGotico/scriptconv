@@ -108,6 +108,7 @@ last column names each language whose explicit default chain holds the backend.
 | `f5tts_char` | `F5TTSCharPhonemizer` | `phonemizers` | scriptconv |  |
 | `f5tts_pinyin` | `F5TTSPinyinPhonemizer` | `zh-phonemizers` | scriptconv |  |
 | `vosk` | `VoskPhonemizer` | `phonemizers` | scriptconv | `ru` |
+| `tinyvoca_ru` | `TinyVocaRuPhonemizer` | `stress` | scriptconv |  |
 | `shami` | `ShamiPhonemizer` | `shami` | scriptconv |  |
 | `arbtok` | `ArbtokPhonemizer` | `ar-phonemizers` | scriptconv | `ar` |
 | `euskaphone` | `EuskaphonePhonemizer` | `eu` | scriptconv | `eu` |
