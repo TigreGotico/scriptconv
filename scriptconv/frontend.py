@@ -468,8 +468,9 @@ def _join(pieces: Iterable[_Piece], space: Segment) -> _Piece:
     for piece in pieces:
         if not piece.phonemes:
             continue
-        if joined.phonemes and piece.spaced and not (
-                joined.ends_in_token or joined.phonemes[-1] == space.phonemes[0]):
+        last = joined.phonemes[-1] if joined.phonemes else None
+        if last is not None and piece.spaced and last != space.phonemes[0] and not (
+                joined.ends_in_token and last not in _CLAUSE_TOKENS):
             joined.add(space.phonemes, space.streams)
         joined.add(piece.phonemes, piece.streams)
         joined.bounds = joined.bounds or piece.bounds

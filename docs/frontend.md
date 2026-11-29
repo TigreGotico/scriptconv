@@ -148,9 +148,9 @@ Stages(chunk="word")  # ValueError: chunk 'word' is not one of 'sentence', 'clau
 The stage order is the same at every size: the frontend reads the whole text
 first, then cuts it into sentences, and a chunk is a sentence, a clause, the
 sentences of a paragraph, or every sentence. One rule joins two pieces at every
-size, the rule of the clause tokens: a piece that ends in a clause symbol, or
-in a space, joins the next one with no space, and any other piece takes one
-space. Inside a sentence, a clause symbol with another clause after it takes
+size: a piece that ends in a space joins the next one with no space, and any
+other piece, also one that ends in a clause symbol, takes one space where the
+text writes whitespace between the two pieces. Inside a sentence, a clause symbol with another clause after it takes
 a space after it, as `olá, ` below shows. No chunk starts with a space. So the
 chunks of every size, joined by this rule, are the result of
 `phonemize_flat`, and at `NONE` size the one chunk is that result:
@@ -160,9 +160,9 @@ frontend = TextFrontend(FrontendConfig("pt", Phonemizer.GRAPHEMES, keep_punctuat
 text = "Olá, tudo bem? Sim.\n\nAté logo."
 [''.join(c) for c in frontend.phonemize(text)]                             # ['olá, tudo bem?', 'sim.', 'até logo.']
 [''.join(c) for c in frontend.phonemize(text, Stages(chunk="clause"))]     # ['olá, ', 'tudo bem?', 'sim.', 'até logo.']
-[''.join(c) for c in frontend.phonemize(text, Stages(chunk="paragraph"))]  # ['olá, tudo bem?sim.', 'até logo.']
-[''.join(c) for c in frontend.phonemize(text, Stages(chunk="none"))]       # ['olá, tudo bem?sim.até logo.']
-''.join(frontend.phonemize_flat(text))                                      # 'olá, tudo bem?sim.até logo.'
+[''.join(c) for c in frontend.phonemize(text, Stages(chunk="paragraph"))]  # ['olá, tudo bem? sim.', 'até logo.']
+[''.join(c) for c in frontend.phonemize(text, Stages(chunk="none"))]       # ['olá, tudo bem? sim. até logo.']
+''.join(frontend.phonemize_flat(text))                                      # 'olá, tudo bem? sim. até logo.'
 ```
 
 The examples show each chunk as a string. The frontend cuts the normalised

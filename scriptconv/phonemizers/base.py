@@ -76,32 +76,30 @@ _TEXT_METHODS = ("phonemize_string", "phonemize_to_list", "phonemize", "phonemiz
 def join_sentences(sentences: Iterable[List[str]], keep_punctuation: bool = True) -> List[str]:
     """Per-sentence phonemes joined into one flat training stream, as Piper flattens them.
 
-    A sentence that ends in a clause symbol (with *keep_punctuation*) or in a
-    space joins the next one directly; any other sentence takes one space
-    before the next. No sentence starts with a space. This function does not
-    see the text, so it adds the space even where the text writes none, as
-    after Chinese ``。``; :meth:`BasePhonemizer.phonemize_to_list` reads the
-    text and does not. A phoneme written with a clause symbol's character,
-    such as ``":"`` for vowel length, counts as that symbol here.
+    A sentence that ends in a space joins the next one directly; any other
+    sentence, also one that ends in a clause symbol, takes one space before
+    the next. No sentence starts with a space. This function does not see the
+    text, so it adds the space even where the text writes none, as after
+    Chinese ``。``; :meth:`BasePhonemizer.phonemize_to_list` reads the text
+    and does not. *keep_punctuation* does not change the join.
     """
-    return _join((sentence, keep_punctuation and bool(sentence)
-                  and sentence[-1] in _CLAUSE_TOKENS, True) for sentence in sentences)
+    return _join((sentence, True) for sentence in sentences)
 
 
-def _join(sentences: Iterable[Tuple[List[str], bool, bool]]) -> List[str]:
-    """``(phonemes, ends_in_token, spaced)`` sentences joined by the rule of :func:`join_sentences`.
+def _join(sentences: Iterable[Tuple[List[str], bool]]) -> List[str]:
+    """``(phonemes, spaced)`` sentences joined by the rule of :func:`join_sentences`.
 
     *spaced* tells whether the text writes whitespace before the sentence; without it no space is added.
     """
     phonemes: List[str] = []
     joins = True
-    for sentence, ends_in_token, spaced in sentences:
+    for sentence, spaced in sentences:
         if not sentence:
             continue
         if spaced and not joins:
             phonemes.append(" ")
         phonemes.extend(sentence)
-        joins = ends_in_token or sentence[-1] == " "
+        joins = sentence[-1] == " "
     return phonemes
 
 
@@ -410,9 +408,9 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
         if self.normalizer is not None:
             text = self.normalizer(text, lang)
         if self._keeps_punctuation():
-            yield from (phonemes for phonemes, _, _ in self._punctuated_sentences(text, lang))
+            yield from (phonemes for phonemes, _ in self._punctuated_sentences(text, lang))
         else:
-            yield from (phonemes for phonemes, _, _ in self._bare_sentences(text, lang))
+            yield from (phonemes for phonemes, _ in self._bare_sentences(text, lang))
 
     def phonemize_segments(self, text: str, lang: str) -> Iterator[Segment]:
         """The segments of *text* in reading order.
@@ -479,7 +477,7 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
             if eos or (question_semicolon and punct == ";"):
                 phonemes = join_sentences(sentence, keep_punctuation=False)
                 # the gap is searched only for a sentence with phonemes, so each character is read once
-                yield phonemes, False, bool(phonemes and _WHITESPACE.search(text, end, word))
+                yield phonemes, bool(phonemes and _WHITESPACE.search(text, end, word))
                 if phonemes:
                     end = cursor
                 sentence = []
@@ -512,7 +510,6 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
             start = text.find(sentence, cursor)
             cursor = start + len(sentence)
             phonemes: List[str] = []
-            ends_in_token = False
             for clause, mark in split_clauses(sentence):
                 clause = (clause.strip() if "normalize" in self.owned_stages
                           else self.remove_punctuation(clause))
@@ -526,14 +523,13 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
                 if phonemes and phonemes[-1] != " ":
                     phonemes.append(" ")
                 phonemes.extend(clause_phonemes)
-                ends_in_token = bool(mark)
                 if mark:
                     phonemes.append(mark)
                     if mark in _PAUSE_PUNCTUATION:
                         phonemes.append(" ")
             if phonemes:
                 word = start + _WORDLESS_START.match(sentence).end()
-                yield phonemes, ends_in_token, bool(_WHITESPACE.search(text, end, word))
+                yield phonemes, bool(_WHITESPACE.search(text, end, word))
                 end = cursor
 
     @classmethod
