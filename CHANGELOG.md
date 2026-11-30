@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a195](https://github.com/TigreGotico/scriptconv/tree/0.0.4a195) (2026-11-30)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a194...0.0.4a195)
+
+**Merged pull requests:**
+
+- test: require scriptconv-copyleft 0.5.0a1 and run the pawp tests without a skip [\#516](https://github.com/TigreGotico/scriptconv/pull/516) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a194](https://github.com/TigreGotico/scriptconv/tree/0.0.4a194) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a193...0.0.4a194)
