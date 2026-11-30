@@ -316,21 +316,13 @@ class TestFrontendRevision:
         assert TextFrontend(config, backend).identity().differs_from(current) == ("revision",)
 
 
-def _skip_unpublished(member):
-    if member is Phonemizer.PAWP:
-        # no published scriptconv-copyleft holds pawp yet
-        pytest.importorskip("scriptconv_copyleft.phonemizers.pawp")
-
-
 class TestDeclarations:
     @pytest.mark.parametrize("member", list(Phonemizer))
     def test_owned_stages_match_the_contract_table(self, member):
-        _skip_unpublished(member)
         assert get_phonemizer_class(member).owned_stages == frozenset(OWNED.get(member, ()))
 
     @pytest.mark.parametrize("member", [m for m in Phonemizer if m not in IN_TREE])
     def test_engine_distribution_comes_from_the_extra(self, member):
-        _skip_unpublished(member)
         declared = get_phonemizer_class(member).engine_distribution
         if member in OUTSIDE_THE_EXTRAS:
             assert declared == OUTSIDE_THE_EXTRAS[member]

@@ -57,9 +57,6 @@ def _extras():
 
 @pytest.mark.parametrize("member", MOVED_MEMBERS)
 def test_the_registry_imports_the_class_from_its_sister_package(member):
-    if member is Phonemizer.PAWP:
-        # no published scriptconv-copyleft holds pawp yet
-        pytest.importorskip("scriptconv_copyleft.phonemizers.pawp")
     cls = get_phonemizer_class(member)
     assert cls.__module__.split(".")[0] == _package(member)
     assert cls.__name__ == PHONEMIZER_REGISTRY[member][1]
