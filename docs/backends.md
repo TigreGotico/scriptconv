@@ -38,12 +38,12 @@ hold the restricted wrappers. The Licensing section of the
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/backends-by-extra-dark.svg">
-  <img alt="60 backends in 26 extras: scriptconv holds 35, scriptconv-copyleft 19 and scriptconv-nonfree 6. The largest extras are zh-phonemizers 7, en-phonemizers 6, misaki 6, phonemizers 5 and ar-phonemizers 4." src="img/backends-by-extra.svg">
+  <img alt="61 backends in 27 extras: scriptconv holds 36, scriptconv-copyleft 19 and scriptconv-nonfree 6. The largest extras are zh-phonemizers 7, en-phonemizers 6, misaki 6, phonemizers 5 and ar-phonemizers 4." src="img/backends-by-extra.svg">
 </picture>
 
 `img/plot_backends_by_extra.py` makes this figure from the phonemizer registry.
 
-*Figure: the 60 backends by extra. Read the colour: the `misaki`, `espeak`,
+*Figure: the 61 backends by extra. Read the colour: the `misaki`, `espeak`,
 `ko`, `th`, `gl`, `fa` and `transphone` extras install copyleft wrappers only, and `ar-phonemizers`,
 `ja-phonemizers`, `eu` and `he` mix two packages.*
 
@@ -109,6 +109,7 @@ last column names each language whose explicit default chain holds the backend.
 | `f5tts_char` | `F5TTSCharPhonemizer` | `phonemizers` | scriptconv |  |
 | `f5tts_pinyin` | `F5TTSPinyinPhonemizer` | `zh-phonemizers` | scriptconv |  |
 | `vosk` | `VoskPhonemizer` | `phonemizers` | scriptconv | `ru` |
+| `tinyvoca_ru` | `TinyVocaRuPhonemizer` | `stress` | scriptconv |  |
 | `shami` | `ShamiPhonemizer` | `shami` | scriptconv |  |
 | `arbtok` | `ArbtokPhonemizer` | `ar-phonemizers` | scriptconv | `ar` |
 | `euskaphone` | `EuskaphonePhonemizer` | `eu` | scriptconv | `eu` |

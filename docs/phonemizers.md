@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: the BasePhonemizer contract, the registry and the language defaults, identity and revision, diacritize, stress marks, the model-backed engines, the sister packages and the sentence gate
-source: scriptconv/phonemizers/base.py, registry.py, g2pw.py, lir.py, dizione.py, leokani.py, nemo_ipa.py, shami.py, f5tts.py; scriptconv/diacritics.py; scriptconv/testing/compare.py
+source: scriptconv/phonemizers/base.py, registry.py, g2pw.py, lir.py, dizione.py, leokani.py, nemo_ipa.py, tinyvoca_ru.py, shami.py, f5tts.py; scriptconv/diacritics.py; scriptconv/testing/compare.py
 generated: no
 verify: python scripts/check_doc_page.py docs/phonemizers.md
 see: docs/backends.md, docs/frontend.md, docs/graph.md
@@ -726,6 +726,45 @@ Limits:
 - `phonemize_string` returns the symbol string with its punctuation.
   `phonemize` and the frontend remove the punctuation before the backend
   reads the text.
+
+## tiny-voca-ru, Russian
+
+`Phonemizer.TINYVOCA_RU` gives the IPA phones that the tiny-voca-ru voice
+reads, one phone for each token. The G2P rules, the exception lexicon, the
+61-symbol inventory and the tokenizer of
+[tiny-voca-ru](https://github.com/yilbegan/tiny-voca-ru), Apache-2.0, are
+vendored under `scriptconv/phonemizers/_thirdparty/tiny_voca_ru/` from commit
+`ce5da767`, with its `LICENSE` and `NOTICE`. The text normaliser, the stress
+dictionary and the homograph model of tiny-voca-ru are not vendored. Install
+the backend with `pip install scriptconv[stress]`.
+
+```python
+from scriptconv.phonemizers import Phonemizer, get_phonemizer
+
+ru = get_phonemizer(Phonemizer.TINYVOCA_RU)
+ru.phonemize_string("Дом стоит.", "ru")
+# 'dˈom stɐˈit'
+```
+
+The stressonnx `ruaccent` model puts a `+` before the stressed vowel of each
+word. The rules of tiny-voca-ru then read the marks: `ё` has no mark, a word
+of one vowel takes a mark, a clitic such as `на` or `-то` takes none, and
+`не` before `был`, `было` or `были` takes the stress. `model=` names another
+stressonnx model. The backend owns the `diacritize` stage.
+
+With `tokens=True`, each sentence is a bounded segment of the voice's tokens,
+`<bos>`, the phones with `<sp>` between two words, the clause marks, and
+`<eos>`. The segment has an `ids` stream, the index of each token in the
+inventory, and a `stress` stream, 1 for a stressed vowel and 0 for each other
+token.
+
+Limits:
+
+- The backend does not write numbers, dates or symbols as words. Normalise
+  such text first, for example with text2spoken `ru`.
+- The upstream G2P tests give 480 rows of stressed text. The vendored rules
+  give all 480. When ruaccent puts the stress on the text without marks, 465
+  rows agree. `tests/test_phonemizers_tinyvoca_ru.py` lists the other 15.
 
 ## Backends in scriptconv-copyleft and scriptconv-nonfree
 

@@ -22,7 +22,8 @@ EXPRESSION = "Apache-2.0 AND MIT AND LicenseRef-CMUdict"
 PERMISSIVE = {"Apache-2.0", "MIT", "LicenseRef-CMUdict"}
 # Text that each licence notice holds.
 NOTICE_TEXT = {"MIT": ("MIT License",),
-               "Apache-2.0": ("Apache-2.0", "Apache License, Version 2.0"),
+               "Apache-2.0": ("Apache-2.0", "Apache License, Version 2.0",
+                              "Apache License 2.0"),
                "LicenseRef-CMUdict": ("Carnegie Mellon University",
                                       "Redistribution and use in source and binary forms")}
 
@@ -47,6 +48,7 @@ G2PW = "scriptconv/phonemizers/_thirdparty/g2pw/LICENSE"
 NAKDIMON = "scriptconv/phonemizers/_thirdparty/nakdimon/LICENSE"
 LEOKANI = "scriptconv/phonemizers/_thirdparty/leokani/LICENSE"
 NEMO = "scriptconv/phonemizers/_thirdparty/nemo/NOTICE"
+TINY_VOCA_RU = "scriptconv/phonemizers/_thirdparty/tiny_voca_ru/NOTICE"
 # path prefix -> (licences, the notice the wheel carries for each licence). The
 # first prefix that matches a file gives its licences. homographs.json takes
 # CMUdict pronunciations for most of its senses.
@@ -64,6 +66,7 @@ THIRD_PARTY = {
     "scriptconv/phonemizers/_thirdparty/ko_tables/": (("MIT", HANGUL_TO_IPA),),
     "scriptconv/phonemizers/_thirdparty/nakdimon/": (("MIT", NAKDIMON),),
     "scriptconv/phonemizers/_thirdparty/nemo/": (("Apache-2.0", NEMO),),
+    "scriptconv/phonemizers/_thirdparty/tiny_voca_ru/": (("Apache-2.0", TINY_VOCA_RU),),
     "scriptconv/phonemizers/_thirdparty/shami/": (("Apache-2.0", None),),
     "scriptconv/phonemizers/_thirdparty/vosk_g2p.py": (("Apache-2.0", None),),
     "scriptconv/phonemizers/_thirdparty/zh_num.py": (("Apache-2.0", None),),

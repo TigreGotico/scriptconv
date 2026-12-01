@@ -66,6 +66,12 @@
   }
  ],
  [
+  "stress",
+  {
+   "scriptconv": 1
+  }
+ ],
+ [
   "th",
   {
    "scriptconv-copyleft": 1

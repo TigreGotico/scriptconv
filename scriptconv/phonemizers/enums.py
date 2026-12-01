@@ -92,6 +92,7 @@ class Phonemizer(str, Enum):
     F5TTS_CHAR = "f5tts_char"  # the text as written, one token per character (Habibi-TTS, SILMA TTS)
     F5TTS_PINYIN = "f5tts_pinyin"  # F5-TTS convert_char_to_pinyin: hanzi as pinyin syllables, other characters as written
     VOSK = "vosk"  # russian; the Vosk phoneme inventory, not IPA
+    TINYVOCA_RU = "tinyvoca_ru"  # russian; tiny-voca-ru IPA phones, stress from stressonnx ruaccent
     SHAMI = "shami"  # Levantine Arabic / English code-switching (ShamiVITS)
     ARBTOK = "arbtok"  # arabic (dialect-aware, undiacritized text; o2i lattice)
     EUSKAPHONE = "euskaphone"  # basque (dialect-aware; o2i lattice)
