@@ -90,12 +90,6 @@
   }
  ],
  [
-  "espeak",
-  {
-   "scriptconv-copyleft": 2
-  }
- ],
- [
   "eu",
   {
    "scriptconv": 1,
@@ -113,6 +107,12 @@
   "ko",
   {
    "scriptconv-copyleft": 2
+  }
+ ],
+ [
+  "espeak",
+  {
+   "scriptconv-copyleft": 3
   }
  ],
  [

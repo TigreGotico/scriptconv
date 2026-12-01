@@ -777,8 +777,8 @@ licences of that code:
 - **scriptconv-copyleft** holds KoG2P and the espeak, Cotovía, AhoTTS,
   transphone, misaki, g2pfa, g2pk and pykakasi wrappers, the Lithuanian
   pitch-accent backend `espeak_lt_accent`, the Hebrew `hebrew_ipa`, Japanese
-  `openjtalk_prosody` and Thai `tltk` backends, and the Japanese functions of
-  `scriptconv.readings`.
+  `openjtalk_prosody` and Thai `tltk` backends, the Nepali and English `pawp`
+  backend, and the Japanese functions of `scriptconv.readings`.
 - **scriptconv-nonfree** holds mantoq, iqra_phonetiser and their wrappers
   (Mantoq, Halabi, Iqra), and the viphoneme, africa-g2p and ghana-g2p
   wrappers.
@@ -1048,6 +1048,7 @@ need a note:
 | `hebrew_ipa` | IPA with stress, from text that carries niqqud |
 | `tltk` | Thai IPA with a tone digit for each syllable, in the `th` extra |
 | `espeak_lt_accent` | Lithuanian espeak-ng IPA with the three pitch accents `ˈ`, `ˌ`, `ˋ` from the stress dictionary of Reginutė, in the `espeak` extra |
+| `pawp` | Nepali and English IPA of the PAWP-TTS frontend, from its lexicons with an espeak-ng fallback for English, in the `espeak` extra. `phonemize_tokens` also returns the language, stress and boundary flags of each token |
 | `vosk` | The vosk-tts inventory, `Alphabet.VOSK`. The pronunciation dictionary of the voice goes in as `model=` |
 | `shami` | Levantine Arabic and English IPA. `phonemize_with_language_ids` also returns a language id for each phoneme |
 | `mwl_phonemizer`, `barranquenho` | The orthography2ipa specs `mwl`, `mwl-x-sendim`, `mwl-x-ifanes` and `ext-PT-x-barranco` |

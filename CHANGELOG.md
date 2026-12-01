@@ -1,5 +1,37 @@
 # Changelog
 
+## [0.0.4a196](https://github.com/TigreGotico/scriptconv/tree/0.0.4a196) (2026-12-01)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a195...0.0.4a196)
+
+**Merged pull requests:**
+
+- feat: accepted hooks for normalize and diacritize [\#518](https://github.com/TigreGotico/scriptconv/pull/518) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.4a195](https://github.com/TigreGotico/scriptconv/tree/0.0.4a195) (2026-11-30)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a194...0.0.4a195)
+
+**Merged pull requests:**
+
+- test: require scriptconv-copyleft 0.5.0a1 and run the pawp tests without a skip [\#516](https://github.com/TigreGotico/scriptconv/pull/516) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.4a194](https://github.com/TigreGotico/scriptconv/tree/0.0.4a194) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a193...0.0.4a194)
+
+**Merged pull requests:**
+
+- fix: map kab, rif and zgh in lang\_to\_script [\#512](https://github.com/TigreGotico/scriptconv/pull/512) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.4a193](https://github.com/TigreGotico/scriptconv/tree/0.0.4a193) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a192...0.0.4a193)
+
+**Merged pull requests:**
+
+- feat: pawp registry row for the PAWP-TTS frontend [\#510](https://github.com/TigreGotico/scriptconv/pull/510) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a192](https://github.com/TigreGotico/scriptconv/tree/0.0.4a192) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a191...0.0.4a192)
@@ -338,17 +370,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a145...0.0.4a146)
 
-**Merged pull requests:**
-
-- fix: Shami reads a digit run over 15 digits digit by digit [\#395](https://github.com/TigreGotico/scriptconv/pull/395) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.4a145](https://github.com/TigreGotico/scriptconv/tree/0.0.4a145) (2026-11-22)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a144...0.0.4a145)
-
-**Merged pull requests:**
-
-- fix\(frontend\): no casing for a backend that owns normalize [\#390](https://github.com/TigreGotico/scriptconv/pull/390) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a144](https://github.com/TigreGotico/scriptconv/tree/0.0.4a144) (2026-11-22)
 
@@ -357,10 +381,6 @@
 ## [0.0.4a143](https://github.com/TigreGotico/scriptconv/tree/0.0.4a143) (2026-11-22)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a142...0.0.4a143)
-
-**Merged pull requests:**
-
-- feat: FrontendConfig.phonemizer\_lang, a backend language apart from the text language [\#389](https://github.com/TigreGotico/scriptconv/pull/389) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a142](https://github.com/TigreGotico/scriptconv/tree/0.0.4a142) (2026-11-22)
 

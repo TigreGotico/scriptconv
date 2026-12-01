@@ -604,6 +604,12 @@ _LANG_TO_SCRIPT: dict[str, str] = {
     "kbd": "Cyrl",  # Kabardian
     "erz": "Cyrl",  # Erzya
     "mdf": "Cyrl",  # Moksha
+    # Berber; CLDR 48 likelySubtags.xml: kab_Latn_DZ, rif_Latn_MA, zgh_Tfng_MA
+    "kab": "Latn",  # Kabyle
+    "rif": "Latn",  # Riffian
+    "zgh": "Tfng",  # Standard Moroccan Tamazight
+    # CLDR 48 likelySubtags.xml: <likelySubtag from="mwr" to="mwr_Deva_IN"/>
+    "mwr": "Deva",  # Marwari
 }
 
 # ISO 639-2/3 (incl. bibliographic variants) -> the 639-1 key used above.
