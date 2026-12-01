@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a198](https://github.com/TigreGotico/scriptconv/tree/0.0.4a198) (2026-12-01)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a197...0.0.4a198)
+
+**Merged pull requests:**
+
+- feat: tiny\_vanya registry row for the Tiny Vanya Russian frontend [\#522](https://github.com/TigreGotico/scriptconv/pull/522) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a197](https://github.com/TigreGotico/scriptconv/tree/0.0.4a197) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a196...0.0.4a197)
@@ -365,10 +373,6 @@
 ## [0.0.4a147](https://github.com/TigreGotico/scriptconv/tree/0.0.4a147) (2026-11-22)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a146...0.0.4a147)
-
-**Merged pull requests:**
-
-- fix: Shami money reads other digit scripts as ASCII digits [\#398](https://github.com/TigreGotico/scriptconv/pull/398) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a146](https://github.com/TigreGotico/scriptconv/tree/0.0.4a146) (2026-11-22)
 
