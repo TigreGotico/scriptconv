@@ -20,7 +20,9 @@ A sentence split on raw text cuts at full stops that belong to the reading, as
 in ``"Prof. Smith arrived."``, so the split runs after normalisation.
 
 The frontend skips a stage that the backend names in ``owned_stages``, because
-the backend runs it itself. scriptconv does not normalise text. The hook is
+the backend runs it itself. For a stage that the backend names in
+``accepted_hooks``, the frontend gives the backend a callable that runs the
+stage, and the backend calls it where its engine reads text. scriptconv does not normalise text. The hook is
 off by default, and :func:`spoken_normalizer` returns ``text2spoken.normalize``
 for it.
 
@@ -58,6 +60,7 @@ differences stay:
 """
 import copy
 import dataclasses
+import difflib
 import enum
 import functools
 import importlib.util
@@ -488,6 +491,33 @@ def _join(pieces: Iterable[_Piece], space: Segment) -> _Piece:
     return joined
 
 
+def _mark_groups(text: str) -> List[Tuple[str, str]]:
+    """*text* in NFD as ``(character, combining marks after it)`` pairs."""
+    groups: List[Tuple[str, str]] = []
+    for char in unicodedata.normalize("NFD", text):
+        if groups and unicodedata.category(char) == "Mn":
+            groups[-1] = (groups[-1][0], groups[-1][1] + char)
+        else:
+            groups.append((char, ""))
+    return groups
+
+
+def _added_marks(text: str, marked: str) -> str:
+    """*text* with the combining marks that *marked* adds to its characters.
+
+    A diacritizer can change letters, as Arabic alif maqsura or a tatweel. The
+    characters of *text* stay, and each one that *marked* keeps takes the marks
+    that *marked* adds to it, so the marks are the only change.
+    """
+    before, after = _mark_groups(text), _mark_groups(marked)
+    added = [""] * len(before)
+    matcher = difflib.SequenceMatcher(None, [c for c, _ in before], [c for c, _ in after], autojunk=False)
+    for i, j, size in matcher.get_matching_blocks():
+        for k in range(size):
+            added[i + k] = "".join(m for m in after[j + k][1] if m not in before[i + k][1])
+    return unicodedata.normalize("NFC", "".join(char + own + extra for (char, own), extra in zip(before, added)))
+
+
 def _split_blocks(text: str) -> List[str]:
     r"""*text* split around its inline blocks, with text at even indices and blocks at odd ones.
 
@@ -562,6 +592,7 @@ class TextFrontend:
         self.backend = backend
         self._space = backend.word_break()
         self._casing_skipped = False
+        self._readers: Dict[Stages, BasePhonemizer] = {}
         stages = self._resolve(None)
         backend.get_lang(self._backend_lang(stages.lang))
         if config.strict and stages.diacritize:
@@ -571,6 +602,27 @@ class TextFrontend:
                 raise ImportError(
                     f"diacritization for {stages.lang!r} needs {package} — install "
                     f"with `pip install scriptconv[{extra}]`")
+
+    def _reader(self, stages: Stages) -> BasePhonemizer:
+        """The backend for one call with the resolved *stages*, with the hooks of those stages."""
+        if not self.backend.accepted_hooks:
+            return self.backend
+        if stages not in self._readers:
+            hooks = self._hooks(stages)
+            self._readers[stages] = self.backend.with_hooks(lambda lang: hooks)
+        return self._readers[stages]
+
+    def _hooks(self, stages: Stages) -> Dict[str, Callable[[str], str]]:
+        """The stages of :attr:`~scriptconv.phonemizers.base.BasePhonemizer.accepted_hooks` that *stages* runs,
+        each as a callable on one text."""
+        accepted = self.backend.accepted_hooks
+        hooks = {}
+        if "normalize" in accepted and (stages.normalize and self.config.normalizer is not None
+                                        or stages.casing is not None):
+            hooks["normalize"] = functools.partial(self._read, stages=stages, hooked=True)
+        if "diacritize" in accepted and stages.diacritize:
+            hooks["diacritize"] = functools.partial(self._marks, stages=stages)
+        return hooks
 
     def _backend_lang(self, lang: str) -> str:
         """The language the backend reads for text in *lang*. Tag case has no
@@ -755,6 +807,7 @@ class TextFrontend:
         backend owns the stage, and ``casing`` is ``None`` when it owns
         ``normalize``.
         """
+        handed = self.backend.owned_stages
         own = self.config.stages
         if stages is None:
             stages = own
@@ -765,15 +818,15 @@ class TextFrontend:
             from linguatag import lang_distance
             enabled = lang_distance(lang, "ar") <= _ARABIC_DISTANCE
         casing = stages.casing or own.casing
-        if casing is not None and "normalize" in self.backend.owned_stages:
+        if casing is not None and "normalize" in handed:
             if not self._casing_skipped:
                 LOG.warning("%s normalises its own text, so the frontend applies no casing",
                             type(self.backend).__name__)
                 self._casing_skipped = True
             casing = None
         return Stages(
-            normalize=normalize is not False and "normalize" not in self.backend.owned_stages,
-            diacritize=enabled and "diacritize" not in self.backend.owned_stages,
+            normalize=normalize is not False and "normalize" not in handed,
+            diacritize=enabled and "diacritize" not in handed,
             diacritizer_model=stages.diacritizer_model or own.diacritizer_model,
             lang=lang,
             casing=casing,
@@ -985,7 +1038,7 @@ class TextFrontend:
             # A chunk never starts with a space, also for a backend that
             # keeps the spaces it reads.
             part = self._diacritize(part, stages).lstrip()
-            segments = self.backend.phonemize_segments(part, self._backend_lang(stages.lang))
+            segments = self._reader(stages).phonemize_segments(part, self._backend_lang(stages.lang))
             read = [piece for piece in map(_Piece.of, segments) if piece.phonemes]
             self._check_read(part, [p for piece in read for p in piece.phonemes], stages)
             words_follow = clauses and any(c.isalnum() for c in "".join(texts[index + 1:]))
@@ -1014,7 +1067,7 @@ class TextFrontend:
             cut = self._diacritize(cut, stages)
             pieces: List[_Piece] = []
             sentence: List[_Piece] = []
-            for segment in self.backend.phonemize_segments(cut, self._backend_lang(stages.lang)):
+            for segment in self._reader(stages).phonemize_segments(cut, self._backend_lang(stages.lang)):
                 if segment.phonemes:
                     if sentence:
                         self._continue_sentence(sentence[-1])
@@ -1199,8 +1252,13 @@ class TextFrontend:
                 for clause, mark in split_clauses(sentence)
                 if self.backend.remove_punctuation(clause).strip()]
 
-    def _read(self, text: str, stages: Stages) -> str:
-        """Steps 2 and 3 on one piece of text: normalise, then apply casing."""
+    def _read(self, text: str, stages: Stages, hooked: bool = False) -> str:
+        """Steps 2 and 3 on one piece of text: normalise, then apply casing.
+
+        Without *hooked*, a backend that accepts ``normalize`` as a hook runs both steps instead.
+        """
+        if not hooked and "normalize" in self.backend.accepted_hooks:
+            return text
         if stages.normalize and self.config.normalizer is not None:
             text = self._stage("normalize", stages, self.config.normalizer, text, stages.lang,
                                **self._normalizer_params)
@@ -1208,23 +1266,27 @@ class TextFrontend:
             text = self._stage("casing", stages, stages.casing, text)
         return text
 
-    def _diacritize(self, text: str, stages: Stages) -> str:
-        """Step 5 on one chunk, before the backend."""
-        if stages.diacritize:
+    def _diacritize(self, text: str, stages: Stages, hooked: bool = False) -> str:
+        """Step 5 on one chunk, before the backend, or as the hook of a backend that accepts it with *hooked*."""
+        if stages.diacritize and (hooked or "diacritize" not in self.backend.accepted_hooks):
             text = self._stage("diacritize", stages, diacritize, text, stages.lang,
                                diacritizer_model=stages.diacritizer_model)
         return text
 
+    def _marks(self, text: str, stages: Stages) -> str:
+        """Step 5 on *text* as a hook: the marks that the diacritizer adds, on the letters of *text*."""
+        return _added_marks(text, self._diacritize(text, stages, hooked=True))
+
     def _staged(self, text: str, stages: Stages) -> str:
         """Steps 2 to 5 on one piece of text, with its chunks joined back as the text writes them."""
-        text = self._read(text, stages)
+        text = self._read(text, stages, hooked=True)
         if not stages.diacritize:
             return text
         if self.backend.reads_whole_text:
             chunks = self._whole_text_pieces(text)
         else:
             chunks = self._split(text, stages.chunk)
-        return "".join(gap + (self._diacritize(chunk, stages) if chunk.strip() else chunk)
+        return "".join(gap + (self._diacritize(chunk, stages, hooked=True) if chunk.strip() else chunk)
                        for gap, chunk in _with_gaps(text, chunks))
 
     def _stage(self, name: str, stages: Stages, function: Callable[..., str],

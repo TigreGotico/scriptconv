@@ -11,6 +11,7 @@ the raw text is phonemized as written, so text with digits can read
 differently here than through a TTS stack that injects its own normalizer.
 """
 import abc
+import copy
 import dataclasses
 import functools
 import inspect
@@ -324,6 +325,17 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
     A stage that runs only with an optional dependency is not owned.
     """
 
+    accepted_hooks: ClassVar[frozenset[str]] = frozenset()
+    """Stages this backend runs through a callable of the frontend: ``"normalize"``, ``"diacritize"`` or both.
+
+    :class:`~scriptconv.frontend.TextFrontend` does not run an accepted stage
+    on the text. It gives the stage to :meth:`with_hooks` as a callable that
+    takes one text and binds the language, and the backend calls it where its
+    engine reads text.
+    """
+
+    _hook_source: Optional[Callable[[str], Mapping[str, Callable[[str], str]]]] = None
+
     script_languages: ClassVar[Mapping[str, str]] = {}
     """The language of each ISO 15924 script in a text of this backend, as ``{"Latn": "en"}``.
 
@@ -372,6 +384,19 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
         super().__init__()
         self.alphabet = alphabet
         self.normalizer = normalizer
+
+    def with_hooks(self, source: Callable[[str], Mapping[str, Callable[[str], str]]]) -> "BasePhonemizer":
+        """A copy of this backend that takes the callables of :meth:`hooks` from *source*.
+
+        *source* takes the language that the backend reads and gives the callables by stage name.
+        """
+        backend = copy.copy(self)
+        backend._hook_source = source
+        return backend
+
+    def hooks(self, lang: str) -> Mapping[str, Callable[[str], str]]:
+        """The callables of the :attr:`accepted_hooks` stages that the frontend runs for *lang*, by stage name."""
+        return {} if self._hook_source is None else self._hook_source(lang)
 
     @abc.abstractmethod
     def phonemize_string(self, text: str, lang: str) -> str:
@@ -469,7 +494,7 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
             if chunk:
                 found = text.find(chunk, cursor)
                 cursor = found + len(chunk)
-            read = (chunk.strip() if "normalize" in self.owned_stages
+            read = (chunk.strip() if self._reads_punctuation(lang)
                     else self.remove_punctuation(chunk))
             # drop the (lang) flags that espeak-ng writes around words of another language
             phoneme_str = _LANG_FLAGS.sub("", _clause_breaks_as_spaces(self.phonemize_string(read, lang)))
@@ -484,6 +509,10 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
                     end = cursor
                 sentence = []
                 word = None
+
+    def _reads_punctuation(self, lang: str) -> bool:
+        """True when the backend normalises *lang* itself or runs a hook, so it reads the punctuation."""
+        return "normalize" in self.owned_stages or bool(self.hooks(lang))
 
     def _keeps_punctuation(self) -> bool:
         cls = type(self)
@@ -514,7 +543,7 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
             phonemes: List[str] = []
             ends_in_token = False
             for clause, mark in split_clauses(sentence):
-                clause = (clause.strip() if "normalize" in self.owned_stages
+                clause = (clause.strip() if self._reads_punctuation(lang)
                           else self.remove_punctuation(clause))
                 if not clause:
                     continue
