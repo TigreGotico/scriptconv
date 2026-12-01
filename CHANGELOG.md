@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a197](https://github.com/TigreGotico/scriptconv/tree/0.0.4a197) (2026-12-01)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a196...0.0.4a197)
+
+**Merged pull requests:**
+
+- feat: tinyvoca\_ru phonemizer for the tiny-voca-ru voice [\#511](https://github.com/TigreGotico/scriptconv/pull/511) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a196](https://github.com/TigreGotico/scriptconv/tree/0.0.4a196) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a195...0.0.4a196)
@@ -345,10 +353,6 @@
 ## [0.0.4a149](https://github.com/TigreGotico/scriptconv/tree/0.0.4a149) (2026-11-22)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a148...0.0.4a149)
-
-**Merged pull requests:**
-
-- perf\(phonemizers\): compute the backend revision without a probe process [\#396](https://github.com/TigreGotico/scriptconv/pull/396) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a148](https://github.com/TigreGotico/scriptconv/tree/0.0.4a148) (2026-11-22)
 
