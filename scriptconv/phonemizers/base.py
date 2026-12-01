@@ -494,7 +494,7 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
             if chunk:
                 found = text.find(chunk, cursor)
                 cursor = found + len(chunk)
-            read = (chunk.strip() if "normalize" in self.owned_stages
+            read = (chunk.strip() if self._reads_punctuation(lang)
                     else self.remove_punctuation(chunk))
             # drop the (lang) flags that espeak-ng writes around words of another language
             phoneme_str = _LANG_FLAGS.sub("", _clause_breaks_as_spaces(self.phonemize_string(read, lang)))
@@ -509,6 +509,10 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
                     end = cursor
                 sentence = []
                 word = None
+
+    def _reads_punctuation(self, lang: str) -> bool:
+        """True when the backend normalises *lang* itself or runs a hook, so it reads the punctuation."""
+        return "normalize" in self.owned_stages or bool(self.hooks(lang))
 
     def _keeps_punctuation(self) -> bool:
         cls = type(self)
@@ -539,7 +543,7 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
             phonemes: List[str] = []
             ends_in_token = False
             for clause, mark in split_clauses(sentence):
-                clause = (clause.strip() if "normalize" in self.owned_stages
+                clause = (clause.strip() if self._reads_punctuation(lang)
                           else self.remove_punctuation(clause))
                 if not clause:
                     continue

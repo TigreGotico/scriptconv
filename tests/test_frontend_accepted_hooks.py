@@ -110,7 +110,7 @@ def test_a_call_without_normalize_runs_no_normaliser():
     tf.phonemize("tenho 2 gatos.", Stages(normalize=False))
     assert calls == []
     tf.phonemize("tenho 2 gatos.")
-    assert calls == ["tenho 2 gatos"]
+    assert calls == ["tenho 2 gatos."]
 
 
 def test_a_call_without_diacritize_runs_no_diacritizer(monkeypatch):
@@ -125,7 +125,18 @@ def test_a_call_without_diacritize_runs_no_diacritizer(monkeypatch):
     tf.phonemize("I have cats.", Stages(diacritize=False))
     assert calls == []
     tf.phonemize("I have cats.")
-    assert calls == ["I have cats"]
+    assert calls == ["I have cats."]
+
+
+def test_the_normaliser_hook_reads_the_punctuation():
+    calls = []
+
+    def spy(text, lang):
+        calls.append(text)
+        return text
+
+    frontend(spy, lang="pt-PT").phonemize("O Dr. Silva tem 10%, ok.")
+    assert "".join(calls) == "O Dr. Silva tem 10%, ok."
 
 
 class Owner(GraphemePhonemizer):
