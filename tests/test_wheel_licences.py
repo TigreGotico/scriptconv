@@ -22,7 +22,8 @@ EXPRESSION = "Apache-2.0 AND MIT AND LicenseRef-CMUdict"
 PERMISSIVE = {"Apache-2.0", "MIT", "LicenseRef-CMUdict"}
 # Text that each licence notice holds.
 NOTICE_TEXT = {"MIT": ("MIT License",),
-               "Apache-2.0": ("Apache-2.0", "Apache License, Version 2.0"),
+               "Apache-2.0": ("Apache-2.0", "Apache License, Version 2.0",
+                              "Apache License 2.0"),
                "LicenseRef-CMUdict": ("Carnegie Mellon University",
                                       "Redistribution and use in source and binary forms")}
 
