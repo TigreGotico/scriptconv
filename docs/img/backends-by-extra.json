@@ -116,12 +116,6 @@
   }
  ],
  [
-  "espeak",
-  {
-   "scriptconv-copyleft": 3
-  }
- ],
- [
   "o2i",
   {
    "scriptconv": 3
@@ -132,6 +126,12 @@
   {
    "scriptconv": 1,
    "scriptconv-nonfree": 3
+  }
+ ],
+ [
+  "espeak",
+  {
+   "scriptconv-copyleft": 4
   }
  ],
  [
