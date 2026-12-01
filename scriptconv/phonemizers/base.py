@@ -334,8 +334,7 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
     engine reads text.
     """
 
-    hooks: Mapping[str, Callable[[str], str]] = {}
-    """The callables of the :attr:`accepted_hooks` stages that the frontend runs, by stage name."""
+    _hook_source: Optional[Callable[[str], Mapping[str, Callable[[str], str]]]] = None
 
     script_languages: ClassVar[Mapping[str, str]] = {}
     """The language of each ISO 15924 script in a text of this backend, as ``{"Latn": "en"}``.
@@ -386,11 +385,18 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
         self.alphabet = alphabet
         self.normalizer = normalizer
 
-    def with_hooks(self, hooks: Mapping[str, Callable[[str], str]]) -> "BasePhonemizer":
-        """A copy of this backend that holds *hooks* in :attr:`hooks`."""
+    def with_hooks(self, source: Callable[[str], Mapping[str, Callable[[str], str]]]) -> "BasePhonemizer":
+        """A copy of this backend that takes the callables of :meth:`hooks` from *source*.
+
+        *source* takes the language that the backend reads and gives the callables by stage name.
+        """
         backend = copy.copy(self)
-        backend.hooks = dict(hooks)
+        backend._hook_source = source
         return backend
+
+    def hooks(self, lang: str) -> Mapping[str, Callable[[str], str]]:
+        """The callables of the :attr:`accepted_hooks` stages that the frontend runs for *lang*, by stage name."""
+        return {} if self._hook_source is None else self._hook_source(lang)
 
     @abc.abstractmethod
     def phonemize_string(self, text: str, lang: str) -> str:

@@ -38,12 +38,12 @@ class Orthography2IPAPhonemizer(BasePhonemizer):
     def __init__(self, packaged_lexicons: bool = True):
         super().__init__(alphabet=Alphabet.IPA)
         self.packaged_lexicons = packaged_lexicons
-        self._cache: Dict[str, object] = {}
+        self._cache: Dict[tuple, object] = {}
 
     accepted_hooks = frozenset({"normalize", "diacritize"})
 
-    def with_hooks(self, hooks):
-        backend = super().with_hooks(hooks)
+    def with_hooks(self, source):
+        backend = super().with_hooks(source)
         backend._cache = {}
         return backend
 
@@ -56,17 +56,19 @@ class Orthography2IPAPhonemizer(BasePhonemizer):
             return None
         return resolved_lang in orthography2ipa.packaged_lexicon_sources(patches=True)
 
-    def _engine(self, resolved_lang: str):
-        """The G2P engine of *resolved_lang*, built on first use."""
-        if resolved_lang not in self._cache:
+    def _engine(self, resolved_lang: str, lang: str):
+        """The G2P engine of *resolved_lang* with the hooks of *lang*, built on first use."""
+        hooks = self.hooks(lang)
+        key = (resolved_lang, lang) if hooks else (resolved_lang, None)
+        if key not in self._cache:
             import orthography2ipa
             patches = self._lexicon_patches(resolved_lang)
             lexicon = ({} if patches is None
                        else orthography2ipa.packaged_lexicon(resolved_lang, patches=patches))
-            self._cache[resolved_lang] = orthography2ipa.G2P(
+            self._cache[key] = orthography2ipa.G2P(
                 resolved_lang, pipeline=orthography2ipa.Pipeline(
-                    lexicon=lexicon, expand=self.hooks.get("normalize"), mark=self.hooks.get("diacritize")))
-        return self._cache[resolved_lang]
+                    lexicon=lexicon, expand=hooks.get("normalize"), mark=hooks.get("diacritize")))
+        return self._cache[key]
 
     @classmethod
     def supported_langs(cls) -> List[str]:
@@ -104,4 +106,4 @@ class Orthography2IPAPhonemizer(BasePhonemizer):
 
     def phonemize_string(self, text: str, lang: str) -> str:
         resolved = self.get_lang(lang)
-        return self._engine(resolved).transcribe(text)
+        return self._engine(resolved, lang).transcribe(text)

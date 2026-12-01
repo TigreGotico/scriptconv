@@ -404,7 +404,9 @@ The normalise and diacritize stages run in one of three places:
 - **The backend accepts the stage as a hook.** The backend names the stage in
   `accepted_hooks`. The frontend does not run the stage on the text. It gives
   the backend a callable that takes one text and runs the stage in the
-  language of the frontend. The backend calls it where its engine reads text.
+  language and the stages of the call. The backend calls it where its engine
+  reads text. The diacritize callable adds only combining marks: it keeps the
+  letters of its input, also when the diacritizer changes a letter.
 
 The orthography2ipa backend accepts `normalize` and `diacritize`. It gives the
 normaliser to its engine as `expand` and the diacritizer as `mark`. The engine
