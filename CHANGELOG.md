@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a196](https://github.com/TigreGotico/scriptconv/tree/0.0.4a196) (2026-12-01)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a195...0.0.4a196)
+
+**Merged pull requests:**
+
+- feat: accepted hooks for normalize and diacritize [\#518](https://github.com/TigreGotico/scriptconv/pull/518) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a195](https://github.com/TigreGotico/scriptconv/tree/0.0.4a195) (2026-11-30)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a194...0.0.4a195)
@@ -361,10 +369,6 @@
 ## [0.0.4a146](https://github.com/TigreGotico/scriptconv/tree/0.0.4a146) (2026-11-22)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a145...0.0.4a146)
-
-**Merged pull requests:**
-
-- fix: Shami reads a digit run over 15 digits digit by digit [\#395](https://github.com/TigreGotico/scriptconv/pull/395) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a145](https://github.com/TigreGotico/scriptconv/tree/0.0.4a145) (2026-11-22)
 
