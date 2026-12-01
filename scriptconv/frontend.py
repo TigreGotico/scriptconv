@@ -20,7 +20,9 @@ A sentence split on raw text cuts at full stops that belong to the reading, as
 in ``"Prof. Smith arrived."``, so the split runs after normalisation.
 
 The frontend skips a stage that the backend names in ``owned_stages``, because
-the backend runs it itself. scriptconv does not normalise text. The hook is
+the backend runs it itself. For a stage that the backend names in
+``accepted_hooks``, the frontend gives the backend a callable that runs the
+stage, and the backend calls it where its engine reads text. scriptconv does not normalise text. The hook is
 off by default, and :func:`spoken_normalizer` returns ``text2spoken.normalize``
 for it.
 
@@ -562,6 +564,8 @@ class TextFrontend:
         self.backend = backend
         self._space = backend.word_break()
         self._casing_skipped = False
+        if backend.accepted_hooks:
+            self.backend = backend.with_hooks(self._hooks())
         stages = self._resolve(None)
         backend.get_lang(self._backend_lang(stages.lang))
         if config.strict and stages.diacritize:
@@ -571,6 +575,18 @@ class TextFrontend:
                 raise ImportError(
                     f"diacritization for {stages.lang!r} needs {package} — install "
                     f"with `pip install scriptconv[{extra}]`")
+
+    def _hooks(self) -> Dict[str, Callable[[str], str]]:
+        """The stages of :attr:`~scriptconv.phonemizers.base.BasePhonemizer.accepted_hooks` that this
+        frontend runs, each as a callable on one text in the frontend's language."""
+        stages = self._resolve(None, handed=self.backend.owned_stages)
+        hooks = {}
+        if "normalize" in self.backend.accepted_hooks and (stages.normalize and self.config.normalizer is not None
+                                                           or stages.casing is not None):
+            hooks["normalize"] = functools.partial(self._read, stages=stages)
+        if "diacritize" in self.backend.accepted_hooks and stages.diacritize:
+            hooks["diacritize"] = functools.partial(self._diacritize, stages=stages)
+        return hooks
 
     def _backend_lang(self, lang: str) -> str:
         """The language the backend reads for text in *lang*. Tag case has no
@@ -705,7 +721,7 @@ class TextFrontend:
         scriptconv cannot vouch for a stage: another normaliser, a casing, a
         diacritizer model, or a diacritizer that is not installed.
         """
-        stages = self._resolve(None)
+        stages = self._resolve(None, handed=self.backend.owned_stages)
         identity = dataclasses.replace(self.backend.identity(self._backend_lang(stages.lang)),
                                        frontend=FRONTEND_VERSION)
         return dataclasses.replace(identity, revision=self._revision(identity.revision, stages))
@@ -747,14 +763,16 @@ class TextFrontend:
         graph.register(Edge("text", self.config.alphabet.value,
                             lambda text, stages=None, **_: self.phonemize_lazy(text, stages)))
 
-    def _resolve(self, stages: Optional[Stages]) -> Stages:
+    def _resolve(self, stages: Optional[Stages], handed: Optional[frozenset] = None) -> Stages:
         """The stages of one call, with every value set.
 
         An explicit value of the call wins, then the frontend's own. The
-        resolved ``normalize`` and ``diacritize`` are ``False`` when the
-        backend owns the stage, and ``casing`` is ``None`` when it owns
-        ``normalize``.
+        resolved ``normalize`` and ``diacritize`` are ``False`` for a stage in
+        *handed*, by default the stages the backend owns or accepts as a hook,
+        and ``casing`` is ``None`` when *handed* holds ``normalize``.
         """
+        if handed is None:
+            handed = self.backend.owned_stages | self.backend.accepted_hooks
         own = self.config.stages
         if stages is None:
             stages = own
@@ -765,15 +783,15 @@ class TextFrontend:
             from linguatag import lang_distance
             enabled = lang_distance(lang, "ar") <= _ARABIC_DISTANCE
         casing = stages.casing or own.casing
-        if casing is not None and "normalize" in self.backend.owned_stages:
-            if not self._casing_skipped:
+        if casing is not None and "normalize" in handed:
+            if "normalize" in self.backend.owned_stages and not self._casing_skipped:
                 LOG.warning("%s normalises its own text, so the frontend applies no casing",
                             type(self.backend).__name__)
                 self._casing_skipped = True
             casing = None
         return Stages(
-            normalize=normalize is not False and "normalize" not in self.backend.owned_stages,
-            diacritize=enabled and "diacritize" not in self.backend.owned_stages,
+            normalize=normalize is not False and "normalize" not in handed,
+            diacritize=enabled and "diacritize" not in handed,
             diacritizer_model=stages.diacritizer_model or own.diacritizer_model,
             lang=lang,
             casing=casing,

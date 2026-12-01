@@ -11,6 +11,7 @@ the raw text is phonemized as written, so text with digits can read
 differently here than through a TTS stack that injects its own normalizer.
 """
 import abc
+import copy
 import dataclasses
 import functools
 import inspect
@@ -324,6 +325,18 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
     A stage that runs only with an optional dependency is not owned.
     """
 
+    accepted_hooks: ClassVar[frozenset[str]] = frozenset()
+    """Stages this backend runs through a callable of the frontend: ``"normalize"``, ``"diacritize"`` or both.
+
+    :class:`~scriptconv.frontend.TextFrontend` does not run an accepted stage
+    on the text. It gives the stage to :meth:`with_hooks` as a callable that
+    takes one text and binds the language, and the backend calls it where its
+    engine reads text.
+    """
+
+    hooks: Mapping[str, Callable[[str], str]] = {}
+    """The callables of the :attr:`accepted_hooks` stages that the frontend runs, by stage name."""
+
     script_languages: ClassVar[Mapping[str, str]] = {}
     """The language of each ISO 15924 script in a text of this backend, as ``{"Latn": "en"}``.
 
@@ -372,6 +385,12 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
         super().__init__()
         self.alphabet = alphabet
         self.normalizer = normalizer
+
+    def with_hooks(self, hooks: Mapping[str, Callable[[str], str]]) -> "BasePhonemizer":
+        """A copy of this backend that holds *hooks* in :attr:`hooks`."""
+        backend = copy.copy(self)
+        backend.hooks = dict(hooks)
+        return backend
 
     @abc.abstractmethod
     def phonemize_string(self, text: str, lang: str) -> str:

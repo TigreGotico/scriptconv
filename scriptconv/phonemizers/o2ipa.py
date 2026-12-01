@@ -40,6 +40,13 @@ class Orthography2IPAPhonemizer(BasePhonemizer):
         self.packaged_lexicons = packaged_lexicons
         self._cache: Dict[str, object] = {}
 
+    accepted_hooks = frozenset({"normalize", "diacritize"})
+
+    def with_hooks(self, hooks):
+        backend = super().with_hooks(hooks)
+        backend._cache = {}
+        return backend
+
     def _lexicon_patches(self, resolved_lang: str) -> Optional[bool]:
         """The ``patches`` flag of the packaged lexicon that the engine of
         *resolved_lang* holds, or ``None`` when the engine holds no lexicon."""
@@ -57,7 +64,8 @@ class Orthography2IPAPhonemizer(BasePhonemizer):
             lexicon = ({} if patches is None
                        else orthography2ipa.packaged_lexicon(resolved_lang, patches=patches))
             self._cache[resolved_lang] = orthography2ipa.G2P(
-                resolved_lang, pipeline=orthography2ipa.Pipeline(lexicon=lexicon))
+                resolved_lang, pipeline=orthography2ipa.Pipeline(
+                    lexicon=lexicon, expand=self.hooks.get("normalize"), mark=self.hooks.get("diacritize")))
         return self._cache[resolved_lang]
 
     @classmethod

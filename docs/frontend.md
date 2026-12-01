@@ -394,8 +394,23 @@ frontend.phonemize("I have 5 cats.")
 # [['I', ' ', 'h', 'a', 'v', 'e', ' ', 'f', 'i', 'v', 'e', ' ', 'c', 'a', 't', 's']]
 ```
 
-A backend that always normalises names `normalize` in `owned_stages`, and the
-frontend skips the hook for it. Every other backend reads what the hook gives.
+The normalise and diacritize stages run in one of three places:
+
+- **The frontend runs the stage.** This is the default. The backend reads the
+  text that the stage gives.
+- **The backend owns the stage.** The backend names the stage in
+  `owned_stages`. The frontend does not run the stage, and it gives nothing to
+  the backend. The backend runs its own code for the stage.
+- **The backend accepts the stage as a hook.** The backend names the stage in
+  `accepted_hooks`. The frontend does not run the stage on the text. It gives
+  the backend a callable that takes one text and runs the stage in the
+  language of the frontend. The backend calls it where its engine reads text.
+
+The orthography2ipa backend accepts `normalize` and `diacritize`. It gives the
+normaliser to its engine as `expand` and the diacritizer as `mark`. The engine
+runs `expand` on each plain run of text, but not on a `<phoneme>` tag or a
+forced word. The normaliser callable keeps the whitespace at the edges of the
+run.
 
 ## Failures
 
