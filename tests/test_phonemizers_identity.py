@@ -41,6 +41,7 @@ OWNED = {
     Phonemizer.DIZIONE: {"normalize"},
     Phonemizer.EUSKAPHONE: {"normalize"},
     Phonemizer.TLTK: {"normalize"},
+    Phonemizer.TINYVOCA_RU: {"diacritize"},
 }
 
 # Code written or vendored in scriptconv, scriptconv-copyleft or
@@ -52,6 +53,7 @@ IN_TREE = {
     Phonemizer.SHAMI, Phonemizer.VOSK, Phonemizer.BYT5, Phonemizer.CHARSIU,
     Phonemizer.DIZIONE, Phonemizer.G2PW, Phonemizer.F5TTS_CHAR, Phonemizer.LEOKANI,
     Phonemizer.KOLOKWA, Phonemizer.HEBREW_IPA, Phonemizer.NEMO_IPA,
+    Phonemizer.TINYVOCA_RU,
 }
 # An engine that no extra can name: a binary, and a distribution the zh extra
 # does not list.
