@@ -10,11 +10,11 @@ see: README.md, AGENTS.md
 
 `scriptconv` finds the writing system of a text, rewrites it in another
 script or phoneme notation, adds or removes its optional marks, and turns it
-into phonemes through one of 61 backends.
+into phonemes through one of 62 backends.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/backends-by-extra-dark.svg">
-  <img alt="61 phonemizer backends in 27 extras: scriptconv holds 36, scriptconv-copyleft 19 and scriptconv-nonfree 6." src="img/backends-by-extra.svg">
+  <img alt="62 phonemizer backends in 27 extras: scriptconv holds 36, scriptconv-copyleft 20 and scriptconv-nonfree 6." src="img/backends-by-extra.svg">
 </picture>
 
 [backends.md](backends.md) lists each backend of this figure.

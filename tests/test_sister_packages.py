@@ -39,7 +39,8 @@ COPYLEFT = {Phonemizer.ESPEAK, Phonemizer.TRANSPHONE, Phonemizer.MISAKI, Phonemi
             Phonemizer.MISAKI_VI, Phonemizer.COTOVIA, Phonemizer.AHOTTS, Phonemizer.G2PFA,
             Phonemizer.PYKAKASI, Phonemizer.G2PK, Phonemizer.KOG2PK,
             Phonemizer.ESPEAK_LT_ACCENT, Phonemizer.HEBREW_IPA,
-            Phonemizer.OPENJTALK_PROSODY, Phonemizer.TLTK, Phonemizer.PAWP}
+            Phonemizer.OPENJTALK_PROSODY, Phonemizer.TLTK, Phonemizer.PAWP,
+            Phonemizer.TINY_VANYA}
 NONFREE = {Phonemizer.MANTOQ, Phonemizer.HALABI, Phonemizer.IQRA, Phonemizer.VIPHONEME,
            Phonemizer.AFRICA_G2P, Phonemizer.GHANA_G2P}
 MOVED_MEMBERS = sorted(COPYLEFT | NONFREE, key=lambda m: m.value)
