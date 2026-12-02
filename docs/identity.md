@@ -83,12 +83,17 @@ of `tugaphone.revision(lect)`, so the string is `scriptconv==X;` and that value.
 A data distribution that is not installed stays out of the string. An engine
 that is not installed raises `ImportError`.
 
-The `revision` is made of version strings only. It never hashes code. It holds
-a hash in one case, the pronunciation overrides of `dizione`: when overrides
-take effect, from `overrides=` or from `DIZIONE_OVERRIDES`, the string ends in
-`;dizione-overrides==` and the first 12 hexadecimal digits of the sha256 of the
-override entries. The same entries give the same value from a mapping or from a
-file at any path.
+The `revision` is made of version strings only. It never hashes code. It
+hashes user data in two cases, both in `dizione`, and each adds a part, in
+this order:
+
+- `data_dir=` names a directory other than the shipped one: the string gets
+  `;dizione-data==` and the first 12 hexadecimal digits of the sha256 over the
+  name, the length and the bytes of each top-level file in that directory.
+- Pronunciation overrides take effect, from `overrides=` or from
+  `DIZIONE_OVERRIDES`: the string gets `;dizione-overrides==` and the first 12
+  hexadecimal digits of the sha256 of the override entries. The same entries
+  give the same value from a mapping or from a file at any path.
 
 ```python
 from scriptconv.phonemizers.dizione import DizionePhonemizer
@@ -98,6 +103,12 @@ taught = DizionePhonemizer(overrides={"kubernetes": "k ˌuː b ɚ n ˈɛ ɾ iː 
 plain.revision.count(";")                       # 0
 taught.revision.split(";")[1].split("==")[0]    # 'dizione-overrides'
 plain.differs_from(taught)                      # ('revision',)
+
+copy = DizionePhonemizer(data_dir="my-dizione-data")   # a copy of the built directory
+copy.identity("en-US").revision
+# 'scriptconv==0.0.4a201;dizione-data==64e830cee94a'
+DizionePhonemizer(data_dir="my-dizione-data", overrides={"kubernetes": "k ˌuː b ɚ n ˈɛ ɾ iː z"}).identity("en-US").revision
+# 'scriptconv==0.0.4a201;dizione-data==64e830cee94a;dizione-overrides==2a98849635e5'
 ```
 
 ## What changes it
@@ -106,7 +117,8 @@ A release of any listed distribution changes the `revision`, and
 `differs_from` reports it first. A release of scriptconv changes it too, also
 when the phonemes of the backend stay the same. A constructor argument or a
 setting on the instance, such as a character rule, does not change it, except
-the overrides of `dizione`, which add a part to the string. A backend class
+the data directory and the overrides of `dizione`, which add a part to the
+string. A backend class
 that subclasses `BasePhonemizer` directly, outside scriptconv and its sister
 packages, reports `scriptconv==X`.
 

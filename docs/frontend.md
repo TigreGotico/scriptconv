@@ -519,7 +519,7 @@ The `revision` of a frontend is the `revision` of its backend, then one
 
 ```text
 scriptconv==X;text2tashkeel==Y
-scriptconv==X;text2spoken==A;linguatag==B;quebra-frases==C;unicode-rbnf==D;numtag==E;tugalex==F;chronologia==G
+scriptconv==X;text2spoken==A;linguatag==B;quebra-frases==C;unicode-rbnf==D;numtag==E;chronologia==F
 ```
 
 The `revision` is `None` when scriptconv cannot vouch for a stage, so a

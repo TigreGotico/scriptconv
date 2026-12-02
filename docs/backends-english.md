@@ -142,11 +142,22 @@ string, so `DizionePhonemizer.tokens(text)` returns dizione's own
 its own `<bos>` and `<eos>`. Joined, with each inner `<eos>` `<bos>` pair and
 its ids and stress removed, the sentences are `tokens(text)`.
 dizione's code and data ship in scriptconv, so the `revision` of
-`identity(lang)` is `scriptconv==X`. When overrides take effect, from
-`overrides=` or from `DIZIONE_OVERRIDES`, the `revision` ends in
-`;dizione-overrides==` and the first 12 hexadecimal digits of the sha256 of
-the override entries. The same entries give the same value from a mapping or
-from a file at any path.
+`identity(lang)` is `scriptconv==X`. The `revision` never hashes code. It
+hashes user data in two cases, and each adds a part, in this order:
+
+- `data_dir=` names a directory other than the shipped one: `;dizione-data==`
+  and the first 12 hexadecimal digits of the sha256 over the name, the length
+  and the bytes of each top-level file in that directory, in sorted name order.
+  A changed licence or `sources.json` changes it too. A copy of the same files at
+  any path gives the same value. The backend computes it once for each
+  instance.
+- Overrides take effect, from `overrides=` or from `DIZIONE_OVERRIDES`:
+  `;dizione-overrides==` and the first 12 hexadecimal digits of the sha256 of
+  the override entries. The same entries give the same value from a mapping or
+  from a file at any path.
+
+With both, the `revision` is
+`scriptconv==X;dizione-data==<12 hex>;dizione-overrides==<12 hex>`.
 
 `overrides=` takes pronunciations that win over every other source, in
 CMUdict notation or as phones with stress marks:
