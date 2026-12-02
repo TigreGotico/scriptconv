@@ -1,8 +1,23 @@
 # Changelog
 
+## [0.0.4a202](https://github.com/TigreGotico/scriptconv/tree/0.0.4a202) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a201...0.0.4a202)
+
+**Merged pull requests:**
+
+- refactor: remove duplicate backend methods and dead names [\#532](https://github.com/TigreGotico/scriptconv/pull/532) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- feat: join the bounded clauses of a sentence in TextFrontend.segments [\#531](https://github.com/TigreGotico/scriptconv/pull/531) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: dizione revision covers a custom data directory; docs stop claiming a code hash [\#529](https://github.com/TigreGotico/scriptconv/pull/529) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: Greek ; and a joiner before a clause mark end the clause [\#528](https://github.com/TigreGotico/scriptconv/pull/528) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a201](https://github.com/TigreGotico/scriptconv/tree/0.0.4a201) (2026-12-02)
 
-[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a199...0.0.4a201)
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a200...0.0.4a201)
+
+## [0.0.4a200](https://github.com/TigreGotico/scriptconv/tree/0.0.4a200) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a199...0.0.4a200)
 
 **Merged pull requests:**
 
@@ -333,18 +348,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a154...0.0.4a155)
 
-**Merged pull requests:**
-
-- refactor\(frontend\): shorten frontend and diacritics docs, drop a dead guard [\#418](https://github.com/TigreGotico/scriptconv/pull/418) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- refactor\(phonemizers\): shorter docstrings and leaner code in the language wrappers [\#416](https://github.com/TigreGotico/scriptconv/pull/416) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.4a154](https://github.com/TigreGotico/scriptconv/tree/0.0.4a154) (2026-11-23)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a153...0.0.4a154)
-
-**Merged pull requests:**
-
-- refactor\(phonemizers\): shorter docstrings and simpler code in the multilingual, English and Chinese backends [\#415](https://github.com/TigreGotico/scriptconv/pull/415) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a153](https://github.com/TigreGotico/scriptconv/tree/0.0.4a153) (2026-11-23)
 
@@ -354,18 +360,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a151...0.0.4a152)
 
-**Merged pull requests:**
-
-- refactor\(phonemizers\): shorter docstrings and dead code out of the base and registry [\#417](https://github.com/TigreGotico/scriptconv/pull/417) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- refactor: simplify the notation, scripts and conventions modules [\#414](https://github.com/TigreGotico/scriptconv/pull/414) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.4a151](https://github.com/TigreGotico/scriptconv/tree/0.0.4a151) (2026-11-23)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a150...0.0.4a151)
-
-**Merged pull requests:**
-
-- feat: add the NEMO\_IPA backend, the IPA G2P of NVIDIA NeMo for Magpie TTS [\#413](https://github.com/TigreGotico/scriptconv/pull/413) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a150](https://github.com/TigreGotico/scriptconv/tree/0.0.4a150) (2026-11-22)
 
