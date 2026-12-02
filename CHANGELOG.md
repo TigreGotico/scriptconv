@@ -1,13 +1,20 @@
 # Changelog
 
-## [0.0.4a203](https://github.com/TigreGotico/scriptconv/tree/0.0.4a203) (2026-12-02)
+## [0.0.4a204](https://github.com/TigreGotico/scriptconv/tree/0.0.4a204) (2026-12-02)
 
-[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a201...0.0.4a203)
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a202...0.0.4a204)
 
 **Merged pull requests:**
 
 - refactor: remove duplicate backend methods and dead names [\#532](https://github.com/TigreGotico/scriptconv/pull/532) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - feat: join the bounded clauses of a sentence in TextFrontend.segments [\#531](https://github.com/TigreGotico/scriptconv/pull/531) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.4a202](https://github.com/TigreGotico/scriptconv/tree/0.0.4a202) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a201...0.0.4a202)
+
+**Merged pull requests:**
+
 - fix: dizione revision covers a custom data directory; docs stop claiming a code hash [\#529](https://github.com/TigreGotico/scriptconv/pull/529) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - fix: Greek ; and a joiner before a clause mark end the clause [\#528](https://github.com/TigreGotico/scriptconv/pull/528) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
