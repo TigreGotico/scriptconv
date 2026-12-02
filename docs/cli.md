@@ -93,7 +93,7 @@ $ python -m scriptconv lang xx
 styles. `--script` keeps the conventions of one script, and prints `(no
 conventions registered for that script)` when there is none. `strip` removes the
 decoration of a convention. `restyle` rewrites the text into the style `to`, and
-`--from` names the style that the text has now. [conventions.md](conventions.md)
+`--from` names the style that the text has. [conventions.md](conventions.md)
 describes the conventions.
 
 ```console
