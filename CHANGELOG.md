@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.0.4a200](https://github.com/TigreGotico/scriptconv/tree/0.0.4a200) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a199...0.0.4a200)
+
+**Merged pull requests:**
+
+- fix: dizione revision names the active override table [\#525](https://github.com/TigreGotico/scriptconv/pull/525) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: a clause mark between two letters ends a clause [\#524](https://github.com/TigreGotico/scriptconv/pull/524) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a199](https://github.com/TigreGotico/scriptconv/tree/0.0.4a199) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a198...0.0.4a199)
@@ -361,10 +370,6 @@
 ## [0.0.4a150](https://github.com/TigreGotico/scriptconv/tree/0.0.4a150) (2026-11-22)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a149...0.0.4a150)
-
-**Merged pull requests:**
-
-- fix\(shami\): scale the espeak-ng timeout with the text length [\#405](https://github.com/TigreGotico/scriptconv/pull/405) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a149](https://github.com/TigreGotico/scriptconv/tree/0.0.4a149) (2026-11-22)
 
