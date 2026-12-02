@@ -1,12 +1,19 @@
 # Changelog
 
-## [0.0.4a204](https://github.com/TigreGotico/scriptconv/tree/0.0.4a204) (2026-12-02)
+## [0.0.4a205](https://github.com/TigreGotico/scriptconv/tree/0.0.4a205) (2026-12-02)
 
-[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a202...0.0.4a204)
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a203...0.0.4a205)
 
 **Merged pull requests:**
 
 - refactor: remove duplicate backend methods and dead names [\#532](https://github.com/TigreGotico/scriptconv/pull/532) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.4a203](https://github.com/TigreGotico/scriptconv/tree/0.0.4a203) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a202...0.0.4a203)
+
+**Merged pull requests:**
+
 - feat: join the bounded clauses of a sentence in TextFrontend.segments [\#531](https://github.com/TigreGotico/scriptconv/pull/531) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a202](https://github.com/TigreGotico/scriptconv/tree/0.0.4a202) (2026-12-02)
