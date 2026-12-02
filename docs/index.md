@@ -75,8 +75,8 @@ representation, how to add or remove its optional marks, and how it sounds.
     `revision` string, what changes it and how to compare two identities.
 13. **[frontend.md](frontend.md)**: every option of `TextFrontend`: inline
     phoneme blocks, chunk sizes, say-as, strict mode and its identity.
-14. **[ovos.md](ovos.md)**: scriptconv phonemizers in OVOS through `ovos-
-    scriptconv-g2p-plugin`.
+14. **[ovos.md](ovos.md)**: scriptconv phonemizers in OVOS through
+    `ovos-scriptconv-g2p-plugin`.
 15. **[backends.md](backends.md)**: every phonemizer backend with its class,
     extra, package and language default, the backends by extra in a figure,
     and the models that download on first use.

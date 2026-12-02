@@ -15,6 +15,10 @@ writes `benchmarks/results/frontend.json`. The whole-text numbers come from two
 runs of `scripts/time_owner_backends.py` on a 24-core machine. Read the shape,
 not the digits: another machine gives other numbers.
 
+<!-- bench:machine:start -->
+The run used Python 3.14.6 on 16 CPUs, with a one-minute load average of 29.0 at the start. The machine was under load, so only the shape of the numbers is reliable. Each time is the median of 5 runs.
+<!-- bench:machine:end -->
+
 ## The first call costs most
 
 The first call of a backend imports its engine and loads its data or model.

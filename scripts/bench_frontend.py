@@ -124,7 +124,13 @@ def tables(result: dict) -> dict:
     top = {name: rows[-1] for name, rows in result["length"].items()}
     alt = (f"Process time to phonemize {next(iter(top.values()))['chars']:,} characters of English prose: "
            + ", ".join(f"{name} {fmt(row['ms'])}" for name, row in top.items()) + ". Each curve rises with the length.")
-    return {"alt": alt, "first": "\n".join(first) + "\n", "length": "\n".join(length) + "\n", "lazy": "\n".join(lazy_rows) + "\n"}
+    busy = result["load1"] > result["cpus"]
+    machine = (f"The run used Python {result['python']} on {result['cpus']} CPUs, with a one-minute load average of "
+               f"{result['load1']} at the start. "
+               + ("The machine was under load, so only the shape of the numbers is reliable." if busy else
+                  "The machine was not under load.")
+               + f" Each time is the median of {result['runs']} runs.\n")
+    return {"alt": alt, "machine": machine, "first": "\n".join(first) + "\n", "length": "\n".join(length) + "\n", "lazy": "\n".join(lazy_rows) + "\n"}
 
 
 def sync(result: dict, check: bool) -> int:

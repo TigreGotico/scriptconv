@@ -43,8 +43,8 @@ order:
    the sentences of a chunk by one rule.
 
 A sentence split on raw text cuts at full stops that belong to the reading.
-With `text2spoken` as the hook, `Prof. Smith arrived.` reads as `Professor
-Smith arrived.`. Read sentence by sentence after a split that cuts after
+With `text2spoken` as the hook, `Prof. Smith arrived.` reads as
+`Professor Smith arrived.`. Read sentence by sentence after a split that cuts after
 `Prof.`, it reads as `Professor. Smith arrived.`, so the split runs after the
 hook. Step 5 stays lazy, so a long text starts to speak before its last
 sentence is read.
@@ -176,8 +176,8 @@ across it to the next blank line.
 dizione reads whole text, and it reads a blank line as a space. It ends a
 paragraph only at a `.`, `?` or `!` that a blank line follows. After a `:`, a
 `;`, an ellipsis or a title, the paragraph runs on to the next blank line that
-follows a sentence end. A full stop that belongs to the reading, as in `Call
-Dr.\n\nSmith now.`, ends no paragraph.
+follows a sentence end. A full stop that belongs to the reading, as in
+`Call Dr.\n\nSmith now.`, ends no paragraph.
 
 At `CLAUSE` size, the backend reads each clause alone. A backend that reads a
 word by the word after it, as orthography2ipa does at a word boundary, can

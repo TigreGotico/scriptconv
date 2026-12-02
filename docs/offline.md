@@ -53,20 +53,24 @@ issubclass(ModelUnavailableError, ValueError)      # True
 
 ## What each row needs
 
-| Backend or stage | Fetched from | Stored in | With no copy |
-| --- | --- | --- | --- |
-| `diacritize` for Hebrew, phonikud | The phonikud ONNX file on Hugging Face, by `urllib.request` | `<base>/scriptconv/phonikud` | `urllib.error.URLError` |
-| `diacritize` for Hebrew, `diacritizer_model="nakdimon"` | The Nakdimon ONNX file at a fixed commit, with a pinned sha256 | `<base>/scriptconv/nakdimon` | `ModelUnavailableError` that names the file and the cause |
-| `diacritize` for Arabic | Nothing for the default model, which ships in the text2tashkeel wheel. Another model: text2tashkeel | The Hugging Face cache | The error of text2tashkeel |
-| `diacritize` for a stress language | stressonnx, `TigreGotico/stressonnx-models` at a pinned revision | The Hugging Face cache | The error of stressonnx |
-| `g2pw` | `rhasspy/piper-checkpoints` and `google-bert/bert-base-chinese` at pinned revisions, each file with a pinned sha256 | The Hugging Face cache | `ModelUnavailableError` |
-| `leokani` | `milliwattlabs/leokani-g2p` at a pinned revision, each file with a pinned sha256 | The Hugging Face cache | `ModelUnavailableError` |
-| `nemo_ipa` | `Phoonnx/magpietts-multi-357m-unicode` at a pinned revision, each file with a pinned sha256 | The Hugging Face cache | `ModelUnavailableError` |
-| `kolokwa` | `TigreGotico/kolokwa-g2p-onnx` at a pinned revision, each file with a pinned sha256 | The Hugging Face cache | `ModelUnavailableError` |
-| `deepphonemizer` | A checkpoint of `DeepPhonemizer.MODELS`, by `requests` | `~/.local/share/deepphonemizer` | The error of `requests` |
-| `g2pen` | Nothing: the NLTK data of `python -m nltk.downloader averaged_perceptron_tagger cmudict` | The NLTK data directory | `ModelUnavailableError` that names the missing resources |
-| `byt5`, `charsiu`, `phonetisaurus` | Nothing: pass `model=<path>`. scriptconv never downloads these | The path that you give | `ValueError` when no path is given |
-| `dizione`, `openjtalk`, `matoub_kab`, `graphemes`, `unicode` | Nothing: the data ships in the wheel or in the engine package | The installed package | Not applicable |
+| Backend or stage | Fetched from | Stored in | With no copy | Basis |
+| --- | --- | --- | --- | --- |
+| `diacritize` for Hebrew, phonikud | The phonikud ONNX file on Hugging Face, by `urllib.request` | `<base>/scriptconv/phonikud` | `urllib.error.URLError` | run |
+| `diacritize` for Hebrew, `diacritizer_model="nakdimon"` | The Nakdimon ONNX file at a fixed commit, with a pinned sha256 | `<base>/scriptconv/nakdimon` | `ModelUnavailableError` that names the file and the cause | run |
+| `diacritize` for Arabic | Nothing for the default model, which ships in the text2tashkeel wheel. Another model: text2tashkeel | The Hugging Face cache | The error of text2tashkeel | code |
+| `diacritize` for a stress language | stressonnx, `TigreGotico/stressonnx-models` at a pinned revision | The Hugging Face cache | The error of stressonnx | code |
+| `g2pw` | `rhasspy/piper-checkpoints` and `google-bert/bert-base-chinese` at pinned revisions, each file with a pinned sha256 | The Hugging Face cache | `ModelUnavailableError` | code |
+| `leokani` | `milliwattlabs/leokani-g2p` at a pinned revision, each file with a pinned sha256 | The Hugging Face cache | `ModelUnavailableError` | code |
+| `nemo_ipa` | `Phoonnx/magpietts-multi-357m-unicode` at a pinned revision, each file with a pinned sha256 | The Hugging Face cache | `ModelUnavailableError` | code |
+| `kolokwa` | `TigreGotico/kolokwa-g2p-onnx` at a pinned revision, each file with a pinned sha256 | The Hugging Face cache | `ModelUnavailableError` | run |
+| `deepphonemizer` | A checkpoint of `DeepPhonemizer.MODELS`, by `requests` | `~/.local/share/deepphonemizer` | The error of `requests` | code |
+| `g2pen` | Nothing: the NLTK data of `python -m nltk.downloader averaged_perceptron_tagger cmudict` | The NLTK data directory | `ModelUnavailableError` that names the missing resources | code |
+| `byt5`, `charsiu`, `phonetisaurus` | Nothing: pass `model=<path>`. scriptconv never downloads these | The path that you give | `ValueError` when no path is given | code |
+| `dizione`, `openjtalk`, `matoub_kab`, `graphemes`, `unicode` | Nothing: the data ships in the wheel or in the engine package | The installed package | Not applicable | code |
+
+The last column tells how the row was checked. A row marked `run` comes from a
+run with an empty cache and no network. A row marked `code` comes from reading
+the code, and no run of it was made.
 
 `<base>` is `$SCRIPTCONV_CACHE` when it is set, else `$XDG_CACHE_HOME`, else
 `~/.cache`. The Hugging Face cache is the directory that `HF_HOME` names, and
@@ -89,7 +93,10 @@ The phonikud file has no sha256 check. The download goes to a temporary file
 that replaces the cache file only when it is complete, so a failed download
 leaves no partial file.
 
-To skip a download, give a local file where the code accepts one. The page
+To skip a download, give a local file where the code accepts one. For
+Hebrew, pass `phonikud_model=` a path or a zero-argument callable that
+returns a path, to use another model, for example on a host with no network.
+The page
 [backends.md](backends.md#model-files) lists those arguments for each backend.
 
 ---

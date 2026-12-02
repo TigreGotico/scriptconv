@@ -51,8 +51,8 @@ that names its extra. `phonikud_model=` and `model=` are other names of
 | The 24 primary subtags of `STRESS_LANGS`: `ru`, `uk`, `be`, `bg`, `mk`, `sl`, `lv`, `hy`, `ka`, `az`, `ba`, `cv`, `kbd`, `kjh`, `kk`, `ky`, `mdf`, `myv`, `sah`, `tg`, `tt`, `udm`, `uz` and `xal` | stressonnx | `stress` | word stress |
 | Tags at linguatag distance 0 from `pt-PT`: `pt`, `pt-PT`, `pt-Latn-PT`, `por`, and lects such as `pt-PT-x-porto`. Not `pt-BR`, `pt-AO` or `pt-MZ` | bifonia, which receives the tag with `pt` as its primary subtag | `pt` | sense marks on heterophonic homographs |
 
-phonikud is the Hebrew default. `diacritize(text, "he",
-diacritizer_model="nakdimon")` uses Nakdimon instead (Gershuni and Pinter,
+phonikud is the Hebrew default.
+`diacritize(text, "he", diacritizer_model="nakdimon")` uses Nakdimon instead (Gershuni and Pinter,
 "Restoring Hebrew Diacritics Without a Dictionary", Findings of NAACL 2022).
 Nakdimon predicts a vowel point, a dagesh and a shin or sin dot for each
 letter. Text that already holds a vowel point, a dagesh or a shin or sin dot
@@ -87,8 +87,8 @@ routing ask linguatag, so Aragonese (`arg`) and Mapudungun (`arn`) never reach
 tashkeel.
 
 `scriptconv.diacritics.register` adds the same step to a graph. It adds the
-lang-contextual node `text-diacritized` and two edges: `text ->
-text-diacritized` runs `diacritize`, and `text-diacritized -> text` runs
+lang-contextual node `text-diacritized` and two edges:
+`text -> text-diacritized` runs `diacritize`, and `text-diacritized -> text` runs
 `strip_diacritics`. Neither edge is lossless. The first one runs a model, and
 strip maps a marked letter and its bare letter to one string. A cheapest route
 never visits a node twice, so a route takes the round trip only when the

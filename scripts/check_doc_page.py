@@ -103,8 +103,11 @@ for block in re.findall(r"```console\n(.*?)```", text, re.S):
         argv = shlex.split(command)
         if argv[:3] != ["python", "-m", "scriptconv"]:
             fail(f"{page}: the console command {command!r} does not start with python -m scriptconv")
-        done = subprocess.run([sys.executable, "-m", "scriptconv", *argv[3:]], cwd=ROOT, capture_output=True,
-                              text=True, env={**os.environ, "PYTHONWARNINGS": "ignore"})
+        try:
+            done = subprocess.run([sys.executable, "-m", "scriptconv", *argv[3:]], cwd=ROOT, capture_output=True,
+                                  text=True, env={**os.environ, "PYTHONWARNINGS": "ignore"}, timeout=60)
+        except subprocess.TimeoutExpired:
+            fail(f"{page}: {command} did not finish in 60 s; it may wait for a download")
         checked += 1
         if (done.stdout + done.stderr).strip() != expected.strip():
             fail(f"{page}: {command} prints {(done.stdout + done.stderr).strip()!r}, the page says {expected.strip()!r}")

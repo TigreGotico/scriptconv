@@ -171,8 +171,8 @@ Limits:
   opens a quotation, and any other closes one. For `'` it counts the marks,
   so a `'` that dizione keeps for an elision, as in `rock 'n' roll`, moves
   that count.
-- dizione ends a sentence after each initial of a name: `J. R. R. Tolkien
-  wrote it.` reads as four sentences. The words are right, but at `SENTENCE`
+- dizione ends a sentence after each initial of a name:
+  `J. R. R. Tolkien wrote it.` reads as four sentences. The words are right, but at `SENTENCE`
   size a voice speaks each initial as its own utterance, with a final fall.
   Use `PARAGRAPH` or `NONE` size for such text.
 - dizione reads American English only. A tag must resolve to `en-US`, or to

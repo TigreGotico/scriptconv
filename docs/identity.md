@@ -23,14 +23,20 @@ identity = phonemizer_for_lang("es-CO").identity("es-CO")
 identity.backend                                        # 'orthography2ipa'
 identity.lang                                           # 'es-CO'
 [part.split("==")[0] for part in identity.revision.split(";")]   # ['scriptconv', 'orthography2ipa', 'o2i-lexicons']
+
+from scriptconv.phonemizers import Phonemizer, get_phonemizer
+
+get_phonemizer(Phonemizer.DIZIONE).identity("en-US").backend   # 'dizione'
 ```
 
-The full values of three languages, from one install:
+The full values of three backends, from one install. The default backend of
+`en-US` is orthography2ipa, so the dizione row comes from
+`get_phonemizer(Phonemizer.DIZIONE)`:
 
 ```text
-pt-PT  tugaphone       scriptconv==0.0.4a201;tugaphone==3.5.3a2;bifonia==0.9.5a1;desacordo_ortografico==0.3.46a2;linguatag==0.22.1a1;o2i-lexicons==0.7.22a2;orthography2ipa==7.131.4a4;packaging==26.4;silabificador==2.1.16a1;text2spoken==0.0.2a203;tugalex==3.0.0a1
-es-CO  orthography2ipa scriptconv==0.0.4a201;orthography2ipa==7.131.4a4;o2i-lexicons==0.7.22a2
-en-US  dizione         scriptconv==0.0.4a201
+pt-PT  tugaphone       scriptconv==0.0.4a202;tugaphone==3.5.3a2;bifonia==0.9.5a1;desacordo_ortografico==0.3.46a2;linguatag==0.22.1a1;o2i-lexicons==0.7.22a2;orthography2ipa==7.131.4a4;packaging==26.4;silabificador==2.1.16a1;text2spoken==0.0.2a203;tugalex==3.0.0a1
+es-CO  orthography2ipa scriptconv==0.0.4a202;orthography2ipa==7.131.4a4;o2i-lexicons==0.7.22a2
+en-US  dizione         scriptconv==0.0.4a202
 ```
 
 The version numbers depend on the install. The structure does not: each part
@@ -109,9 +115,9 @@ from scriptconv.phonemizers.dizione import DATA_DIR
 
 mine = shutil.copytree(DATA_DIR, tempfile.mkdtemp() + "/data")   # a copy of the built directory
 DizionePhonemizer(data_dir=mine).identity("en-US").revision
-# 'scriptconv==0.0.4a201;dizione-data==64e830cee94a'
+# 'scriptconv==0.0.4a202;dizione-data==64e830cee94a'
 DizionePhonemizer(data_dir=mine, overrides={"kubernetes": "k ˌuː b ɚ n ˈɛ ɾ iː z"}).identity("en-US").revision
-# 'scriptconv==0.0.4a201;dizione-data==64e830cee94a;dizione-overrides==2a98849635e5'
+# 'scriptconv==0.0.4a202;dizione-data==64e830cee94a;dizione-overrides==2a98849635e5'
 ```
 
 ## What changes it

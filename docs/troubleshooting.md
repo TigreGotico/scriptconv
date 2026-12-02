@@ -174,8 +174,8 @@ strict = TextFrontend(FrontendConfig("pt", Phonemizer.GRAPHEMES, strict=True), G
 strict.phonemize("abc")   # UnreadTextError: no phonemes for 'abc' (lang='pt')
 ```
 
-Without `strict`, the call gives `[]` and logs `no phonemes for 'abc'
-(lang='pt')`. [frontend.md](frontend.md#failures) has the whole table.
+Without `strict`, the call gives `[]` and logs
+`no phonemes for 'abc' (lang='pt')`. [frontend.md](frontend.md#failures) has the whole table.
 
 ---
 [← Prev](cli.md) · [Home](index.md) · [Next →](reference.md)
