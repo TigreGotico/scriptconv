@@ -172,17 +172,30 @@ class DizionePhonemizer(BasePhonemizer):
                 f"unsupported language code: {target_lang}; dizione reads en-US only")
         return tag
 
-    def _engine_revision(self, lang: str) -> str:
-        """``dizione-overrides==`` and a hash of the override entries, or ``""`` with no override.
+    @cached_property
+    def _data_revision(self) -> str:
+        """``dizione-data==`` and a hash of the bytes of the files in a data directory other than :data:`DATA_DIR`."""
+        if self.data_dir.resolve() == DATA_DIR.resolve():
+            return ""
+        digest = hashlib.sha256()
+        for path in sorted(p for p in self.data_dir.iterdir() if p.is_file()):
+            digest.update(path.read_bytes())
+        return "dizione-data==" + digest.hexdigest()[:12]
 
-        The hash covers the entries, not their source, so one table gives one
-        value from a mapping, a file at any path or ``DIZIONE_OVERRIDES``.
+    def _engine_revision(self, lang: str) -> str:
+        """The parts that user data adds to the revision, ``;`` apart: ``dizione-data==`` and
+        ``dizione-overrides==``, each with a hash, or ``""`` when the data is the shipped data and there is no override.
+
+        The data hash covers the bytes of the files, not their directory, so a copy at any
+        path gives the same value. The override hash covers the entries, not their source,
+        so one table gives one value from a mapping, a file at any path or ``DIZIONE_OVERRIDES``.
         """
+        parts = [self._data_revision] if self._data_revision else []
         entries = sorted(self.engine.overrides.items()) + sorted(
             (name, self.engine.names[name]) for name in self.engine.user_names)
-        if not entries:
-            return ""
-        return "dizione-overrides==" + hashlib.sha256(repr(entries).encode()).hexdigest()[:12]
+        if entries:
+            parts.append("dizione-overrides==" + hashlib.sha256(repr(entries).encode()).hexdigest()[:12])
+        return ";".join(parts)
 
     def tokens(self, text: str) -> Phonemized:
         """dizione's token sequence for *text*: symbols, ids and stress.
