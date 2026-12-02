@@ -400,7 +400,8 @@ def _stress(text: str, lang: str, model: Optional[str] = None) -> str:
 def _sense_diacritics_pt(text: str, lang: str) -> str:
     """*text* with bifonia's open or closed vowel marks on European-Portuguese homographs, as "sêde" (thirst).
 
-    *lang* goes to bifonia unchanged, so a lect tag reaches its per-lect rows.
+    bifonia reads only a ``pt`` primary subtag, so ``por`` goes to it as ``pt``.
+    The rest of *lang* is unchanged, so a lect tag reaches its per-lect rows.
     """
     try:
         from bifonia import add_extra_diacritics
@@ -409,6 +410,9 @@ def _sense_diacritics_pt(text: str, lang: str) -> str:
             "European-Portuguese sense diacritics require the bifonia package: "
             "pip install scriptconv[pt]  (or pip install bifonia)"
         ) from e
+    primary = re.split("[-_]", lang, maxsplit=1)[0]
+    if primary.strip().lower() != "pt":
+        lang = "pt" + lang[len(primary):]
     return add_extra_diacritics(text, lang)
 
 

@@ -209,7 +209,7 @@ that names its extra. `phonikud_model=` and `model=` are other names of
 | `he` | phonikud, or Nakdimon with `diacritizer_model="nakdimon"` | `he` | niqqud, without the `\|` that phonikud writes after a prefix letter |
 | Arabic in Arabic script, as linguatag reads the tag: `ar` with any region, the individual Arabic languages such as `arz`, `apc` and `ary`, and Hassaniyya `mey`. Not `ar-Latn`, and not `acy` and `pga`, which CLDR writes in Latin script | text2tashkeel; `waqf=True` gives the pausal form | `tashkeel` | tashkeel, hamza and dagger alef |
 | The 24 primary subtags of `STRESS_LANGS`: `ru`, `uk`, `be`, `bg`, `mk`, `sl`, `lv`, `hy`, `ka`, `az`, `ba`, `cv`, `kbd`, `kjh`, `kk`, `ky`, `mdf`, `myv`, `sah`, `tg`, `tt`, `udm`, `uz` and `xal` | stressonnx | `stress` | word stress |
-| Tags at linguatag distance 0 from `pt-PT`: `pt`, `pt-PT`, `pt-Latn-PT`, `por`, and lects such as `pt-PT-x-porto`. Not `pt-BR`, `pt-AO` or `pt-MZ` | bifonia, which receives the full tag | `pt` | sense marks on heterophonic homographs |
+| Tags at linguatag distance 0 from `pt-PT`: `pt`, `pt-PT`, `pt-Latn-PT`, `por`, and lects such as `pt-PT-x-porto`. Not `pt-BR`, `pt-AO` or `pt-MZ` | bifonia, which receives the tag with `pt` as its primary subtag | `pt` | sense marks on heterophonic homographs |
 
 phonikud is the Hebrew default. `diacritize(text, "he",
 diacritizer_model="nakdimon")` uses Nakdimon instead (Gershuni and Pinter,
