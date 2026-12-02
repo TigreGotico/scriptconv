@@ -371,33 +371,47 @@ class TestSplitClauses:
 
 
 class TestClauseMarkWithoutSpace:
-    """A ",", ":" or ";" between two letters ends a clause as it does before a
-    space; between digits it stays."""
+    """A ",", ";", "،" or "؛" between two letters ends a clause as it does
+    before a space. A letter may carry combining marks. Between digits the
+    mark stays, and a ":" between letters is spelling, as in Finnish "EU:n"."""
 
     @pytest.mark.parametrize("text, expected", [
         ("yes,no", "YES NO"),
-        ("sim,não;talvez:ok", "SIM NÃO TALVEZ OK"),
+        ("sim,não;talvez", "SIM NÃO TALVEZ"),
         ("نعم،لا", "نعم لا"),
+        ("نعم؛لا", "نعم لا"),
         ("e.g. www.a.com", "EG WWWACOM"),
+        # a letter with combining marks before the mark
+        (unicodedata.normalize("NFD", "olá,sim"), unicodedata.normalize("NFD", "OLÁ SIM")),
+        ("हाँ,नहीं", "हाँ नहीं"),
+        ("কি,না", "কি না"),
+        ("நன்றி,வணக்கம்", "நன்றி வணக்கம்"),
+        ("สวัสดี,ครับ", "สวัสดี ครับ"),
+        ("نَعَمْ،لا", "نَعَمْ لا"),
     ])
     def test_word_break_without_punctuation(self, text, expected):
-        frontend = TextFrontend(FrontendConfig("pt", stages=Stages(diacritize=False)), CliLike())
-        assert "".join(frontend.phonemize_flat(text)) == expected
+        assert "".join(_frontend(False).phonemize_flat(text)) == expected
 
     @pytest.mark.parametrize("text, expected", [
         ("yes,no", "YES, NO"),
-        ("sim,não;talvez:ok", "SIM, NÃO; TALVEZ: OK"),
+        ("sim,não;talvez", "SIM, NÃO; TALVEZ"),
+        ("नहीं,हाँ", "नहीं, हाँ"),
+        ("نَعَمْ،لا", "نَعَمْ, لا"),
     ])
     def test_marks_kept(self, text, expected):
-        frontend = _frontend(True)
-        assert "".join(frontend.phonemize_flat(text)) == expected
+        assert "".join(_frontend(True).phonemize_flat(text)) == expected
 
     @pytest.mark.parametrize("joined, spaced", [
-        ("yes,no", "yes, no"), ("sim,não;talvez:ok", "sim, não; talvez: ok")])
+        ("yes,no", "yes, no"), ("sim,não;talvez", "sim, não; talvez")])
     @pytest.mark.parametrize("keep", [False, True])
     def test_same_as_the_spaced_form(self, joined, spaced, keep):
         frontend = _frontend(keep)
         assert frontend.phonemize(joined) == frontend.phonemize(spaced)
+
+    @pytest.mark.parametrize("keep, expected", [(False, "نَعَمْ لَا"), (True, "نَعَمْ, لَا")])
+    def test_arabic_on_the_default_stages(self, keep, expected):
+        frontend = TextFrontend(FrontendConfig("ar", Phonemizer.GRAPHEMES, keep_punctuation=keep))
+        assert "".join(frontend.phonemize_flat("نعم،لا")) == expected
 
     def test_digit_groups_stay_one_clause(self):
         assert split_clauses("3,5 e 1.000 às 16:30, e.g. www.a.com") == [
@@ -405,8 +419,21 @@ class TestClauseMarkWithoutSpace:
         assert BasePhonemizer.remove_punctuation("3,5 1.000 16:30") == "3,5 1.000 16:30"
         assert BasePhonemizer.chunk_text("às 16:30 ok") == [("às 16:30 ok", ".", True)]
 
-    def test_bengali_colon_after_vowel_sign_gives_no_space(self):
-        assert BasePhonemizer.remove_punctuation("নি:সন্দেহে") == "নিসন্দেহে"
+    # the values of the parent of this change
+    @pytest.mark.parametrize("text, removed", [
+        ("Nato:n", "Naton"), ("EU:n", "EUn"), ("tv:n", "tvn"), ("S:t", "St"),
+        ("ha:lo", "halo"), ("mailto:joe", "mailtojoe"), ("key:value", "keyvalue"),
+    ])
+    def test_a_colon_between_letters_is_spelling(self, text, removed):
+        assert split_clauses(text) == [(text, None)]
+        assert BasePhonemizer.remove_punctuation(text) == removed
+        assert BasePhonemizer.chunk_text(text) == [(text, ".", True)]
+
+    @pytest.mark.parametrize("text, removed", [
+        ("m²,a", "m²a"), ("Ⅳ,a", "Ⅳa"), ("a,Ⅳ", "aⅣ"), ("a,b", "a b")])
+    def test_one_letter_test_for_both_paths(self, text, removed):
+        assert BasePhonemizer.remove_punctuation(text) == removed
+        assert len(split_clauses(text)) == (2 if " " in removed else 1)
 
 
 def _frontend(keep):

@@ -74,7 +74,7 @@ from typing import Callable, Dict, Iterable, Iterator, List, Mapping, Optional, 
 from scriptconv.diacritics import _DIACRITIZER_PACKAGES, _diacritizer_family, diacritize
 from scriptconv.graph import ConversionGraph, Edge
 from scriptconv.phonemizers.base import (
-    _CLAUSE_BREAK,
+    clause_breaks,
     _CLAUSE_TOKENS,
     _HYPHENS,
     _PARAGRAPH_BREAK,
@@ -285,8 +285,8 @@ def _clauses(sentence: str) -> List[str]:
     """
     clauses = []
     start = 0
-    for match in _CLAUSE_BREAK.finditer(sentence):
-        end = _SPACES.match(sentence, match.end()).end()
+    for _, end in clause_breaks(sentence):
+        end = _SPACES.match(sentence, end).end()
         clauses.append(sentence[start:end])
         start = end
     clauses.append(sentence[start:])
@@ -1133,8 +1133,8 @@ class TextFrontend:
         """Append the symbols of the inline block at *index* of a split text to *piece*.
 
         Whitespace before the block (also with marks between), a hyphen,
-        ``!``, ``?``, ``,``, ``:`` or ``;`` between a word or block and the
-        block, or a space after it, becomes the backend's word break, unless
+        ``!``, ``?``, ``,``, ``;``, ``،`` or ``؛`` between a word or block
+        and the block, or a space after it, becomes the backend's word break, unless
         *piece* is empty or already ends in one. A block whose symbols end in a clause-symbol character,
         with no mark after it, takes a word break before the next word, as
         that character ends no sentence.
