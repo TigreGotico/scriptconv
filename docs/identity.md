@@ -104,10 +104,13 @@ plain.revision.count(";")                       # 0
 taught.revision.split(";")[1].split("==")[0]    # 'dizione-overrides'
 plain.differs_from(taught)                      # ('revision',)
 
-copy = DizionePhonemizer(data_dir="my-dizione-data")   # a copy of the built directory
-copy.identity("en-US").revision
+import shutil, tempfile
+from scriptconv.phonemizers.dizione import DATA_DIR
+
+mine = shutil.copytree(DATA_DIR, tempfile.mkdtemp() + "/data")   # a copy of the built directory
+DizionePhonemizer(data_dir=mine).identity("en-US").revision
 # 'scriptconv==0.0.4a201;dizione-data==64e830cee94a'
-DizionePhonemizer(data_dir="my-dizione-data", overrides={"kubernetes": "k ˌuː b ɚ n ˈɛ ɾ iː z"}).identity("en-US").revision
+DizionePhonemizer(data_dir=mine, overrides={"kubernetes": "k ˌuː b ɚ n ˈɛ ɾ iː z"}).identity("en-US").revision
 # 'scriptconv==0.0.4a201;dizione-data==64e830cee94a;dizione-overrides==2a98849635e5'
 ```
 
