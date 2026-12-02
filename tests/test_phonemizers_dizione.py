@@ -8,6 +8,7 @@ writes ``ˈ`` and stress 2 writes ``ˌ`` directly before the vowel.
 """
 import hashlib
 import re
+import shutil
 import subprocess
 import sys
 import tomllib
@@ -267,6 +268,65 @@ class TestIdentity:
     def test_no_override_gives_the_scriptconv_version_alone(self, monkeypatch, data_dir):
         monkeypatch.delenv("DIZIONE_OVERRIDES", raising=False)
         assert DizionePhonemizer(data_dir=data_dir).identity("en-US").revision == f"scriptconv=={VERSION_STR}"
+
+    @staticmethod
+    def _copy(data_dir, target, row=None):
+        shutil.copytree(data_dir, target)
+        if row:
+            lexicon = target / "lexicon.tsv"
+            lexicon.write_text(lexicon.read_text(encoding="utf-8").replace("cat\tk ˈæ t\n", row), encoding="utf-8")
+        return DizionePhonemizer(data_dir=target)
+
+    def test_another_data_directory_adds_a_data_part(self, monkeypatch, tmp_path, data_dir):
+        monkeypatch.delenv("DIZIONE_OVERRIDES", raising=False)
+        taught = self._copy(data_dir, tmp_path / "data", "cat\tk ˈɪ t\n")
+        assert taught.phonemize_string("cat", "en-US") == "kˈɪt"
+        assert re.fullmatch(rf"scriptconv=={re.escape(VERSION_STR)};dizione-data==[0-9a-f]{{12}}",
+                            taught.identity("en-US").revision)
+
+    def test_a_copy_of_the_shipped_data_still_adds_the_part_with_no_change_of_phonemes(
+            self, monkeypatch, tmp_path, data_dir, phonemizer):
+        monkeypatch.delenv("DIZIONE_OVERRIDES", raising=False)
+        same = self._copy(data_dir, tmp_path / "data")
+        assert same.phonemize_string("cat", "en-US") == phonemizer.phonemize_string("cat", "en-US")
+        assert ";dizione-data==" in same.identity("en-US").revision
+
+    def test_two_data_directories_give_two_revisions(self, monkeypatch, tmp_path, data_dir):
+        monkeypatch.delenv("DIZIONE_OVERRIDES", raising=False)
+        kit = self._copy(data_dir, tmp_path / "kit", "cat\tk ˈɪ t\n")
+        cut = self._copy(data_dir, tmp_path / "cut", "cat\tk ˈʌ t\n")
+        assert kit.phonemize_string("cat", "en-US") != cut.phonemize_string("cat", "en-US")
+        assert kit.identity("en-US").revision != cut.identity("en-US").revision
+
+    def test_the_data_part_does_not_depend_on_the_path(self, monkeypatch, tmp_path, data_dir):
+        monkeypatch.delenv("DIZIONE_OVERRIDES", raising=False)
+        first = self._copy(data_dir, tmp_path / "a" / "data", "cat\tk ˈɪ t\n")
+        second = self._copy(data_dir, tmp_path / "b" / "elsewhere", "cat\tk ˈɪ t\n")
+        assert first.identity("en-US").revision == second.identity("en-US").revision
+
+    def test_a_byte_that_moves_between_two_files_changes_the_revision(self, monkeypatch, tmp_path, data_dir):
+        monkeypatch.delenv("DIZIONE_OVERRIDES", raising=False)
+        first = self._copy(data_dir, tmp_path / "a")
+        second = self._copy(data_dir, tmp_path / "b")
+        lines = (second.data_dir / "lexicon.tsv").read_bytes().splitlines(keepends=True)
+        (second.data_dir / "lexicon.tsv").write_bytes(b"".join(lines[:-300]))
+        sources = second.data_dir / "sources.json"
+        sources.write_bytes(b"".join(lines[-300:]) + sources.read_bytes())
+        assert first.identity("en-US").revision != second.identity("en-US").revision
+
+    def test_a_renamed_file_changes_the_revision(self, monkeypatch, tmp_path, data_dir):
+        monkeypatch.delenv("DIZIONE_OVERRIDES", raising=False)
+        first = self._copy(data_dir, tmp_path / "a")
+        second = self._copy(data_dir, tmp_path / "b")
+        (second.data_dir / "LICENSE.cmudict").rename(second.data_dir / "LICENSE.other")
+        assert first.identity("en-US").revision != second.identity("en-US").revision
+
+    def test_the_data_part_comes_before_the_overrides_part(self, monkeypatch, tmp_path, data_dir):
+        monkeypatch.delenv("DIZIONE_OVERRIDES", raising=False)
+        both = DizionePhonemizer(data_dir=self._copy(data_dir, tmp_path / "data", "cat\tk ˈɪ t\n").data_dir,
+                                 overrides={"dog": "D AO1 G"})
+        assert re.fullmatch(rf"scriptconv=={re.escape(VERSION_STR)};dizione-data==[0-9a-f]{{12}}"
+                            r";dizione-overrides==[0-9a-f]{12}", both.identity("en-US").revision)
 
     def test_an_override_from_the_environment_changes_the_revision(self, monkeypatch, tmp_path, data_dir):
         # "cat" written as "kit": K IH1 T

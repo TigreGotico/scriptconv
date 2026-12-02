@@ -97,7 +97,7 @@ So a release of any listed distribution changes the `revision`, and
 `differs_from` reports it first. A release of scriptconv changes it too, also
 when the phonemes of the backend stay the same. A constructor argument or a
 setting on the instance, such as a character rule, does not change it, except
-the overrides of `dizione`, which add a part to the string (see
+the data directory and the overrides of `dizione`, which add a part to the string (see
 [dizione](#dizione-american-english)). A
 backend class that subclasses `BasePhonemizer` directly, outside scriptconv and
 its sister packages, reports `scriptconv==X`.
@@ -570,11 +570,22 @@ string, so `DizionePhonemizer.tokens(text)` returns dizione's own
 its own `<bos>` and `<eos>`. Joined, with each inner `<eos>` `<bos>` pair and
 its ids and stress removed, the sentences are `tokens(text)`.
 dizione's code and data ship in scriptconv, so the `revision` of
-`identity(lang)` is `scriptconv==X`. When overrides take effect, from
-`overrides=` or from `DIZIONE_OVERRIDES`, the `revision` ends in
-`;dizione-overrides==` and the first 12 hexadecimal digits of the sha256 of
-the override entries. The same entries give the same value from a mapping or
-from a file at any path.
+`identity(lang)` is `scriptconv==X`. The `revision` never hashes code. It
+hashes user data in two cases, and each adds a part, in this order:
+
+- `data_dir=` names a directory other than the shipped one: `;dizione-data==`
+  and the first 12 hexadecimal digits of the sha256 over the name, the length
+  and the bytes of each top-level file in that directory, in sorted name order.
+  A changed licence or `sources.json` changes it too. A copy of the same files at
+  any path gives the same value. The backend computes it once for each
+  instance.
+- Overrides take effect, from `overrides=` or from `DIZIONE_OVERRIDES`:
+  `;dizione-overrides==` and the first 12 hexadecimal digits of the sha256 of
+  the override entries. The same entries give the same value from a mapping or
+  from a file at any path.
+
+With both, the `revision` is
+`scriptconv==X;dizione-data==<12 hex>;dizione-overrides==<12 hex>`.
 
 `overrides=` takes pronunciations that win over every other source, in
 CMUdict notation or as phones with stress marks:
@@ -667,9 +678,8 @@ Credit the engine as: Leokani G2P by Milliwatt Labs (milliwattlabs.com).
 The backend owns no stage, so the frontend runs its normalise stage first.
 Leokani G2P then runs its own text rules on the result, which read numbers,
 money, dates, times, units and web addresses. `identity(lang)` gives a
-`revision` that hashes the code on the path of the backend, the vendored
-engine with it. That code holds the model revision and the sha256 of each
-model file, so another model gives another `revision`.
+`revision` that is `scriptconv==X`. It holds no hash: the `revision` does not
+change with the model revision or the model files.
 
 Limits:
 
@@ -727,8 +737,9 @@ instead.
 | `ipa_cmudict-0.7b_nv23.01.txt` | `assets/tokenizer/dc7d60d6b15a4651b21c9ca2932b62c6_ipa_cmudict-0.7b_nv23.01.txt` | `7ea5c4c2c59cc780748b24d4ab60bd689779c4ac4ea7e27c0a8c3e20f300c0fa` | 3.1 MB |
 | `heteronyms-052722` | `assets/tokenizer/61d57a4ccb064d1e8e3d9f871c571932_heteronyms-052722` | `b701909aedf753172eff223950f8859cd4b9b4c80199cf0a6e9ac4a307c8f8ec` | 1.6 KB |
 
-The backend owns no stage. `identity(lang)` gives a `revision` that hashes the
-code on the path of the backend and the sha256 of the two data files.
+The backend owns no stage. `identity(lang)` gives a `revision` that is
+`scriptconv==X`. It holds no hash: the `revision` does not change with the
+two data files.
 
 Limits:
 
