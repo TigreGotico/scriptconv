@@ -125,6 +125,11 @@ hyphens or dashes immediately between two letters or digits also give one
 space. A dash run followed by punctuation or a combining mark does not give
 that space.
 
+A `,`, `;`, `،` or `؛` between two letters ends a clause, as it does before a
+space: `yes,no` gives the same output as `yes, no`. A letter can carry
+combining marks. A `:` between two letters stays in the word, as in the
+Finnish `EU:n`, and any mark between two digits stays, as in `3,5`.
+
 Set `keep_punctuation = True` on the instance, or pass `keep_punctuation=True`
 to `get_phonemizer`, to keep it as Piper does. Each clause is then phonemized
 alone and followed by its symbol: `.` `?` `!` alone, and `,` `:` `;` followed

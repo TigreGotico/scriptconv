@@ -43,6 +43,10 @@ _CLAUSE_TOKENS = frozenset(CLAUSE_PUNCTUATION.values())
 # A mark read as "!" or "?" between two letters is no clause break, but it separates two words.
 _SEPARATING_MARKS = frozenset(mark for mark, symbol in CLAUSE_PUNCTUATION.items()
                               if symbol in ("!", "?"))
+# A clause mark that ends a clause between two letters, as in "yes,no". The
+# ":" is not one: in Finnish and Swedish it joins an ending to a word ("EU:n").
+_JOINED_CLAUSE_MARKS = frozenset(",;\u060c\u061b")
+_JOINED_CLAUSE_MARK = re.compile("[,;\u060c\u061b]")
 # The Unicode hyphens. Between two letters each one is read as "-".
 _HYPHENS = frozenset("-\u058a\u05be\u2010\u2011\ufe63\uff0d")
 # The dashes. Between two words, as in "Lisboa–Porto", a dash separates them.
@@ -128,6 +132,18 @@ def _between_letters(text: str, index: int, is_letter: Callable[[str], bool] = s
     return is_letter(text[letter])
 
 
+def clause_breaks(sentence: str) -> List[Tuple[int, int]]:
+    """The ``(start, end)`` spans of the clause breaks in *sentence*, in order.
+
+    A break is a :data:`_CLAUSE_BREAK` match, or one of :data:`_JOINED_CLAUSE_MARKS`
+    between two letters by the test of :func:`_between_letters`, as in "yes,no".
+    """
+    spans = [match.span(1) for match in _CLAUSE_BREAK.finditer(sentence)]
+    joined = [(match.start(), match.end()) for match in _JOINED_CLAUSE_MARK.finditer(sentence)
+              if _between_letters(sentence, match.start())]
+    return sorted(spans + joined) if joined else spans
+
+
 def _clause_mark(punctuation: str) -> Optional[str]:
     """The symbol a run of clause-final punctuation is kept as, if any."""
     if ".." in punctuation or "\u2026" in punctuation:
@@ -147,9 +163,9 @@ def split_clauses(sentence: str) -> List[Tuple[str, Optional[str]]]:
     """
     clauses: List[Tuple[str, Optional[str]]] = []
     start = 0
-    for match in _CLAUSE_BREAK.finditer(sentence):
-        clauses.append((sentence[start:match.start(1)], _clause_mark(match.group(1))))
-        start = match.end()
+    for begin, end in clause_breaks(sentence):
+        clauses.append((sentence[start:begin], _clause_mark(sentence[begin:end])))
+        start = end
     tail = sentence[start:]
     trailing = _TRAILING_PUNCTUATION.search(tail)
     clauses.append((tail, _clause_mark(trailing.group()) if trailing else None))
@@ -666,7 +682,8 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
         ("16:30", "10,4"). A hyphen between a letter and a digit ("COVID-19")
         or a dash between two words ("Lisboa–Porto") becomes a space, and so
         does a run of marks read as ``!`` or ``?`` between a letter or digit
-        and a letter ("Sim!Não"). Two or more hyphens or dashes between words
+        and a letter ("Sim!Não"), and a "," or ";" between two letters
+        ("sim,não"). Two or more hyphens or dashes between words
         read as one dash and give one space; they never join the words.
         """
         out = []
@@ -681,6 +698,9 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
                 continue
             if c in _HYPHENS and _between_letters(text, i):
                 out.append("-")
+                continue
+            if c in _JOINED_CLAUSE_MARKS and _between_letters(text, i):
+                out.append(" ")
                 continue
             if c in _SEPARATING_MARKS:
                 if i == 0 or chars[i - 1] not in _SEPARATING_MARKS:
@@ -725,8 +745,9 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
     def chunk_text(text: str, delimiters: Optional[List[str]] = None) -> TextChunks:
         """Split *text* into sentences, and each sentence at *delimiters*.
 
-        *delimiters* defaults to ``[":", ";", "...", "|"]``. ``:`` and ``;`` cut
-        only before whitespace or the end; any other delimiter cuts unless it
+        *delimiters* defaults to ``[":", ";", "...", "|"]``. ``:`` cuts only
+        before whitespace or the end; ``;`` also cuts between two letters, as
+        :func:`clause_breaks` reads it. Any other delimiter cuts unless it
         stands between two digits. Each chunk is ``(text, terminator,
         end_of_sentence)``, the text stripped, the terminator the delimiter
         after it or the sentence's final ASCII punctuation (``"."`` when there
@@ -742,11 +763,19 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
                 "sentence chunking needs quebra-frases — install with "
                 "`pip install scriptconv[phonemizers]`") from None
 
-        splitter = _chunk_splitter(tuple(delimiters or (":", ";", "...", "|")))
+        delimiters = tuple(delimiters or (":", ";", "...", "|"))
+        splitter = _chunk_splitter(delimiters)
         results: TextChunks = []
         for sentence in sentence_tokenize(text):
             default_punc = sentence[-1] if sentence and sentence[-1] in string.punctuation else "."
-            parts = splitter.split(sentence)
+            parts = []
+            start = 0
+            if ";" in delimiters:
+                for i, c in enumerate(sentence):
+                    if c == ";" and _between_letters(sentence, i):
+                        parts += splitter.split(sentence[start:i]) + [";"]
+                        start = i + 1
+            parts += splitter.split(sentence[start:])
             for i in range(0, len(parts), 2):
                 delimiter = parts[i + 1] if i + 1 < len(parts) else default_punc
                 results.append((parts[i].strip(), delimiter.strip(), i + 2 >= len(parts)))
@@ -755,7 +784,8 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
 
 @functools.lru_cache(maxsize=64)
 def _chunk_splitter(delimiters: Tuple[str, ...]) -> "re.Pattern[str]":
-    # ":" and ";" cut only before whitespace, so "16:30" and the Bengali "নি:সন্দেহে" stay whole
+    # ":" and ";" cut only before whitespace, so "16:30", "EU:n" and the Bengali
+    # "নি:সন্দেহে" stay whole; a ";" between two letters cuts in chunk_text
     alternatives = []
     for delimiter in delimiters:
         escaped = re.escape(delimiter)
