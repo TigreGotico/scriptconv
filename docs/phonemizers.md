@@ -125,10 +125,17 @@ hyphens or dashes immediately between two letters or digits also give one
 space. A dash run followed by punctuation or a combining mark does not give
 that space.
 
-A `,`, `;`, `،` or `؛` between two letters ends a clause, as it does before a
-space: `yes,no` gives the same output as `yes, no`. A letter can carry
-combining marks. A `:` between two letters stays in the word, as in the
-Finnish `EU:n`, and any mark between two digits stays, as in `3,5`.
+A `,`, `;`, `،` or `؛` between two letters ends a clause: `yes,no` gives the
+same phonemes as `yes, no`, through `phonemize`, `phonemize_to_list` and
+`TextFrontend`, with punctuation kept or removed. In Greek the `;` is the
+question mark and ends a sentence, and `phonemize_to_list` puts a space
+between the two sentences, as it does for `τι; όχι`. A letter can carry
+combining marks, and a zero-width joiner or non-joiner (U+200C, U+200D) before
+the mark belongs to the word, as in the Malayalam `അവന്‍,അവള്‍` or the Persian
+`می‌,نه`. A `:` between two letters stays in the word, as in the Finnish
+`EU:n`, and any mark between two digits stays, as in `3,5`. A single
+letter before the mark is a word of its own, so `N,N-dimethyl` reads `N` and
+`N-dimethyl` apart.
 
 Set `keep_punctuation = True` on the instance, or pass `keep_punctuation=True`
 to `get_phonemizer`, to keep it as Piper does. Each clause is then phonemized
