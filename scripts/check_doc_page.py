@@ -10,6 +10,9 @@ Run it from the repository root. It checks:
   space, read by ``ast.literal_eval``.
 - An expression with a ``# SomeError: text`` comment raises ``SomeError``, and
   the message holds ``text``.
+- Each ``console`` block holds command lines that start with ``$ python -m
+  scriptconv``. The command runs, and its output, standard error included,
+  is the text of the lines under it up to the next ``$`` line.
 - A block that starts with ``def``, ``class`` or ``@`` is a stub. Each function
   in it has the parameter names, kinds and defaults of the real function. Each
   enum has the members of the real enum, and each dataclass the field names
@@ -29,7 +32,9 @@ import ast
 import dataclasses
 import enum
 import inspect
+import os
 import re
+import shlex
 import subprocess
 import sys
 import tomllib
@@ -92,6 +97,20 @@ for block in re.findall(r"```python\n(.*?)```", text, re.S):
                 fail(f"{page}: {ast.unparse(node)} raises {raised!r}, the page says {expected}")
         elif (value := eval(code, namespace)) != ast.literal_eval(expected):
             fail(f"{page}: {ast.unparse(node)} gives {value!r}, the page says {expected}")
+
+for block in re.findall(r"```console\n(.*?)```", text, re.S):
+    for command, expected in re.findall(r"^\$ (.+?)\n(.*?)(?=^\$ |\Z)", block, re.S | re.M):
+        argv = shlex.split(command)
+        if argv[:3] != ["python", "-m", "scriptconv"]:
+            fail(f"{page}: the console command {command!r} does not start with python -m scriptconv")
+        try:
+            done = subprocess.run([sys.executable, "-m", "scriptconv", *argv[3:]], cwd=ROOT, capture_output=True,
+                                  text=True, env={**os.environ, "PYTHONWARNINGS": "ignore"}, timeout=60)
+        except subprocess.TimeoutExpired:
+            fail(f"{page}: {command} did not finish in 60 s; it may wait for a download")
+        checked += 1
+        if (done.stdout + done.stderr).strip() != expected.strip():
+            fail(f"{page}: {command} prints {(done.stdout + done.stderr).strip()!r}, the page says {expected.strip()!r}")
 
 is_index = page.resolve() == ROOT / "docs" / "index.md"
 linked = [ROOT / "README.md", ROOT / "AGENTS.md", *sorted((ROOT / "docs").glob("*.md"))] if is_index else [page]

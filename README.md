@@ -4,10 +4,10 @@
 
 <!-- agent-hint
 covers: what scriptconv is, how to install it, a quickstart, and links to the docs
-source: scriptconv/__init__.py, scriptconv/frontend.py, pyproject.toml
+source: `__all__` in scriptconv/__init__.py, scriptconv/frontend.py, scriptconv/phonemizers/registry.py, scriptconv/phonemizers/_moved.py, pyproject.toml
 generated: no
 verify: python scripts/check_doc_page.py README.md
-see: docs/index.md
+see: docs/index.md, docs/stack.md, docs/reference.md, AGENTS.md
 -->
 
 **Every way text is written, and every path between them.**
@@ -17,14 +17,6 @@ see: docs/index.md
 [![PyPI version](https://img.shields.io/pypi/v/scriptconv.svg)](https://pypi.org/project/scriptconv/)
 
 </div>
-
-<!-- agent-hint
-covers: what scriptconv does, the quickstart, and the documentation pages
-source: `__all__` in scriptconv/__init__.py, scriptconv/phonemizers/registry.py, scriptconv/phonemizers/_moved.py, pyproject.toml
-generated: no
-verify: python scripts/check_doc_page.py README.md
-see: docs/index.md, docs/stack.md, docs/reference.md, AGENTS.md
--->
 
 scriptconv tells you which representation a text is in, converts it to
 another representation, and phonemizes it. It covers scripts (Cyrillic,
@@ -57,7 +49,7 @@ phonemize("Olá mundo", "pt")              # 'ɔˈla ˈmũdu'
 
 The first three calls need no extra. The last one needs the extra of its
 backend, here `pt-phonemizers` for tugaphone. Every call is also a command
-of `python -m scriptconv` ([docs/graph.md](docs/graph.md#cli)).
+of `python -m scriptconv` ([docs/cli.md](docs/cli.md)).
 
 ## Documentation
 
@@ -67,6 +59,8 @@ of `python -m scriptconv` ([docs/graph.md](docs/graph.md#cli)).
 | [docs/stack.md](docs/stack.md) | where scriptconv sits in the speech stack, and which library runs each stage |
 | [docs/install.md](docs/install.md) | the extras and the licences |
 | [docs/backends.md](docs/backends.md) | every phonemizer backend and its extra |
+| [docs/cli.md](docs/cli.md) | every subcommand of `python -m scriptconv` |
+| [docs/troubleshooting.md](docs/troubleshooting.md) | the errors that scriptconv raises, and the fix |
 | [docs/reference.md](docs/reference.md) | the signature of each public name |
 | [docs/index.md](docs/index.md) | every page in reading order |
 | [AGENTS.md](AGENTS.md) | the contributor rules |

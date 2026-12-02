@@ -48,10 +48,10 @@ representation, how to add or remove its optional marks, and how it sounds.
 3. **[stack.md](stack.md)**: where scriptconv sits in the speech stack. A
    walk-through of `TextFrontend` with a normaliser, the order of the stages,
    and the library that runs each stage.
-4. **[scripts.md](scripts.md)**: writing-system identity. ISO 15924
-   detection (`detect_script`, `char_script`), mixed-script runs
-   (`script_runs`), text direction, the language-to-script map and the
-   script metadata. The returned tags are stable API.
+4. **[scripts.md](scripts.md)**: writing-system identity. ISO 15924 detection
+   (`detect_script`, `char_script`), mixed-script runs (`script_runs`), text
+   direction, the language-to-script map and the script metadata. The returned
+   tags are stable API.
 5. **[notation.md](notation.md)**: phoneme notations through the IPA hub:
    ARPABET with reversible stress, X-SAMPA, Kirshenbaum, Lexique, Cotovía,
    RFE, Buckwalter to Arabic and Halabi. The `errors=` policy and the
@@ -65,26 +65,51 @@ representation, how to add or remove its optional marks, and how it sounds.
    form, with `strip`, `apply`, `restyle` and `detect_convention`.
 9. **[graph.md](graph.md)**: the conversion graph: nodes, edges, routing that
    prefers lossless edges, and explicit extension.
-10. **[phonemizers.md](phonemizers.md)**: the phonemizer contract, the
-   registry and the per-language defaults, identity, `diacritize` and the
-   stress marks, the model-backed engines, the sister packages and the
-   sentence gate.
-11. **[frontend.md](frontend.md)**: every option of `TextFrontend`: inline
-   phoneme blocks, chunk sizes, strict mode and its identity.
-12. **[ovos.md](ovos.md)**: scriptconv phonemizers in OVOS through
+10. **[phonemizers.md](phonemizers.md)**: how to pick and call a phonemizer
+    backend: the contract, the registry and the per-language defaults,
+    punctuation, the graph edge and the sister packages.
+11. **[diacritics.md](diacritics.md)**: the `diacritize` stage: the languages
+    that have a diacritizer, what each one adds, the hooks of a frontend and a
+    backend, and the stress marks.
+12. **[identity.md](identity.md)**: `identity(lang)`: its fields, the
+    `revision` string, what changes it and how to compare two identities.
+13. **[frontend.md](frontend.md)**: every option of `TextFrontend`: inline
+    phoneme blocks, chunk sizes, say-as, strict mode and its identity.
+14. **[ovos.md](ovos.md)**: scriptconv phonemizers in OVOS through
     `ovos-scriptconv-g2p-plugin`.
-13. **[backends.md](backends.md)**: every phonemizer backend with its class,
+15. **[backends.md](backends.md)**: every phonemizer backend with its class,
     extra, package and language default, the backends by extra in a figure,
     and the models that download on first use.
-14. **[languages.md](languages.md)**: the default backend, its extra and the
-    script of each leader language.
-15. **[performance.md](performance.md)**: what the first call and a warm call
-    cost, how time grows with text length, and the timing of the backend
-    that reads whole text (dizione).
-16. **[extending.md](extending.md)**: run your own backend in `TextFrontend`,
+16. **[backends-multilingual.md](backends-multilingual.md)**: the character
+    backends, the engine wrappers and orthography2ipa.
+17. **[backends-english.md](backends-english.md)**: English and Liberian
+    English: kolokwa, dizione, Leokani G2P, NeMo IPA and the others.
+18. **[backends-europe.md](backends-europe.md)**: Portuguese, Basque,
+    Galician, Mirandese, Russian and Lithuanian backends.
+19. **[backends-east-asia.md](backends-east-asia.md)**: Chinese, Japanese,
+    Korean, Thai and Vietnamese backends, and the F5-TTS tokens.
+20. **[backends-middle-east-africa.md](backends-middle-east-africa.md)**:
+    Arabic, Hebrew, Persian, Levantine and African backends: arbtok, the
+    Halabi edges, Shami and africa-g2p.
+21. **[languages.md](languages.md)**: the default backend, its extra and the
+    script of each leader language, then of each other language that the
+    registry names.
+22. **[offline.md](offline.md)**: which backends download a model, where it
+    goes, how to fetch it first and what fails offline.
+23. **[performance.md](performance.md)**: what the first call and a warm call
+    cost, how time grows with text length, and the timing of the backends that
+    read whole text.
+24. **[sentence-gate.md](sentence-gate.md)**: how to measure whether a
+    frontend stage beats orthography2ipa alone.
+25. **[extending.md](extending.md)**: run your own backend in `TextFrontend`,
     and the steps that add a backend to the registry.
-17. **[reference.md](reference.md)**: the signature and an example of each name
-    that a voice engine imports, and the page of every other public name.
+26. **[cli.md](cli.md)**: every subcommand and flag of `python -m scriptconv`,
+    with one real call each.
+27. **[troubleshooting.md](troubleshooting.md)**: the errors that scriptconv
+    raises, with the exact message and the fix: a missing extra, an unknown
+    language, an alphabet mismatch, a missing model and strict mode.
+28. **[reference.md](reference.md)**: the signature and an example of each
+    name that a voice engine imports, and the page of every other public name.
 
 The command line, `python -m scriptconv`, has these subcommands: `convert`,
 `detect`, `distribution`, `direction`, `decompose`, `lang`, `strip`,
