@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a199](https://github.com/TigreGotico/scriptconv/tree/0.0.4a199) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a198...0.0.4a199)
+
+**Merged pull requests:**
+
+- fix: give bifonia a pt primary subtag for por tags [\#526](https://github.com/TigreGotico/scriptconv/pull/526) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a198](https://github.com/TigreGotico/scriptconv/tree/0.0.4a198) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a197...0.0.4a198)
@@ -365,10 +373,6 @@
 ## [0.0.4a148](https://github.com/TigreGotico/scriptconv/tree/0.0.4a148) (2026-11-22)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a147...0.0.4a148)
-
-**Merged pull requests:**
-
-- fix\(shami\): send the espeak-ng text on stdin [\#403](https://github.com/TigreGotico/scriptconv/pull/403) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a147](https://github.com/TigreGotico/scriptconv/tree/0.0.4a147) (2026-11-22)
 
