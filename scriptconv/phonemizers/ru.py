@@ -8,7 +8,7 @@ from typing import Dict, Iterator, List, Optional
 
 from quebra_frases import sentence_tokenize
 
-from scriptconv.phonemizers.base import BasePhonemizer, PhonemizedChunks
+from scriptconv.phonemizers.base import BasePhonemizer
 from scriptconv.phonemizers.enums import Alphabet
 from scriptconv.phonemizers._thirdparty.vosk_g2p import convert, load_pronunciations, vowels
 
@@ -129,10 +129,6 @@ class VoskPhonemizer(BasePhonemizer):
             tokens = self._g2p_tokens(sentence)
             if tokens:
                 yield tokens
-
-    def phonemize(self, text: str, lang: str) -> PhonemizedChunks:
-        """Sentence-level lists of Vosk phoneme tokens."""
-        return list(self.phonemize_lazy(text, lang))
 
     def phonemize_to_list(self, text: str, lang: str) -> List[str]:
         self.get_lang(lang)

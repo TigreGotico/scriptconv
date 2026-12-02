@@ -76,10 +76,6 @@ class ShamiPhonemizer(BasePhonemizer):
         utterance = self.frontend.process(text)
         return utterance.ipa
 
-    def phonemize(self, text: str, lang: str) -> PhonemizedChunks:
-        """Return sentence-level phoneme lists."""
-        return list(self.phonemize_lazy(text, lang))
-
     def phonemize_lazy(self, text: str, lang: str) -> Iterator[List[str]]:
         """Sentence-level lists of ShamiVITS symbols, one sentence at a time.
 

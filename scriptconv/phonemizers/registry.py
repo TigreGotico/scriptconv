@@ -151,14 +151,8 @@ def get_phonemizer(phonemizer: Phonemizer,
 
 # The alphabets a language default can emit; a backend not listed emits IPA.
 _EMITS: Dict[Phonemizer, Tuple[Alphabet, ...]] = {
-    _P.ARBTOK: (Alphabet.IPA,),
-    _P.EUSKAPHONE: (Alphabet.IPA,),
-    _P.MIRANDESE: (Alphabet.IPA,),
-    _P.TUGAPHONE: (Alphabet.IPA,),
-    _P.PHONIKUD: (Alphabet.IPA,),
     _P.COTOVIA: (Alphabet.COTOVIA,),
     _P.VOSK: (Alphabet.VOSK,),
-    _P.ESPEAK: (Alphabet.IPA,),
 }
 
 # language -> candidate backends in order; the first that emits the requested alphabet wins

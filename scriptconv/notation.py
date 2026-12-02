@@ -868,7 +868,6 @@ for _lx, _ip in _LEXIQUE_TO_IPA.items():
         _IPA_TO_LEXIQUE[_ip] = _lx
 
 # Longest-first sorted keys
-_LX_KEYS_SORTED = sorted(_LEXIQUE_TO_IPA.keys(), key=len, reverse=True)
 _IPA_FOR_LX_SORTED = sorted(_IPA_TO_LEXIQUE.keys(), key=len, reverse=True)
 
 # Precompiled regex
