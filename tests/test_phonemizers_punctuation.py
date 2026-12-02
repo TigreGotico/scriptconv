@@ -435,6 +435,42 @@ class TestClauseMarkWithoutSpace:
         assert BasePhonemizer.remove_punctuation(text) == removed
         assert len(split_clauses(text)) == (2 if " " in removed else 1)
 
+    @pytest.mark.parametrize("keep", [False, True])
+    @pytest.mark.parametrize("joined, spaced", [
+        ("τι;όχι", "τι; όχι"), ("τι;όχι;ναι", "τι; όχι; ναι"), ("ναι. τι;όχι", "ναι. τι; όχι")])
+    def test_greek_question_mark_joins_like_the_spaced_form(self, joined, spaced, keep):
+        phonemizer = CliLike()
+        phonemizer.keep_punctuation = keep
+        expected = phonemizer.phonemize_to_list(spaced, "el")
+        assert phonemizer.phonemize_to_list(joined, "el") == expected
+        assert phonemizer.phonemize(joined, "el") == phonemizer.phonemize(spaced, "el")
+        frontend = TextFrontend(FrontendConfig("el", stages=Stages(diacritize=False), keep_punctuation=keep),
+                                phonemizer)
+        assert frontend.phonemize_flat(joined) == frontend.phonemize_flat(spaced)
+
+    def test_greek_question_mark_value(self):
+        assert "".join(CliLike().phonemize_to_list("τι;όχι", "el")) == "ΤΙ ΌΧΙ"
+        assert "".join(CliLike().phonemize_to_list("τι;όχι", "en")) == "ΤΙ ΌΧΙ"
+
+    @pytest.mark.parametrize("text, removed", [
+        ("അവന്\u200d,അവള്\u200d", "അവന്\u200d അവള്\u200d"),
+        ("হঠাত্\u200d,না", "হঠাত্\u200d না"),
+        ("می\u200c,نه", "می\u200c نه"),
+        ("می\u200cخواهم،نه", "می\u200cخواهم نه"),
+        ("a\u200d\u0301,b", "a\u200d\u0301 b"),
+    ])
+    def test_a_joiner_before_the_mark_is_part_of_the_word(self, text, removed):
+        assert BasePhonemizer.remove_punctuation(text) == removed
+        left = text[:text.index(",") if "," in text else text.index("،")]
+        assert [clause for clause, _ in split_clauses(text)][0] == left
+        assert len(split_clauses(text)) == 2
+        chunks = BasePhonemizer.chunk_text(text.replace(",", ";").replace("،", ";"))
+        assert [chunk for chunk, _, _ in chunks] == [left, removed.split(" ")[-1]]
+
+    def test_a_joiner_does_not_open_a_break_without_a_following_letter(self):
+        assert split_clauses("می\u200c,1") == [("می\u200c,1", None)]
+        assert BasePhonemizer.remove_punctuation("می\u200c,1") == "می\u200c1"
+
 
 def _frontend(keep):
     phonemizer = CliLike()

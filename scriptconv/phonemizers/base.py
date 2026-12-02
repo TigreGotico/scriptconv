@@ -46,6 +46,7 @@ _SEPARATING_MARKS = frozenset(mark for mark, symbol in CLAUSE_PUNCTUATION.items(
 # A clause mark that ends a clause between two letters, as in "yes,no". The
 # ":" is not one: in Finnish and Swedish it joins an ending to a word ("EU:n").
 _JOINED_CLAUSE_MARKS = frozenset(",;\u060c\u061b")
+_JOINERS = "\u200c\u200d"
 _JOINED_CLAUSE_MARK = re.compile("[,;\u060c\u061b]")
 # The Unicode hyphens. Between two letters each one is read as "-".
 _HYPHENS = frozenset("-\u058a\u05be\u2010\u2011\ufe63\uff0d")
@@ -121,13 +122,14 @@ def _between_letters(text: str, index: int, is_letter: Callable[[str], bool] = s
     """Whether the character at *index* of *text* stands between two letters.
 
     The letter before it may carry combining marks, such as a stress mark
-    (U+0301). *is_letter* tells what counts as a letter: ``str.isalnum``
-    counts a digit too.
+    (U+0301), and a joiner or non-joiner (U+200C, U+200D) as in a Malayalam
+    chillu or a Persian prefix. *is_letter* tells what counts as a letter:
+    ``str.isalnum`` counts a digit too.
     """
     if not 0 < index < len(text) - 1 or not is_letter(text[index + 1]):
         return False
     letter = index - 1
-    while letter > 0 and unicodedata.category(text[letter]).startswith("M"):
+    while letter > 0 and (text[letter] in _JOINERS or unicodedata.category(text[letter]).startswith("M")):
         letter -= 1
     return is_letter(text[letter])
 
@@ -502,6 +504,8 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
         """
         question_semicolon = _primary_subtag(lang) in _GREEK_TAGS
         sentence: List[List[str]] = []
+        # a Greek ";" between two letters ended the last sentence, so the text has no space there to read
+        after_mark = False
         # where the sentence's first word with phonemes starts, and where the last sentence with phonemes ends
         word: Optional[int] = None
         end = cursor = 0
@@ -520,9 +524,11 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
             if eos or (question_semicolon and punct == ";"):
                 phonemes = join_sentences(sentence, keep_punctuation=False)
                 # the gap is searched only for a sentence with phonemes, so each character is read once
-                yield phonemes, False, bool(phonemes and _WHITESPACE.search(text, end, word))
+                yield phonemes, False, bool(phonemes and (after_mark or _WHITESPACE.search(text, end, word)))
                 if phonemes:
                     end = cursor
+                    after_mark = False
+                after_mark = after_mark or (not eos and punct == ";")
                 sentence = []
                 word = None
 
