@@ -1,8 +1,20 @@
 # Changelog
 
+## [0.0.4a206](https://github.com/TigreGotico/scriptconv/tree/0.0.4a206) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a205...0.0.4a206)
+
+**Merged pull requests:**
+
+- docs: split the phonemizer reference; CLI, identity, diacritics, offline and troubleshooting pages [\#534](https://github.com/TigreGotico/scriptconv/pull/534) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a205](https://github.com/TigreGotico/scriptconv/tree/0.0.4a205) (2026-12-02)
 
-[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a203...0.0.4a205)
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a204...0.0.4a205)
+
+## [0.0.4a204](https://github.com/TigreGotico/scriptconv/tree/0.0.4a204) (2026-12-02)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a203...0.0.4a204)
 
 **Merged pull requests:**
 
