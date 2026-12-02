@@ -342,8 +342,10 @@ class TestInlineBlocks:
         (True, "ab [[]]. cd", ["ab.", "cd"], "ab.cd"),
         # the comma ends the clause of the word after the block, so it stays with that word
         (True, "Olá [[ˈana]]s, tudo bem?", ["olá ˈana", "s, tudo bem?"], "olá ˈana s, tudo bem?"),
-        # a mark with a block directly after it ends no clause
-        (True, "[[x]],[[y]]", ["xy"], "xy"),
+        # a "," between two blocks ends a clause, as between two words
+        (True, "[[x]],[[y]]", ["x, y"], "x, y"),
+        (False, "[[x]],[[y]]", ["x y"], "x y"),
+        # a "." with a block directly after it ends no clause
         (True, "[[x]].[[y]]", ["xy"], "xy"),
         # with punctuation off, no space ends the sentence of the block
         (False, "Sim [[x.]]vem.", ["sim x.", "vem"], "sim x. vem"),
@@ -354,7 +356,7 @@ class TestInlineBlocks:
         assert frontend.phonemize(text) == [list(sentence) for sentence in sentences]
         assert frontend.phonemize_flat(text) == list(flat)
 
-    @pytest.mark.parametrize("text", ["[[x]],[[y]]", "[[x]].[[y]]", "[[x]]?[[y]]",
+    @pytest.mark.parametrize("text", ["[[x]].[[y]]", "[[x]]?[[y]]",
                                       "Sim.[[rui]] vem", "Sim![[rui]] vem"])
     def test_a_mark_before_the_next_block_gives_no_token(self, text):
         def frontend(keep):

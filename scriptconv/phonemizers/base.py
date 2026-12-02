@@ -43,6 +43,8 @@ _CLAUSE_TOKENS = frozenset(CLAUSE_PUNCTUATION.values())
 # A mark read as "!" or "?" between two letters is no clause break, but it separates two words.
 _SEPARATING_MARKS = frozenset(mark for mark, symbol in CLAUSE_PUNCTUATION.items()
                               if symbol in ("!", "?"))
+# A clause mark that ends a clause between two letters, as in "yes,no".
+_JOINED_CLAUSE_MARKS = frozenset(",:;\u060c\u061b")
 # The Unicode hyphens. Between two letters each one is read as "-".
 _HYPHENS = frozenset("-\u058a\u05be\u2010\u2011\ufe63\uff0d")
 # The dashes. Between two words, as in "Lisboa–Porto", a dash separates them.
@@ -53,10 +55,13 @@ _DASH_RUN = _HYPHENS | _DASHES
 # "," in "10,4" or the ":" in "16:30" never splits. A lone "." is left to the
 # sentence tokenizer, which knows abbreviations. An ellipsis or "|" ends a
 # clause with no symbol. A match starts only where a run of marks starts and
-# must reach whitespace, so the split takes linear time. Group 1 is the break:
-# the first clause-ending mark of the run through the end of the run.
+# must reach whitespace, so the split takes linear time. A lone ",", ":" or
+# ";" between two letters, as in "yes,no", also ends a clause; between digits
+# it does not. Group 1 is the break: the first clause-ending mark of the run
+# through the end of the run.
 _CLAUSE_BREAK = re.compile(
-    r"(?<![^\w\s])(?=[^\w\s]*+\s)[^\w\s]*?((?:\.\.|\u2026|[,:;!?|\u060c\u061b\u061f])[^\w\s]*+)")
+    r"(?:(?<![^\w\s])(?=[^\w\s]*+\s)[^\w\s]*?|(?<=[^\W\d_])(?=[,:;\u060c\u061b][^\W\d_]))"
+    r"((?:\.\.|\u2026|[,:;!?|\u060c\u061b\u061f])[^\w\s]*+)")
 # Starts only where a run of marks starts, so a long run is read once.
 _TRAILING_PUNCTUATION = re.compile(r"(?<![^\w\s])[^\w\s]++\s*+$")
 # One or more blank lines: a paragraph break.
@@ -666,7 +671,8 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
         ("16:30", "10,4"). A hyphen between a letter and a digit ("COVID-19")
         or a dash between two words ("Lisboa–Porto") becomes a space, and so
         does a run of marks read as ``!`` or ``?`` between a letter or digit
-        and a letter ("Sim!Não"). Two or more hyphens or dashes between words
+        and a letter ("Sim!Não"), and a ",", ":" or ";" between two letters
+        ("sim,não"). Two or more hyphens or dashes between words
         read as one dash and give one space; they never join the words.
         """
         out = []
@@ -681,6 +687,10 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
                 continue
             if c in _HYPHENS and _between_letters(text, i):
                 out.append("-")
+                continue
+            if c in _JOINED_CLAUSE_MARKS and 0 < i < len(chars) - 1 \
+                    and chars[i - 1].isalpha() and chars[i + 1].isalpha():
+                out.append(" ")
                 continue
             if c in _SEPARATING_MARKS:
                 if i == 0 or chars[i - 1] not in _SEPARATING_MARKS:
@@ -755,11 +765,13 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
 
 @functools.lru_cache(maxsize=64)
 def _chunk_splitter(delimiters: Tuple[str, ...]) -> "re.Pattern[str]":
-    # ":" and ";" cut only before whitespace, so "16:30" and the Bengali "নি:সন্দেহে" stay whole
+    # ":" and ";" cut only before whitespace or between two letters ("sim;não"),
+    # so "16:30" and the Bengali "নি:সন্দেহে" (vowel sign before ":") stay whole
     alternatives = []
     for delimiter in delimiters:
         escaped = re.escape(delimiter)
-        alternatives.append(f"{escaped}(?=\\s|$)" if delimiter in (":", ";")
+        alternatives.append(f"{escaped}(?=\\s|$)|(?<=[^\\W\\d_]){escaped}(?=[^\\W\\d_])"
+                            if delimiter in (":", ";")
                             else f"(?:(?<!\\d){escaped}|{escaped}(?!\\d))")
     return re.compile(f"({'|'.join(alternatives)})")
 

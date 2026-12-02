@@ -1133,9 +1133,9 @@ class TextFrontend:
         """Append the symbols of the inline block at *index* of a split text to *piece*.
 
         Whitespace before the block (also with marks between), a hyphen,
-        ``!`` or ``?`` between a word and the block, or a space after it,
-        becomes the backend's word break, unless *piece* is empty or already
-        ends in one. A block whose symbols end in a clause-symbol character,
+        ``!``, ``?``, ``,``, ``:`` or ``;`` between a word or block and the
+        block, or a space after it, becomes the backend's word break, unless
+        *piece* is empty or already ends in one. A block whose symbols end in a clause-symbol character,
         with no mark after it, takes a word break before the next word, as
         that character ends no sentence.
 
@@ -1151,6 +1151,8 @@ class TextFrontend:
         phonemes = piece.phonemes
         space, space_streams = self._space.phonemes, self._space.streams
         tail = text.rsplit(None, 1)[-1] if text[-1:].strip() else ""
+        if tail == text and index > 1:
+            tail = _BLOCK_WORD + tail
         separated = (_space_before_block(text) or tail[-1:] in _HYPHENS
                      or self.backend.remove_punctuation(tail + _BLOCK_WORD).endswith(" " + _BLOCK_WORD))
         if piece.bounds is not None:

@@ -19,7 +19,7 @@ import pytest
 
 from scriptconv.frontend import FrontendConfig, Stages, TextFrontend
 from scriptconv.phonemizers import get_phonemizer
-from scriptconv.phonemizers.base import BasePhonemizer, join_sentences
+from scriptconv.phonemizers.base import BasePhonemizer, join_sentences, split_clauses
 from scriptconv.phonemizers.enums import Phonemizer
 from scriptconv.phonemizers.mul import EpitranPhonemizer
 from scriptconv.phonemizers.shami import ShamiPhonemizer
@@ -368,3 +368,49 @@ class TestSplitClauses:
         code = ("from scriptconv.frontend import _clauses\n"
                 "print(len(_clauses('a, ' * 300_000)))")
         assert self._run_within(code) == "300001"
+
+
+class TestClauseMarkWithoutSpace:
+    """A ",", ":" or ";" between two letters ends a clause as it does before a
+    space; between digits it stays."""
+
+    @pytest.mark.parametrize("text, expected", [
+        ("yes,no", "YES NO"),
+        ("sim,não;talvez:ok", "SIM NÃO TALVEZ OK"),
+        ("نعم،لا", "نعم لا"),
+        ("e.g. www.a.com", "EG WWWACOM"),
+    ])
+    def test_word_break_without_punctuation(self, text, expected):
+        frontend = TextFrontend(FrontendConfig("pt", stages=Stages(diacritize=False)), CliLike())
+        assert "".join(frontend.phonemize_flat(text)) == expected
+
+    @pytest.mark.parametrize("text, expected", [
+        ("yes,no", "YES, NO"),
+        ("sim,não;talvez:ok", "SIM, NÃO; TALVEZ: OK"),
+    ])
+    def test_marks_kept(self, text, expected):
+        frontend = _frontend(True)
+        assert "".join(frontend.phonemize_flat(text)) == expected
+
+    @pytest.mark.parametrize("joined, spaced", [
+        ("yes,no", "yes, no"), ("sim,não;talvez:ok", "sim, não; talvez: ok")])
+    @pytest.mark.parametrize("keep", [False, True])
+    def test_same_as_the_spaced_form(self, joined, spaced, keep):
+        frontend = _frontend(keep)
+        assert frontend.phonemize(joined) == frontend.phonemize(spaced)
+
+    def test_digit_groups_stay_one_clause(self):
+        assert split_clauses("3,5 e 1.000 às 16:30, e.g. www.a.com") == [
+            ("3,5 e 1.000 às 16:30", ","), (" e.g. www.a.com", None)]
+        assert BasePhonemizer.remove_punctuation("3,5 1.000 16:30") == "3,5 1.000 16:30"
+        assert BasePhonemizer.chunk_text("às 16:30 ok") == [("às 16:30 ok", ".", True)]
+
+    def test_bengali_colon_after_vowel_sign_gives_no_space(self):
+        assert BasePhonemizer.remove_punctuation("নি:সন্দেহে") == "নিসন্দেহে"
+
+
+def _frontend(keep):
+    phonemizer = CliLike()
+    phonemizer.keep_punctuation = keep
+    return TextFrontend(FrontendConfig("pt", stages=Stages(diacritize=False), keep_punctuation=keep),
+                        phonemizer)
