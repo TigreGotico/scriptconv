@@ -55,7 +55,6 @@ from quebra_frases import sentence_tokenize
 from scriptconv.phonemizers.base import (
     BasePhonemizer,
     ModelUnavailableError,
-    PhonemizedChunks,
     UnreadTextError,
     _check_alphabet,
 )
@@ -290,9 +289,6 @@ class G2PWPhonemizer(BasePhonemizer):
             symbols = self._sentence_symbols(sentence)
             if symbols:
                 yield symbols
-
-    def phonemize(self, text: str, lang: str) -> PhonemizedChunks:
-        return list(self.phonemize_lazy(text, lang))
 
     def phonemize_to_list(self, text: str, lang: str) -> List[str]:
         """The symbols of the sentences of *text* in one list, without the ``normalizer`` hook."""
