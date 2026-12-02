@@ -86,7 +86,7 @@ reading order. A segment holds:
 
 The frontend groups the segments into chunks at every size, and writes the
 clause symbol of each segment by the rules of
-[the clause tokens](phonemizers.md). Where two bounded segments join, the
+[the clause tokens](backends-english.md#dizione-american-english). Where two bounded segments join, the
 inner end and start symbols go, with their stream values. A bounded segment
 holds its own marks, so the frontend writes no clause symbol into it, and the
 segment's mark only tells that it ends in one. Where no mark ends the first
@@ -414,6 +414,67 @@ runs `expand` on each plain run of text, but not on a `<phoneme>` tag or a
 forced word. The normaliser callable keeps the whitespace at the edges of the
 run.
 
+## Say-as and strict mode
+
+`say_as(text, interpret_as, format=None, detail=None, lang=None)` reads one run
+of text in the form that an SSML `say-as` element names. It sends the text
+through the normalisation hook, with the attributes as the keyword
+`say_as=text2spoken.SayAs(...)`. The hook runs also when the backend owns the
+`normalize` stage.
+
+```python
+from scriptconv.frontend import spoken_normalizer
+
+says = TextFrontend(FrontendConfig("en-US", Phonemizer.GRAPHEMES, normalizer=spoken_normalizer()))
+says.say_as("123", "ordinal")                   # 'one hundred twenty-third'
+says.say_as("123", "cardinal")                  # 'one hundred twenty-three'
+says.say_as("3", "ordinal", lang="pt-PT")       # 'terceiro'
+```
+
+The hook decides what a call gives. Three cases exist:
+
+| Hook | What `say_as` gives |
+| --- | --- |
+| The hook of `spoken_normalizer()`, or any hook that takes the `say_as` keyword | The text in the form that the attributes name |
+| A hook with no `say_as` keyword | The text as written, with the warning `normalize failed` in `strict=False`, and `StageError` in `strict=True` |
+| No hook, or no `normalize` extra | The text as written, with one warning that names the extra, in every mode |
+
+```python
+from scriptconv.phonemizers import StageError
+
+
+def upper(text, lang):
+    return text.upper()
+
+TextFrontend(FrontendConfig("en-US", Phonemizer.GRAPHEMES, normalizer=upper)).say_as("123", "ordinal")   # '123'
+TextFrontend(FrontendConfig("en-US", Phonemizer.GRAPHEMES)).say_as("123", "ordinal")                    # '123'
+TextFrontend(FrontendConfig("en-US", Phonemizer.GRAPHEMES, normalizer=upper, strict=True)).say_as("123", "ordinal")   # StageError: normalize failed for lang='en-US'
+```
+
+The `strict` flag of the frontend does not make text2spoken strict. It only
+decides what the frontend does when the hook raises. text2spoken has its own
+flag, `NormalizationParams(strict=True)`, which the caller binds to the hook. A
+value that text2spoken does not read, such as `address` for `en-US`, gives the
+plain reading with a `ParameterNotHonouredWarning`, unless the hook binds that
+flag:
+
+| Hook | `strict` of the frontend | `say_as("Main St 12", "address")` |
+| --- | --- | --- |
+| `spoken_normalizer()` | `False` or `True` | `'Main St twelve'`, with `ParameterNotHonouredWarning` |
+| `functools.partial(normalize, params=NormalizationParams(strict=True))` | `False` | `'Main St 12'`, with `normalize failed` logged |
+| The same | `True` | `StageError`, chained to `UnsupportedParameterError` |
+
+```python
+import functools
+from text2spoken import NormalizationParams, normalize
+
+hook = functools.partial(normalize, params=NormalizationParams(strict=True))
+lax = TextFrontend(FrontendConfig("en-US", Phonemizer.GRAPHEMES, normalizer=hook))
+strict = TextFrontend(FrontendConfig("en-US", Phonemizer.GRAPHEMES, normalizer=hook, strict=True))
+lax.say_as("Main St 12", "address")             # 'Main St 12'
+strict.say_as("Main St 12", "address")          # StageError: normalize failed for lang='en-US'
+```
+
 ## Failures
 
 | Case | `strict=False` | `strict=True` |
@@ -475,4 +536,4 @@ takes from under a millisecond to a few tens of milliseconds; the first call
 can take longer, because it resolves the language through the engine.
 
 ---
-[← Prev](phonemizers.md) · [Home](index.md) · [Next →](ovos.md)
+[← Prev](identity.md) · [Home](index.md) · [Next →](ovos.md)

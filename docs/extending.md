@@ -81,4 +81,4 @@ get_phonemizer_class(Phonemizer.UNICODE).__name__   # 'UnicodeCodepointPhonemize
 ```
 
 ---
-[← Prev](performance.md) · [Home](index.md) · [Next →](reference.md)
+[← Prev](sentence-gate.md) · [Home](index.md) · [Next →](cli.md)

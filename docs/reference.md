@@ -295,7 +295,7 @@ except `MissingLanguageError`, which subclasses `ValueError` directly.
 `diacritize` adds the marks that tell a phonemizer how to read a text:
 Arabic tashkeel, Hebrew niqqud, word stress, and European-Portuguese
 homograph marks. A language that needs none comes back unchanged. The
-sections of [phonemizers.md](phonemizers.md#diacritics-before-g2p-diacritize)
+sections of [diacritics.md](diacritics.md)
 list the backend of each language.
 
 ```python
@@ -408,4 +408,4 @@ sorted(CONVENTION_REGISTRY)[:3]   # ['jamo-form', 'kashida', 'niqqud']
 ```
 
 ---
-[← Prev](extending.md) · [Home](index.md)
+[← Prev](troubleshooting.md) · [Home](index.md)

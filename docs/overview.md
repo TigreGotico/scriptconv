@@ -263,7 +263,7 @@ Three rules hold for every backend:
   `packaged_lexicons=False` to `get_phonemizer` to use the rules only.
 
 Details: [docs/phonemizers.md](phonemizers.md),
-[docs/frontend.md](frontend.md).
+[docs/diacritics.md](diacritics.md), [docs/frontend.md](frontend.md).
 
 ## Related projects
 

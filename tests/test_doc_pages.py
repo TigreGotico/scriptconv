@@ -19,3 +19,20 @@ def test_the_page_matches_the_code(page):
     result = subprocess.run([sys.executable, str(ROOT / "scripts" / "check_doc_page.py"), page],
                             cwd=ROOT, capture_output=True, text=True)
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_a_console_example_with_another_output_fails(tmp_path):
+    page = tmp_path / "page.md"
+    page.write_text("# Page\n\n```console\n$ python -m scriptconv detect \"안녕하세요\"\nLatn\n```\n", encoding="utf-8")
+    result = subprocess.run([sys.executable, str(ROOT / "scripts" / "check_doc_page.py"), str(page)],
+                            cwd=ROOT, capture_output=True, text=True)
+    assert result.returncode == 1
+    assert "prints 'Hang', the page says 'Latn'" in result.stdout
+
+
+def test_a_console_example_with_the_real_output_passes(tmp_path):
+    page = tmp_path / "page.md"
+    page.write_text("# Page\n\n```console\n$ python -m scriptconv detect \"안녕하세요\"\nHang\n```\n", encoding="utf-8")
+    result = subprocess.run([sys.executable, str(ROOT / "scripts" / "check_doc_page.py"), str(page)],
+                            cwd=ROOT, capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout

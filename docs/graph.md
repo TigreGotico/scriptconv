@@ -187,6 +187,8 @@ graph instances, and the engine routes them without knowing the difference.**
 
 ## CLI
 
+[cli.md](cli.md) describes every subcommand.
+
 ```bash
 python -m scriptconv detect "안녕하세요"                # Hang
 python -m scriptconv convert arpa ipa "K AE1 T"        # kæt
