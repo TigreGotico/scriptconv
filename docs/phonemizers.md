@@ -96,7 +96,9 @@ that is not installed raises `ImportError`.
 So a release of any listed distribution changes the `revision`, and
 `differs_from` reports it first. A release of scriptconv changes it too, also
 when the phonemes of the backend stay the same. A constructor argument or a
-setting on the instance, such as a character rule, does not change it. A
+setting on the instance, such as a character rule, does not change it, except
+the overrides of `dizione`, which add a part to the string (see
+[dizione](#dizione-american-english)). A
 backend class that subclasses `BasePhonemizer` directly, outside scriptconv and
 its sister packages, reports `scriptconv==X`.
 
@@ -555,10 +557,12 @@ string, so `DizionePhonemizer.tokens(text)` returns dizione's own
 `token_segments(text)` gives the same sequence cut into sentences, each with
 its own `<bos>` and `<eos>`. Joined, with each inner `<eos>` `<bos>` pair and
 its ids and stress removed, the sentences are `tokens(text)`.
-`identity(lang)` puts dizione's build fingerprint in `revision`, so tokens
-from two builds of code, tables or data never mix. When overrides take effect,
-from `overrides=` or from `DIZIONE_OVERRIDES`, `revision` is the sha256 of
-the fingerprint and of the overrides.
+dizione's code and data ship in scriptconv, so the `revision` of
+`identity(lang)` is `scriptconv==X`. When overrides take effect, from
+`overrides=` or from `DIZIONE_OVERRIDES`, the `revision` ends in
+`;dizione-overrides==` and the first 12 hexadecimal digits of the sha256 of
+the override entries. The same entries give the same value from a mapping or
+from a file at any path.
 
 `overrides=` takes pronunciations that win over every other source, in
 CMUdict notation or as phones with stress marks:
