@@ -567,8 +567,9 @@ dizione's code and data ship in scriptconv, so the `revision` of
 hashes user data in two cases, and each adds a part, in this order:
 
 - `data_dir=` names a directory other than the shipped one: `;dizione-data==`
-  and the first 12 hexadecimal digits of the sha256 over the bytes of the files
-  in that directory, taken in sorted name order. A copy of the same files at
+  and the first 12 hexadecimal digits of the sha256 over the name, the length
+  and the bytes of each top-level file in that directory, in sorted name order.
+  A changed licence or `sources.json` changes it too. A copy of the same files at
   any path gives the same value. The backend computes it once for each
   instance.
 - Overrides take effect, from `overrides=` or from `DIZIONE_OVERRIDES`:

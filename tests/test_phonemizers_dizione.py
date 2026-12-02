@@ -304,6 +304,23 @@ class TestIdentity:
         second = self._copy(data_dir, tmp_path / "b" / "elsewhere", "cat\tk ˈɪ t\n")
         assert first.identity("en-US").revision == second.identity("en-US").revision
 
+    def test_a_byte_that_moves_between_two_files_changes_the_revision(self, monkeypatch, tmp_path, data_dir):
+        monkeypatch.delenv("DIZIONE_OVERRIDES", raising=False)
+        first = self._copy(data_dir, tmp_path / "a")
+        second = self._copy(data_dir, tmp_path / "b")
+        lines = (second.data_dir / "lexicon.tsv").read_bytes().splitlines(keepends=True)
+        (second.data_dir / "lexicon.tsv").write_bytes(b"".join(lines[:-300]))
+        sources = second.data_dir / "sources.json"
+        sources.write_bytes(b"".join(lines[-300:]) + sources.read_bytes())
+        assert first.identity("en-US").revision != second.identity("en-US").revision
+
+    def test_a_renamed_file_changes_the_revision(self, monkeypatch, tmp_path, data_dir):
+        monkeypatch.delenv("DIZIONE_OVERRIDES", raising=False)
+        first = self._copy(data_dir, tmp_path / "a")
+        second = self._copy(data_dir, tmp_path / "b")
+        (second.data_dir / "LICENSE.cmudict").rename(second.data_dir / "LICENSE.other")
+        assert first.identity("en-US").revision != second.identity("en-US").revision
+
     def test_the_data_part_comes_before_the_overrides_part(self, monkeypatch, tmp_path, data_dir):
         monkeypatch.delenv("DIZIONE_OVERRIDES", raising=False)
         both = DizionePhonemizer(data_dir=self._copy(data_dir, tmp_path / "data", "cat\tk ˈɪ t\n").data_dir,
