@@ -277,7 +277,7 @@ PORTUGUESE_ROUTING_TAGS = [
 
 class TestEuropeanPortugueseRoutingFollowsLinguatag:
     """European Portuguese is every tag linguatag puts at distance 0 from
-    ``pt-PT``, and bifonia receives the caller's full tag."""
+    ``pt-PT``, and bifonia receives the caller's tag with a ``pt`` primary subtag."""
 
     def test_routing_matches_linguatag_distance(self):
         from linguatag import lang_distance
@@ -293,8 +293,14 @@ class TestEuropeanPortugueseRoutingFollowsLinguatag:
         from bifonia import add_extra_diacritics
         from scriptconv.diacritics import diacritize
         text = "Ele soma os números."
-        for tag in ("pt-PT-x-porto", "pt-PT-x-lisbon", "pt-Latn-PT", "por"):
+        for tag in ("pt-PT-x-porto", "pt-PT-x-lisbon", "pt-Latn-PT"):
             marked = add_extra_diacritics(text, tag)
+            assert marked != text
+            assert diacritize(text, tag) == marked
+        # bifonia refuses the ISO 639-3 code, so it gets the same tag under "pt"
+        for tag, bifonia_tag in (("por", "pt"), ("por-PT", "pt-PT"),
+                                 ("por-PT-x-porto", "pt-PT-x-porto")):
+            marked = add_extra_diacritics(text, bifonia_tag)
             assert marked != text
             assert diacritize(text, tag) == marked
 
@@ -311,6 +317,20 @@ class TestEuropeanPortugueseRoutingFollowsLinguatag:
         for tag in ("pt-PT", "pt-PT-x-porto", "pt_PT"):
             diacritize("Tenho muita sede hoje.", tag)
         assert received == ["pt-PT", "pt-PT-x-porto", "pt_PT"]
+
+    def test_bifonia_receives_por_as_pt(self, monkeypatch):
+        import bifonia
+        from scriptconv.diacritics import diacritize
+        received = []
+
+        def record(sentence, lang=None):
+            received.append(lang)
+            return sentence
+
+        monkeypatch.setattr(bifonia, "add_extra_diacritics", record)
+        for tag in ("por", "por-PT", "por-PT-x-porto", "POR_PT-x-porto"):
+            diacritize("Tenho muita sede hoje.", tag)
+        assert received == ["pt", "pt-PT", "pt-PT-x-porto", "pt_PT-x-porto"]
 
     def test_non_portuguese_tags_need_no_linguatag(self, monkeypatch):
         import sys
