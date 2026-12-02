@@ -106,6 +106,20 @@ frontend = TextFrontend(FrontendConfig("en-US"), DizionePhonemizer(tokens=True))
 # [(('<bos>', 'h', 'aɪ', ',', '<eos>'), (1, 31, 60, 5, 2)), (('<bos>', 'b', 'ɑː', 'b', '.', '<eos>'), (1, 18, 53, 18, 6, 2))]
 ```
 
+A model that reads one sentence per call takes `segments(text, stages,
+join_sentences=True)`. The bounded clauses of one sentence then come as one
+segment, with the inner end and start symbols gone and the streams in step.
+A segment that is not bounded, or has no phonemes, passes as it is. The
+join is lazy: a joined sentence comes as soon as its last clause is read.
+
+```python
+clause = Stages(chunk="clause")
+len(list(frontend.segments("Hi, Bob. Bye, Bob.", clause))), len(list(frontend.segments("Hi, Bob. Bye, Bob.", clause, join_sentences=True)))
+# (4, 2)
+[(s.phonemes, s.streams["ids"]) for s in frontend.segments("Hi, Bob.", clause, join_sentences=True)]
+# [(('<bos>', 'h', 'aɪ', ',', 'b', 'ɑː', 'b', '.', '<eos>'), (1, 31, 60, 5, 18, 53, 18, 6, 2))]
+```
+
 A whole-text read has a size limit, `FrontendConfig.whole_text_limit`. Its
 default is `WHOLE_TEXT_LIMIT`, 1,750 characters, and `None` turns it off. Above the limit, the
 frontend first cuts the text at its paragraph breaks (one or more blank
@@ -342,7 +356,7 @@ owns the stage still runs it, because it needs the marks to read the text.
 | `phonemize_lazy(text, stages=None)` | An iterator of phoneme lists, one per chunk | Synthesis. The first chunk is ready before the next one is read |
 | `phonemize(text, stages=None)` | A list of phoneme lists, one per chunk | The same, all at once |
 | `phonemize_flat(text, stages=None)` | One phoneme list | Training. The sentence chunks of `phonemize`, joined by the rule of the clause tokens |
-| `segments(text, stages=None)` | An iterator of `Segment`, one per chunk | The chunks with the side streams of a whole-text backend, in step with the symbols |
+| `segments(text, stages=None, join_sentences=False)` | An iterator of `Segment`, one per chunk | The chunks with the side streams of a whole-text backend, in step with the symbols |
 | `say_as(text, interpret_as, format=None, detail=None, lang=None)` | A string | The text in the form that an SSML `say-as` element names, read by the normalisation hook. The hook runs also for a backend that owns `normalize`. With no hook, or without the `normalize` extra, the text comes back as written, with one warning |
 | `prepare(text, stages=None)` | The text after the stages | An engine that reads text and not phonemes. The whitespace at the edges of each piece of text between blocks stays |
 | `identity()` | A `PhonemizerIdentity` | What phonemizes the language of the frontend, with `frontend` set to `FRONTEND_VERSION` |

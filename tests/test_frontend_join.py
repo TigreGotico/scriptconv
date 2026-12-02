@@ -5,7 +5,10 @@ sentence chunks joined: that join is ``phonemize_flat``, and the ``none`` size
 gives it as its one chunk. A paragraph chunk groups the sentences after the
 read, so a full stop that belongs to the reading ends no paragraph.
 """
+import dataclasses
+import random
 import re
+from typing import Iterator, Optional
 
 import pytest
 
@@ -998,3 +1001,132 @@ class TestDiacritizerChunks:
         frontend = TextFrontend(FrontendConfig("en-US", Phonemizer("graphemes"), stages=Stages(diacritize=True)))
         assert frontend.prepare("Come here!\n\nOpen the door.") == "Come here!\n\nOpen the door."
         assert read == ["Come here!", "Open the door."]
+
+
+def _oracle(segments) -> Iterator[Segment]:
+    # Copy of phoonnx.encoders._bounded_sentences (phoonnx origin/dev), the oracle.
+    held: Optional[Segment] = None
+    for segment in segments:
+        if held is not None:
+            if segment.bounded and segment.phonemes:
+                held = dataclasses.replace(
+                    held, phonemes=held.phonemes[:-1] + segment.phonemes[1:],
+                    streams={name: tuple(values[:-1]) + tuple(segment.streams[name][1:])
+                             for name, values in held.streams.items()},
+                    ends_sentence=segment.ends_sentence, ends_paragraph=segment.ends_paragraph,
+                    text=" ".join(t for t in (held.text, segment.text) if t) or held.text)
+                if held.ends_sentence:
+                    yield held
+                    held = None
+                continue
+            yield held
+            held = None
+        if segment.bounded and segment.phonemes and not segment.ends_sentence:
+            held = segment
+        else:
+            yield segment
+    if held is not None:
+        yield held
+
+
+def _bounded(symbols, ends_sentence=False, text=None, streams=None, ends_paragraph=False):
+    phonemes = ("<s>", *symbols, "</s>")
+    streams = {"level": tuple(range(len(phonemes)))} if streams is None else streams
+    return Segment(phonemes, None, ends_sentence, streams, ends_paragraph, bounded=True, text=text)
+
+
+def _join_all(segments):
+    return list(frontend_module._join_bounded_sentences(segments))
+
+
+class TestJoinSentences:
+    TEXT = "One, two. Three, four."
+
+    @pytest.fixture
+    def frontend(self):
+        return TextFrontend(FrontendConfig("en-US"), Bounded())
+
+    def test_off_gives_one_segment_per_clause(self, frontend):
+        segments = list(frontend.segments(self.TEXT, Stages(chunk=Chunk.CLAUSE)))
+        assert [s.phonemes for s in segments] == [
+            ("<s>", *"One", ",", "</s>"), ("<s>", *"two", ".", "</s>"),
+            ("<s>", *"Three", ",", "</s>"), ("<s>", *"four", ".", "</s>")]
+        assert segments == list(frontend.segments(self.TEXT, Stages(chunk=Chunk.CLAUSE), join_sentences=False))
+
+    def test_on_gives_one_segment_per_sentence(self, frontend):
+        segments = list(frontend.segments(self.TEXT, Stages(chunk=Chunk.CLAUSE), join_sentences=True))
+        assert [s.phonemes for s in segments] == [
+            ("<s>", *"One", ",", *"two", ".", "</s>"),
+            ("<s>", *"Three", ",", *"four", ".", "</s>")]
+        assert [s.streams["level"] for s in segments] == [
+            (9, 0, 1, 2, 0, 0, 1, 2, 0, 9), (9, 0, 1, 2, 3, 4, 0, 0, 1, 2, 3, 0, 9)]
+        assert all(len(s.streams["level"]) == len(s.phonemes) for s in segments)
+        assert all(s.ends_sentence for s in segments)
+
+    def test_unbounded_segment_ends_the_run(self):
+        plain = Segment(("a",), None, False, {"level": (0,)})
+        first, last = _bounded("x"), _bounded("y", ends_sentence=True)
+        assert _join_all([first, plain, last]) == [first, plain, last]
+
+    def test_bounded_segment_without_phonemes_ends_the_run(self):
+        empty = Segment((), None, False, {"level": ()}, bounded=True)
+        first, last = _bounded("x"), _bounded("y", ends_sentence=True)
+        assert _join_all([first, empty, last]) == [first, empty, last]
+
+    def test_held_run_at_end_of_input_is_yielded(self):
+        first, second = _bounded("x"), _bounded("y")
+        assert _join_all([first, second]) == [
+            dataclasses.replace(first, phonemes=("<s>", "x", "y", "</s>"),
+                                streams={"level": (0, 1, 1, 2)})]
+
+    def test_stream_only_a_later_clause_has_is_dropped(self):
+        first = _bounded("x", streams={"a": (0, 1, 2)})
+        last = _bounded("y", ends_sentence=True, streams={"a": (3, 4, 5), "b": (6, 7, 8)})
+        (joined,) = _join_all([first, last])
+        assert joined.streams == {"a": (0, 1, 4, 5)}
+
+    def test_stream_a_later_clause_lacks_raises_with_its_name(self):
+        first = _bounded("x", streams={"a": (0, 1, 2), "stress": (0, 1, 2)})
+        last = _bounded("y", ends_sentence=True, streams={"a": (3, 4, 5)})
+        with pytest.raises(ValueError, match="'stress'"):
+            _join_all([first, last])
+
+    @pytest.mark.parametrize("texts, expected", [
+        (("Hi,", "there."), "Hi, there."), (("", "there."), "there."),
+        (("Hi,", None), "Hi,"), (("", ""), ""), ((None, None), None)])
+    def test_text_joins_with_one_space_and_skips_empty(self, texts, expected):
+        (joined,) = _join_all([_bounded("x", text=texts[0]), _bounded("y", ends_sentence=True, text=texts[1])])
+        assert joined.text == expected
+
+    def test_flags_come_from_the_last_clause(self):
+        (joined,) = _join_all([_bounded("x"), _bounded("y"), _bounded("z", ends_sentence=True, ends_paragraph=True)])
+        assert (joined.ends_sentence, joined.ends_paragraph) == (True, True)
+        assert joined.phonemes == ("<s>", "x", "y", "z", "</s>")
+
+    def test_it_is_lazy(self):
+        consumed = []
+
+        def source():
+            for index, segment in enumerate([_bounded("x"), _bounded("y", ends_sentence=True),
+                                             _bounded("z"), _bounded("w", ends_sentence=True)]):
+                consumed.append(index)
+                yield segment
+
+        joined = frontend_module._join_bounded_sentences(source())
+        next(joined)
+        assert consumed == [0, 1]
+
+    def test_equals_the_phoonnx_function_on_random_input(self):
+        rng = random.Random(530)
+        for _ in range(300):
+            segments = []
+            for _ in range(rng.randrange(0, 9)):
+                phonemes = tuple(rng.choice("abc") for _ in range(rng.randrange(0, 5)))
+                if rng.random() < 0.7 and phonemes:
+                    phonemes = ("<s>", *phonemes, "</s>")
+                streams = {name: tuple(rng.randrange(9) for _ in phonemes) for name in ("a", "b")}
+                ends_sentence = rng.random() < 0.4
+                segments.append(Segment(
+                    phonemes, None, ends_sentence, streams, ends_sentence and rng.random() < 0.3,
+                    bounded=rng.random() < 0.85, text=rng.choice([None, "", "t1", "t2 u"])))
+            assert _join_all(segments) == list(_oracle(segments))

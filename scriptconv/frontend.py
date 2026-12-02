@@ -453,6 +453,41 @@ def _first_bounds(reads: List[Iterator[_Piece]], start: int) -> Optional[Tuple[S
     return None
 
 
+def _join_bounded_sentences(segments: Iterable[Segment]) -> Iterator[Segment]:
+    """*segments* with the bounded clauses of one sentence joined into one segment, lazily.
+
+    The inner end and start symbols go, with their stream values. A segment
+    that is not bounded, or has no phonemes, ends the run and passes as it is.
+    ``text`` joins with one space; the flags come from the last clause. A
+    stream of the first clause that a later clause lacks raises ``ValueError``.
+    """
+    held: Optional[Segment] = None
+    for segment in segments:
+        if held is not None:
+            if segment.bounded and segment.phonemes:
+                for name in held.streams:
+                    if name not in segment.streams:
+                        raise ValueError(f"cannot join clauses: stream {name!r} is missing from a later clause")
+                held = dataclasses.replace(
+                    held, phonemes=held.phonemes[:-1] + segment.phonemes[1:],
+                    streams={name: tuple(values[:-1]) + tuple(segment.streams[name][1:])
+                             for name, values in held.streams.items()},
+                    ends_sentence=segment.ends_sentence, ends_paragraph=segment.ends_paragraph,
+                    text=" ".join(t for t in (held.text, segment.text) if t) or held.text)
+                if held.ends_sentence:
+                    yield held
+                    held = None
+                continue
+            yield held
+            held = None
+        if segment.bounded and segment.phonemes and not segment.ends_sentence:
+            held = segment
+        else:
+            yield segment
+    if held is not None:
+        yield held
+
+
 def _join(pieces: Iterable[_Piece], space: Segment) -> _Piece:
     """*pieces* joined into one by the rules of tts-punctuation.
 
@@ -661,7 +696,8 @@ class TextFrontend:
         """Phonemes of *text*, one list per chunk."""
         return list(self.phonemize_lazy(text, stages))
 
-    def segments(self, text: str, stages: Optional[Stages] = None) -> Iterator[Segment]:
+    def segments(self, text: str, stages: Optional[Stages] = None,
+                 join_sentences: bool = False) -> Iterator[Segment]:
         """The chunks of :meth:`phonemize_lazy` as :class:`~scriptconv.phonemizers.base.Segment`, with the backend's side streams.
 
         The streams stay in step with the symbols at every size: a word break
@@ -671,11 +707,16 @@ class TextFrontend:
         symbols, so ``mark`` is ``None``. ``text`` is the staged source text of
         the chunk, with one space between two sentences where the text writes
         whitespace between them, or ``None`` where the frontend cannot say.
+
+        With *join_sentences*, the bounded clauses of one sentence come as one
+        segment, for a model that reads one sentence per call; see
+        :func:`_join_bounded_sentences`.
         """
-        for chunk in self._chunk_pieces(text, self._resolve(stages)):
-            yield Segment(tuple(chunk.phonemes), None, chunk.ends_sentence,
-                          {name: tuple(values) for name, values in chunk.streams.items()},
-                          chunk.ends_paragraph, chunk.bounds is not None, text=chunk.text)
+        segments = (Segment(tuple(chunk.phonemes), None, chunk.ends_sentence,
+                            {name: tuple(values) for name, values in chunk.streams.items()},
+                            chunk.ends_paragraph, chunk.bounds is not None, text=chunk.text)
+                    for chunk in self._chunk_pieces(text, self._resolve(stages)))
+        yield from _join_bounded_sentences(segments) if join_sentences else segments
 
     def phonemize_flat(self, text: str, stages: Optional[Stages] = None) -> List[str]:
         """Phonemes of *text* as one list, for training: the ``none`` chunk.
