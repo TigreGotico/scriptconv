@@ -15,6 +15,7 @@ engine as written. It reads whole text (``reads_whole_text``):
 cuts its own output at its own sentence and clause marks, so an abbreviation
 such as ``Mrs.`` ends no sentence.
 """
+import hashlib
 import re
 from functools import cached_property
 from pathlib import Path
@@ -170,6 +171,18 @@ class DizionePhonemizer(BasePhonemizer):
             raise UnsupportedLanguageError(
                 f"unsupported language code: {target_lang}; dizione reads en-US only")
         return tag
+
+    def _engine_revision(self, lang: str) -> str:
+        """``dizione-overrides==`` and a hash of the override entries, or ``""`` with no override.
+
+        The hash covers the entries, not their source, so one table gives one
+        value from a mapping, a file at any path or ``DIZIONE_OVERRIDES``.
+        """
+        entries = sorted(self.engine.overrides.items()) + sorted(
+            (name, self.engine.names[name]) for name in self.engine.user_names)
+        if not entries:
+            return ""
+        return "dizione-overrides==" + hashlib.sha256(repr(entries).encode()).hexdigest()[:12]
 
     def tokens(self, text: str) -> Phonemized:
         """dizione's token sequence for *text*: symbols, ids and stress.

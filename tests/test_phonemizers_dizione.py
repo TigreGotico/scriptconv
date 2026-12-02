@@ -7,6 +7,7 @@ and ``FULL_VOWELS``, and its rule that an unstressed ``ER`` is ``ɚ``. Stress 1
 writes ``ˈ`` and stress 2 writes ``ˌ`` directly before the vowel.
 """
 import hashlib
+import re
 import subprocess
 import sys
 import tomllib
@@ -26,6 +27,7 @@ from scriptconv.phonemizers._thirdparty import dizione
 from scriptconv.phonemizers._thirdparty.dizione.symbols import SYMBOL_TO_ID, Phonemized
 from scriptconv.phonemizers.dizione import DATA_DIR, DizionePhonemizer, _token_clauses
 from scriptconv.phonemizers.registry import PHONEMIZER_REGISTRY
+from scriptconv.version import VERSION_STR
 
 
 @pytest.fixture(scope="module")
@@ -261,6 +263,44 @@ class TestIdentity:
     def test_the_revision_is_the_same_for_two_instances(self, phonemizer, data_dir):
         assert phonemizer.identity("en-US").revision is not None
         assert DizionePhonemizer(data_dir=data_dir).identity("en-US") == phonemizer.identity("en-US")
+
+    def test_no_override_gives_the_scriptconv_version_alone(self, monkeypatch, data_dir):
+        monkeypatch.delenv("DIZIONE_OVERRIDES", raising=False)
+        assert DizionePhonemizer(data_dir=data_dir).identity("en-US").revision == f"scriptconv=={VERSION_STR}"
+
+    def test_an_override_from_the_environment_changes_the_revision(self, monkeypatch, tmp_path, data_dir):
+        # "cat" written as "kit": K IH1 T
+        table = tmp_path / "overrides.txt"
+        table.write_text("cat  K IH1 T\n", encoding="utf-8")
+        monkeypatch.setenv("DIZIONE_OVERRIDES", str(table))
+        taught = DizionePhonemizer(data_dir=data_dir)
+        assert taught.phonemize_string("cat", "en-US") == "kˈɪt"
+        assert re.fullmatch(rf"scriptconv=={re.escape(VERSION_STR)};dizione-overrides==[0-9a-f]{{12}}",
+                            taught.identity("en-US").revision)
+
+    def test_two_tables_give_two_revisions(self, monkeypatch, data_dir):
+        monkeypatch.delenv("DIZIONE_OVERRIDES", raising=False)
+        kit = DizionePhonemizer(data_dir=data_dir, overrides={"cat": "K IH1 T"})
+        cut = DizionePhonemizer(data_dir=data_dir, overrides={"cat": "K AH1 T"})
+        assert kit.phonemize_string("cat", "en-US") != cut.phonemize_string("cat", "en-US")
+        assert kit.identity("en-US").revision != cut.identity("en-US").revision
+
+    def test_two_names_of_several_words_give_two_revisions(self, monkeypatch, data_dir):
+        monkeypatch.delenv("DIZIONE_OVERRIDES", raising=False)
+        first = DizionePhonemizer(data_dir=data_dir, overrides={"zog zug": "Z AA1 G | Z AH1 G"})
+        second = DizionePhonemizer(data_dir=data_dir, overrides={"zog zug": "Z AH1 G | Z AA1 G"})
+        assert first.phonemize_string("zog zug", "en-US") != second.phonemize_string("zog zug", "en-US")
+        assert first.identity("en-US").revision != second.identity("en-US").revision
+
+    def test_one_table_at_two_paths_gives_one_revision(self, monkeypatch, tmp_path, data_dir):
+        revisions = []
+        for name in ("first.txt", "second.txt"):
+            table = tmp_path / name
+            table.write_text("cat  K IH1 T\n", encoding="utf-8")
+            monkeypatch.setenv("DIZIONE_OVERRIDES", str(table))
+            revisions.append(DizionePhonemizer(data_dir=data_dir).identity("en-US").revision)
+        assert revisions[0] == revisions[1]
+        assert "dizione-overrides==" in revisions[0]
 
     def test_the_token_convention_is_version_4(self):
         assert dizione.VERSION == 4
