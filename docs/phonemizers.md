@@ -1,126 +1,240 @@
-# From spelling to sound — `scriptconv.phonemizers`
+# From spelling to sound, `scriptconv.phonemizers`
 
-Everything else in scriptconv rewrites *symbols*. Phonemization answers a
-different question — how text is *pronounced* — and that needs language
-knowledge beyond symbol tables: pronunciation dictionaries, rule engines,
-neural models. The core therefore contains no grapheme-to-phoneme rules at
-all; this subpackage wraps real G2P **engines** behind optional extras, gives
-every language a sensible default, and lets the caller override anything.
+<!-- agent-hint
+covers: how to pick and call a phonemizer backend, the BasePhonemizer contract, the registry and the language defaults, punctuation, the graph edge and the sister packages
+source: scriptconv/phonemizers/base.py, registry.py, enums.py, _moved.py
+generated: no
+verify: python scripts/check_doc_page.py docs/phonemizers.md
+see: docs/backends.md, docs/identity.md, docs/diacritics.md, docs/frontend.md
+-->
+
+This page tells how to pick a phonemizer backend and call it. The
+backends themselves are in [backends.md](backends.md) and in the five family
+pages that it links.
+
+The other modules of scriptconv rewrite *symbols*. Phonemization tells how
+text is *pronounced*, and that needs language knowledge: pronunciation
+dictionaries, rule engines and neural models. The core holds no
+grapheme-to-phoneme (G2P) rules. This subpackage wraps G2P **engines** behind
+optional extras, gives each language a default backend, and lets the caller
+choose another one.
+
+## Example
 
 ```python
 from scriptconv.phonemizers import phonemize, Phonemizer
 
-phonemize("kaixo mundua", "eu")                      # 'kai̯ʃo mundua'
-phonemize("hello", "en", override=Phonemizer.GRUUT)  # a specific backend
+phonemize("kaixo mundua", "eu")                      # 'kai̯ˈʃo munˈdua'
+phonemize("hello", "en", override=Phonemizer.GRUUT)  # 'hɛlˈoʊ'
 ```
+
+## Steps
+
+1. Ask the registry for the default backend of a language. The result is a
+   backend object, and the first call loads its engine.
+
+```python
+from scriptconv.phonemizers import Alphabet, Phonemizer, get_phonemizer, phonemizer_for_lang
+
+backend = phonemizer_for_lang("pt")
+type(backend).__name__                                   # 'TugaphonePhonemizer'
+```
+
+2. Read text with `phonemize_string` for one string, or with `phonemize` for one
+   phoneme list per sentence.
+
+```python
+backend.phonemize_string("Olá mundo. Tenho sede.", "pt") # 'ɔˈla ˈmũdu ˈteɲu ˈsedɨ'
+backend.phonemize("Olá mundo. Tenho sede.", "pt")        # [['ɔ', 'ˈ', 'l', 'a', ' ', 'ˈ', 'm', 'ũ', 'd', 'u'], ['ˈ', 't', 'e', 'ɲ', 'u', ' ', 'ˈ', 's', 'e', 'd', 'ɨ']]
+```
+
+3. To choose the backend yourself, give `get_phonemizer` a `Phonemizer` member.
+   The member names the backend, and its string value is the name in a voice
+   configuration.
+
+```python
+graphemes = get_phonemizer(Phonemizer.GRAPHEMES)
+graphemes.phonemize("Olá mundo. Tenho sede.", "pt")      # [['o', 'l', 'á', ' ', 'm', 'u', 'n', 'd', 'o'], ['t', 'e', 'n', 'h', 'o', ' ', 's', 'e', 'd', 'e']]
+```
+
+4. Find the backend in the reference page of its family. Each page lists the
+   backends of the family with their class, extra and package, then the notes
+   on each.
+
+| Page | Backends |
+| --- | --- |
+| [backends-multilingual.md](backends-multilingual.md) | Characters, the engine wrappers and orthography2ipa |
+| [backends-english.md](backends-english.md) | English and Liberian English |
+| [backends-europe.md](backends-europe.md) | Portuguese, Basque, Galician, Mirandese, Russian and Lithuanian |
+| [backends-east-asia.md](backends-east-asia.md) | Chinese, Japanese, Korean, Thai and Vietnamese, and F5-TTS |
+| [backends-middle-east-africa.md](backends-middle-east-africa.md) | Arabic, Hebrew, Persian, Levantine and African languages |
+
+The other pages of this part: [identity.md](identity.md) tells what a backend
+reports about itself, [diacritics.md](diacritics.md) tells how marks are added
+before G2P, [offline.md](offline.md) tells which backends download a model, and
+[sentence-gate.md](sentence-gate.md) tells how to measure a frontend stage.
 
 ## The contract
 
-Every backend subclasses `BasePhonemizer` and speaks the same interface:
+Each backend subclasses `BasePhonemizer` and has the same methods:
 
-- `phonemize_string(text, lang) -> str` — the raw phoneme string.
-- `phonemize(text, lang) -> list[list[str]]` — sentence-chunked phoneme
-  lists, with a lazy variant (`phonemize_lazy`) that phonemizes one sentence
-  at a time so a consumer can start on sentence one before sentence two is
-  ready.
-- `alphabet=` — the output symbol set, for engines that can emit more than
-  one (`Alphabet.IPA`, `Alphabet.ARPA`, engine-native inventories).
+| Name | Gives |
+| --- | --- |
+| `phonemize_string(text, lang) -> str` | The phoneme string of the whole text |
+| `phonemize(text, lang) -> list[list[str]]` | One phoneme list for each sentence |
+| `phonemize_lazy(text, lang)` | The same lists, one at a time, so a consumer can start on the first sentence before the next one is read |
+| `phonemize_to_list(text, lang) -> list[str]` | The sentences of `phonemize_lazy` joined in one list |
+| `alphabet=` | The output symbol set, for an engine that can write more than one (`Alphabet.IPA`, `Alphabet.ARPA` or a notation of the engine) |
 
-**Normalization is injectable, not built in.** Speech pipelines expand
-numbers, dates, and abbreviations before phonemizing ("call me at 5" should
-not phonemize a digit); that requires language resources scriptconv does not
-ship. Pass `normalizer=` — any `(text, lang) -> str` callable — and it runs
-inside `phonemize_lazy`; without it, the raw text is phonemized as-is. A
-pipeline that injects its own normalizer and one that doesn't will therefore
-legitimately differ on text containing digits.
+**Normalisation is a hook.** A speech pipeline writes numbers, dates and
+abbreviations as words before G2P, so that "call me at 5" does not reach the
+backend as a digit. That needs language resources that scriptconv does not
+ship. Pass `normalizer=`, a `(text, lang) -> str` callable, and
+`phonemize_lazy` runs it first. Without it, the backend reads the text as
+written. So a pipeline with a normaliser and one without it give different
+phonemes for text with digits. `TextFrontend` takes the same callable as its
+`normalizer` hook and runs it in a fixed stage order, see
+[frontend.md](frontend.md).
+
+**A backend can own a stage.** The class attribute `owned_stages` names the
+stages that a backend always runs itself, so a frontend skips them. The names
+are `normalize` and `diacritize`. Tugaphone owns `normalize` and `diacritize`,
+euskaphone owns `normalize`, and Arbtok owns `diacritize`. A
+stage that a backend runs only with an optional dependency is not owned.
+
+**A backend reports what produced its output.** `identity(lang)` returns the
+backend, the engine, its installed version, the resolved language and a
+`revision` string. See [identity.md](identity.md).
+
+
+**Failures have types.** Each error below is a `FrontendError`, which is a
+`ValueError`. `UnsupportedLanguageError` means the backend has no reading for
+the language. `StageError` means a stage failed. `UnreadTextError` means text
+stayed unread, and its `unread` attribute lists that text.
+`ModelUnavailableError` means a model cannot load.
+
+**Punctuation is opt-in.** By default no punctuation reaches the phonemes, and
+the voices trained on that output learned none. Each sentence is then one list
+of `phonemize(text)`: a `:`, `;`, `...` or `|` inside a sentence is a space, as
+a `,` is. In Greek a `;` is the question mark, so it ends the sentence. The
+tags `el`, `ell` and `gre` name Greek.
+
+When punctuation is removed, a single hyphen between letters stays in the
+word, as `flew-slowly` does. The Armenian hyphen (U+058A) and the Hebrew maqaf
+(U+05BE) become that hyphen. A dash immediately between a letter and a letter
+or digit gives a space, as `flew—slowly` gives `flew slowly`. Two or more
+hyphens or dashes immediately between two letters or digits also give one
+space. A dash run followed by punctuation or a combining mark does not give
+that space.
+
+A `,`, `;`, `،` or `؛` between two letters ends a clause: `yes,no` gives the
+same phonemes as `yes, no`, through `phonemize`, `phonemize_to_list` and
+`TextFrontend`, with punctuation kept or removed. In Greek the `;` is the
+question mark and ends a sentence, and `phonemize_to_list` puts a space
+between the two sentences, as it does for `τι; όχι`. A letter can carry
+combining marks, and a zero-width joiner or non-joiner (U+200C, U+200D) before
+the mark belongs to the word, as in the Malayalam `അവന്‍,അവള്‍` or the Persian
+`می‌,نه`. A `:` between two letters stays in the word, as in the Finnish
+`EU:n`, and any mark between two digits stays, as in `3,5`. A single
+letter before the mark is a word of its own, so `N,N-dimethyl` reads `N` and
+`N-dimethyl` apart.
+
+Set `keep_punctuation = True` on the instance, or pass `keep_punctuation=True`
+to `get_phonemizer`, to keep it as Piper does. Each clause is then phonemized
+alone and followed by its symbol: `.` `?` `!` alone, and `,` `:` `;` followed
+by a space. The Arabic `،` `؛` `؟` map to the same symbols. With the flag set,
+`phonemize_to_list(text)` equals the sentences of `phonemize(text)` joined, so
+a voice trains on the same sequence that it reads later. A backend that
+overrides `phonemize_to_list` or `phonemize_lazy` keeps its own output and
+ignores the flag. In either mode `phonemize_to_list` never returns the line
+break that espeak-ng prints at a clause break.
 
 ## The registry and per-language defaults
 
-Every backend is a `Phonemizer` enum member whose string value is wire
-format — configuration files store these strings, so they never change. The
-registry maps each member to its module, class, and extra as *data*; classes
-import lazily, and a missing backing package raises an `ImportError` that
-names the extra to install. There are no silent gaps: every member either
-resolves or explains itself.
+Each backend is a `Phonemizer` enum member. Its string value is wire format:
+configuration files store these strings, so they do not change. The registry
+maps each member to its module, its class and its extra. A class imports only
+when it is used, and a missing package raises an `ImportError` that names the
+extra to install. So each member either resolves or tells why it cannot.
 
-`phonemizer_for_lang(lang, alphabet=Alphabet.IPA, override=None)` picks the
-default, resolving in-house engines first:
+`phonemizer_for_lang(lang, alphabet=Alphabet.IPA, override=None, model=None)`
+picks the backend for a language. `override=` always wins. Then it takes the
+first of these that can write the requested alphabet:
 
-1. the explicit per-language chain — Arabic → arbtok, Basque → euskaphone,
-   Mirandese → mwl_phonemizer, Portuguese → tugaphone, Hebrew → phonikud,
-   Galician → Cotovía (only when Cotovía's own notation is requested: a
-   candidate must be able to *emit* the requested alphabet);
-2. orthography2ipa, wherever it has a spec for the language;
-3. espeak as the universal fallback (the espeak-ng subprocess, or the
-   pure-Python espyak port when the binary is absent).
+1. The candidates of `LANG_DEFAULTS` for the primary subtag, in order:
 
-**Arabic never falls back.** If arbtok is ineligible or missing, resolution
-raises instead of silently degrading to another engine — wrong phonemes are
-worse than no phonemes.
+   | Language | Candidates |
+   | --- | --- |
+   | `ar` | arbtok |
+   | `eu` | euskaphone |
+   | `mwl` | Mirandese, from its orthography2ipa specs |
+   | `pt` | tugaphone |
+   | `he` | phonikud |
+   | `lir` | kolokwa |
+   | `gl` | Cotovía, then orthography2ipa, then espeak |
+   | `ru` | vosk, then orthography2ipa, then espeak |
+
+   Cotovía writes only its own notation, and vosk only the vosk-tts
+   inventory. So Galician and Russian take them only when the caller asks for
+   that alphabet, and IPA goes to orthography2ipa.
+2. orthography2ipa, for IPA, when it has a spec for the language.
+3. espeak, the last resort: the espeak-ng program, or the pure-Python espyak
+   port when the program is not installed.
+
+**Arabic never falls back.** When no Arabic candidate can write the alphabet,
+`phonemizer_for_lang` raises `ValueError`, and a missing arbtok raises
+`ImportError`. Wrong phonemes are worse than no phonemes.
 
 ## Joining the graph
 
-Phonemization enters the [conversion graph](graph.md) only on request:
+Phonemization enters the [conversion graph](graph.md) only when the caller
+adds it:
 
 ```python
 from scriptconv import DEFAULT_GRAPH
 from scriptconv import phonemizers
 
 g = DEFAULT_GRAPH.extend(phonemizers.register)
-g.convert("bom dia", "text", "ipa", lang="pt")   # 'ˈbõ ˈdʒiɐ'
-g.convert("hello", "text", "arpa", lang="en", override=Phonemizer.GRUUT)
+g.convert("bom dia", "text", "ipa", lang="pt")   # 'ˈbõ ˈdiɐ'
+g.convert("hello", "text", "arpa", lang="en", override=Phonemizer.GRUUT)  # 'HH EH L OW'
 ```
 
-`register` adds a `text` node — the context language's ordinary written form,
-meaningful only with `lang=` — and one dispatching edge that resolves the
-per-language default (or the `override=` context key). `DEFAULT_GRAPH` itself
-stays free of sound-producing edges.
+`register` adds the `text` node, the ordinary written form of the language
+that the `lang=` context key names. It adds two edges, `text -> ipa` and
+`text-diacritized -> ipa`. Each one phonemizes with the default backend of the
+language, or with the `override=` backend, and takes the model from the
+`phonemizer_model=` context key. The second example routes on from `ipa` to
+`arpa` through the notation edges. `DEFAULT_GRAPH` itself holds no edge that
+gives sound.
 
-## Model-backed engines never download
+## Backends in scriptconv-copyleft and scriptconv-nonfree
 
-ByT5 and Charsiu run ONNX models. They require explicit local paths —
-`model=` and `tokenizer_config=` — and raise immediately when the files are
-absent. Downloading and caching model files is deliberately the caller's
-concern; the class constants document where the published models live.
+A wrapper is not in scriptconv when its own code or a dependency of its
+engine is under a copyleft or a non-commercial licence. A wrapper that only
+starts a separate program stays: Shami starts the espeak-ng command.
+Two sister packages hold those wrappers, and their vendored code, under the
+licences of that code:
 
-## Licensing quarantine — `_vendored`
+- **scriptconv-copyleft** holds KoG2P and the espeak, Cotovía, AhoTTS,
+  transphone, misaki, g2pfa, g2pk and pykakasi wrappers, the Lithuanian
+  pitch-accent backend `espeak_lt_accent`, the Hebrew `hebrew_ipa`, Japanese
+  `openjtalk_prosody` and Thai `tltk` backends, the Nepali and English `pawp`
+  backend, the Russian and English `tiny_vanya` backend, and the Japanese functions of `scriptconv.readings`.
+- **scriptconv-nonfree** holds mantoq, iqra_phonetiser and their wrappers
+  (Mantoq, Halabi, Iqra), and the viphoneme, africa-g2p and ghana-g2p
+  wrappers.
 
-Two G2P implementations are unpublished upstream and carry licenses
-incompatible with Apache-2.0 redistribution as part of this library's own
-code, so they are vendored in an explicitly quarantined subpackage,
-`scriptconv/phonemizers/_vendored/`, **under their own licenses**:
+The registry keeps every member and its extra. Such a member imports from
+its sister package when it is resolved, and its extra installs that package,
+so `pip install scriptconv[espeak]` gives the espeak backend. Without the
+sister package, `get_phonemizer` raises an `ImportError` that names the
+extra. scriptconv never imports a sister package when scriptconv itself
+imports.
 
-- `mantoq/` — the Halabi Arabic-Phonetiser pipeline; its phonetisation core
-  is **CC BY-NC 4.0** (non-commercial). See `mantoq/LICENSE.md`.
-- `kog2p/` — Korean G2P, **GPL-3.0**. See `kog2p/LICENSE.md`.
+The import paths of these classes in scriptconv, for example
+`scriptconv.phonemizers.mul.EspeakPhonemizer`, give the class from the
+sister package with a `DeprecationWarning`. They stay until the release that
+`scriptconv.phonemizers._moved.REMOVAL_VERSION` names.
 
-The quarantine's guarantees: nothing imports it at package import time —
-using these backends is an explicit per-request opt-in that accepts the
-subpackage's license; encumbered license headers exist nowhere else in the
-tree; and both notices ship in the wheel. An externally installed `mantoq` or
-`kog2p` package takes precedence over the vendored copy. Unencumbered
-defaults exist for both languages (arbtok, g2pk) and are what the
-per-language resolution selects.
-
-`MantoqPhonemizer` preserves its long-standing contract, because published
-models trained on mantoq phoneme sequences depend on it: the default
-`alphabet=Alphabet.BUCKWALTER` returns the raw mantoq inventory (that
-historical label persists; `Alphabet.MANTOQ` is the accurate alias), and
-`Alphabet.IPA` converts through
-[`mantoq_to_ipa`](notation.md) — the mantoq inventory is itself a first-class
-notation, so its output participates in graph routing like any other.
-
-## The backend catalog
-
-Multilingual: espeak (subprocess with espyak fallback), gruut, goruut,
-epitran, transphone, ByT5/Charsiu (ONNX), the misaki family (en/ja/zh/ko/vi).
-Per-language: English (DeepPhonemizer, OpenPhonemizer, g2p_en), Japanese
-(OpenJTalk, cutlet, pykakasi), Korean (g2pk, KoG2P), Chinese (jieba, g2pM,
-xpinyin, pypinyin), Arabic (arbtok, mantoq), Hebrew (phonikud), Persian,
-Vietnamese (viphoneme), Portuguese (tugaphone, barranquenho), Galician
-(Cotovía), Basque (AhoTTS, euskaphone), Mirandese, Levantine Arabic/English
-code-switching (shami — whose `phonemize_with_language_ids` also returns the
-parallel per-phoneme language-ID stream), and orthography2ipa for its
-data-driven language specs. Trivial built-ins that need no extra:
-`GraphemePhonemizer` (normalized characters) and `UnicodeCodepointPhonemizer`
-(codepoints as phonemes).
+---
+[← Prev](graph.md) · [Home](index.md) · [Next →](diacritics.md)

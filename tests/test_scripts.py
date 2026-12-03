@@ -154,6 +154,12 @@ def test_lang_to_script_unknown():
     ("ce", "Cyrl"),   # Chechen
     # Hebrew
     ("he", "Hebr"),
+    # Berber, from CLDR 48 likelySubtags.xml
+    ("kab", "Latn"),     # kab_Latn_DZ
+    ("kab-DZ", "Latn"),
+    ("rif", "Latn"),     # rif_Latn_MA
+    ("zgh", "Tfng"),     # zgh_Tfng_MA
+    ("mwr", "Deva"),     # mwr_Deva_IN, CLDR 48 likelySubtags.xml
 ])
 def test_lang_to_script_extended(lang, expected):
     assert lang_to_script(lang) == expected
@@ -742,3 +748,15 @@ def test_script_runs_empty_and_pure_punctuation():
 def test_script_runs_reconstructs_input():
     for text in ["привет hello", "Hello مرحبا world", "приве́т", "  hi", "日本語 abc"]:
         assert "".join(t for _, t in script_runs(text)) == text
+
+
+def test_char_script_ranges_are_non_overlapping():
+    # char_script's binary search only checks one candidate interval; that
+    # is only correct if no two registered char_ranges overlap.
+    ranges = sorted(
+        (lo, hi)
+        for script in SCRIPT_REGISTRY.values()
+        for lo, hi in script.char_ranges
+    )
+    for (_, prev_hi), (next_lo, _) in zip(ranges, ranges[1:]):
+        assert next_lo > prev_hi
