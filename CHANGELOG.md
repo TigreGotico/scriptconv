@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a208](https://github.com/TigreGotico/scriptconv/tree/0.0.4a208) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a207...0.0.4a208)
+
+**Merged pull requests:**
+
+- refactor: shorter comments in mul and notation, one cache key in the Nakdimon loader [\#542](https://github.com/TigreGotico/scriptconv/pull/542) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a207](https://github.com/TigreGotico/scriptconv/tree/0.0.4a207) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a206...0.0.4a207)
@@ -361,10 +369,6 @@
 ## [0.0.4a158](https://github.com/TigreGotico/scriptconv/tree/0.0.4a158) (2026-11-24)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a157...0.0.4a158)
-
-**Merged pull requests:**
-
-- fix\(frontend\): a chunk value that is no Chunk names the valid values [\#430](https://github.com/TigreGotico/scriptconv/pull/430) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a157](https://github.com/TigreGotico/scriptconv/tree/0.0.4a157) (2026-11-24)
 
