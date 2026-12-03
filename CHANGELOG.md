@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a207](https://github.com/TigreGotico/scriptconv/tree/0.0.4a207) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a206...0.0.4a207)
+
+**Merged pull requests:**
+
+- fix\(docs\): the identity page no longer pins the library version [\#543](https://github.com/TigreGotico/scriptconv/pull/543) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a206](https://github.com/TigreGotico/scriptconv/tree/0.0.4a206) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a205...0.0.4a206)
@@ -361,10 +369,6 @@
 ## [0.0.4a157](https://github.com/TigreGotico/scriptconv/tree/0.0.4a157) (2026-11-24)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a156...0.0.4a157)
-
-**Merged pull requests:**
-
-- refactor: docstrings for two revision helpers, plain enum comments [\#428](https://github.com/TigreGotico/scriptconv/pull/428) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a156](https://github.com/TigreGotico/scriptconv/tree/0.0.4a156) (2026-11-23)
 
