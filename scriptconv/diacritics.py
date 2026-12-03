@@ -330,23 +330,24 @@ def _nakdimon_model():
             file and the cause.
     """
     dest = _nakdimon_path()
-    if str(dest) in _NAKDIMON_CACHE:
-        return _NAKDIMON_CACHE[str(dest)]
+    key = str(dest)
+    if key in _NAKDIMON_CACHE:
+        return _NAKDIMON_CACHE[key]
     reason = "is not cached"
     if dest.is_file():
         try:
-            _NAKDIMON_CACHE[str(dest)] = _load_nakdimon(dest)
-            return _NAKDIMON_CACHE[str(dest)]
+            _NAKDIMON_CACHE[key] = _load_nakdimon(dest)
+            return _NAKDIMON_CACHE[key]
         except Exception as e:
             reason = f"fails its check ({e!r}) and was removed"
             LOG.warning("the Nakdimon model %s %s; downloading it again", dest, reason)
             dest.unlink()
     _download_nakdimon(dest, reason)
     try:
-        _NAKDIMON_CACHE[str(dest)] = _load_nakdimon(dest)
+        _NAKDIMON_CACHE[key] = _load_nakdimon(dest)
     except Exception as e:
         raise ModelUnavailableError(f"the Nakdimon model {dest} does not load: {e!r}") from e
-    return _NAKDIMON_CACHE[str(dest)]
+    return _NAKDIMON_CACHE[key]
 
 
 def _nakdimon(text: str) -> str:

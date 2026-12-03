@@ -1215,13 +1215,8 @@ _HALABI_VOWELS: dict[str, str] = {
     "a": "a", "aa": "aː", "aaaa": "aːː",
     "i": "i", "ii": "iː",
     "u": "u", "uu": "uː",
-    # emphatic-context allophones from the RAW (pre-mantoq-simplification)
-    # Halabi phonetiser layer — mantoq's own g2p folds these to the plain
-    # forms above via ``simplify_phonemes``, but scriptconv's raw
-    # ``Phonemizer.HALABI``/``Phonemizer.IQRA`` edges call the phonetiser
-    # directly and preserve the distinction (see arbtok's
-    # scripts/benchmark_iqraeval.py, verified symbol-by-symbol against the
-    # IqraEval/Iqra_train corpus).
+    # Emphatic-context allophones of the raw Halabi phonetiser. mantoq's g2p
+    # folds them to the plain forms above; the HALABI and IQRA edges keep them.
     "A": "ɑ", "AA": "ɑː",
     "I": "ɪ", "II": "ɪː",
     "U": "ʊ", "UU": "ʊː",
