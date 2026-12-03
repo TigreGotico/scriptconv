@@ -149,21 +149,18 @@ class CharsiuPhonemizer(ByT5Phonemizer):
                   'tam', 'tat', 'tha', 'tur', 'tuk', 'ukr', 'vie-n', 'vie-c', 'vie-s', 'wel-nw', 'wel-sw', 'ice', 'ang',
                   'gle', 'enm', 'syc', 'glg', 'sme', 'egy']
     # BCP-47 tags for the labels whose code does not name the script of their
-    # CharsiuG2P data. dicts/srp.tsv is Serbian in Cyrillic, eSpeak NG output
-    # over a word list (the CharsiuG2P README says some word lists come from
-    # the Leipzig Corpora Collection). Its tag ties with hbs-cyrl, the WikiPron
-    # Serbo-Croatian list, so a Serbian request in Cyrillic picks srp only
-    # because srp comes first in BYT5_LANGS. dicts/zho-s.tsv and dicts/zho-t.tsv
-    # are ipa-dict Mandarin in Simplified and Traditional script. Their cmn
-    # tags keep Cantonese, Hokkien and the other Chinese languages away from
-    # them. dicts/kur.tsv is the AsoSoft Central Kurdish data, "Central Kurdish
-    # words in Standard Arabic script", which a Kurmanji request in Latin
-    # script must not reach. dicts/fra-qu.tsv is ipa-dict fr_QC, Quebec French
-    # (tu t͡sy). Read as a code, its suffix names Europe. dicts/arm-w.tsv is
-    # the WikiPron Western Armenian list (պապ bɑb), which has its own code.
-    # dicts/spa-me.tsv holds the same ipa-dict es_MX readings as dicts/spa.tsv,
-    # and the model scores lower with the spa-me prompt, so Spanish requests
-    # keep spa.
+    # CharsiuG2P data:
+    # - srp (dicts/srp.tsv) is Serbian in Cyrillic. It ties with hbs-cyrl, so a
+    #   Serbian request in Cyrillic picks srp only because srp comes first in
+    #   BYT5_LANGS.
+    # - zho-s and zho-t are Mandarin in Simplified and Traditional script. The
+    #   cmn tags keep Cantonese, Hokkien and the other Chinese languages away.
+    # - kur is Central Kurdish in Arabic script. A Kurmanji request in Latin
+    #   script must not reach it.
+    # - fra-qu is Quebec French (tu t͡sy). Read as a code, its suffix names Europe.
+    # - arm-w is Western Armenian (պապ bɑb), which has its own code.
+    # spa-me has no tag: it holds the same readings as spa, and the model scores
+    # lower with its prompt, so Spanish requests keep spa.
     MATCH_TAGS = {"srp": "sr-Cyrl", "zho-s": "cmn-Hans", "zho-t": "cmn-Hant", "kur": "ckb",
                   "fra-qu": "fr-CA", "arm-w": "hyw"}
 
