@@ -8,6 +8,7 @@ Run it from the repository root. It checks:
 - An expression with a ``# value`` comment on its line, or on the line under
   it, gives that value. The value is the comment text before the first double
   space, read by ``ast.literal_eval``.
+- ``<version>`` in a value stands for the version of scriptconv.
 - An expression with a ``# SomeError: text`` comment raises ``SomeError``, and
   the message holds ``text``.
 - Each ``console`` block holds command lines that start with ``$ python -m
@@ -41,6 +42,8 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from scriptconv.version import VERSION_STR  # noqa: E402
 
 
 def fail(message: str):
@@ -84,7 +87,7 @@ for block in re.findall(r"```python\n(.*?)```", text, re.S):
             exec(compile(ast.Module([node], []), str(page), "exec"), namespace)
             continue
         checked += 1
-        expected = comment.split("  ")[0].strip()
+        expected = comment.split("  ")[0].strip().replace("<version>", f"{VERSION_STR}")
         code = compile(ast.Expression(node.value), str(page), "eval")
         error = re.match(r"(\w+Error)\b:?\s*(.*)", expected)
         if error:
