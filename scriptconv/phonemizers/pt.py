@@ -2,7 +2,7 @@ import logging
 
 from linguatag import standardize_lang
 
-from scriptconv.phonemizers.base import BasePhonemizer, _check_alphabet
+from scriptconv.phonemizers.base import BasePhonemizer, require_engine
 from scriptconv.phonemizers.enums import Alphabet
 from scriptconv.phonemizers.o2ipa import Orthography2IPAPhonemizer
 
@@ -17,15 +17,7 @@ class TugaphonePhonemizer(BasePhonemizer):
     """The embedded-language policy that this backend passes to tugaphone."""
 
     def __init__(self):
-        try:
-            from tugaphone import TugaPhonemizer
-        except ImportError as e:
-            raise ImportError(
-                "tugaphone is required for the Tugaphone phonemizer. "
-                "Install it with 'pip install tugaphone' "
-                "(or 'pip install scriptconv[pt-phonemizers]')."
-            ) from e
-        self.tuga = TugaPhonemizer()
+        self.tuga = require_engine("tugaphone", "Tugaphone", "pt-phonemizers").TugaPhonemizer()
         super().__init__(Alphabet.IPA)
 
     @classmethod
@@ -67,22 +59,14 @@ class BarranquenhoPhonemizer(BasePhonemizer):
     engine_distribution = Orthography2IPAPhonemizer.engine_distribution
     revision_distributions = Orthography2IPAPhonemizer.revision_distributions
 
-    _LANGS = ["ext-PT-x-barrancos"]
+    SUPPORTED_LANGS = ["ext-PT-x-barrancos"]
     _SPEC = "ext-PT-x-barranco"
 
+    SUPPORTED_ALPHABETS = (Alphabet.IPA,)
+
     def __init__(self, alphabet: Alphabet = Alphabet.IPA):
-        _check_alphabet(self, alphabet, [Alphabet.IPA])
         super().__init__(alphabet)
         self._o2i = Orthography2IPAPhonemizer()
-
-    @classmethod
-    def get_lang(cls, target_lang: str) -> str:
-        """The Barranquenho language code.
-
-        Raises:
-            ValueError: If the language code is unsupported.
-        """
-        return cls.match_lang(target_lang, cls._LANGS)
 
     def phonemize_string(self, text: str, lang: str = "ext-PT-x-barrancos") -> str:
         self.get_lang(lang)

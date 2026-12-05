@@ -32,23 +32,14 @@ class MatoubKabylePhonemizer(BasePhonemizer):
     upstream records that a silent deletion once lost three Kabyle consonants.
     """
 
-    _LANGS: List[str] = ["kab"]
+    SUPPORTED_LANGS = ["kab"]
 
     def __init__(self):
         super().__init__(Alphabet.IPA)
 
     @classmethod
     def supported_langs(cls) -> List[str]:
-        return list(cls._LANGS)
-
-    @classmethod
-    def get_lang(cls, target_lang: str) -> str:
-        """``kab`` when *target_lang* matches Kabyle.
-
-        Raises:
-            ValueError: if the language code is not Kabyle.
-        """
-        return cls.match_lang(target_lang, cls._LANGS)
+        return list(cls.SUPPORTED_LANGS)
 
     def phonemize_string(self, text: str, lang: str = "kab") -> str:
         self.get_lang(lang)

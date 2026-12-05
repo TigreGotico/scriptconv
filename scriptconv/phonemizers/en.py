@@ -1,6 +1,6 @@
 """English phonemizers: DeepPhonemizer, OpenPhonemizer and g2p_en."""
 from scriptconv.notation import _ARPA_TO_IPA as arpa_to_ipa_lookup
-from scriptconv.phonemizers.base import BasePhonemizer, ModelUnavailableError
+from scriptconv.phonemizers.base import BasePhonemizer, ModelUnavailableError, require_engine
 from scriptconv.phonemizers.enums import Alphabet
 
 
@@ -22,6 +22,8 @@ class DeepPhonemizer(BasePhonemizer):
         "en_us_cmudict_ipa_forward.pt": "https://public-asai-dl-models.s3.eu-central-1.amazonaws.com/DeepPhonemizer/en_us_cmudict_ipa_forward.pt",
         "en_us_cmudict_forward.pt": "https://public-asai-dl-models.s3.eu-central-1.amazonaws.com/DeepPhonemizer/en_us_cmudict_forward.pt"
     }
+
+    SUPPORTED_LANGS = ['de', 'en_us']
 
     def __init__(self, model="latin_ipa_forward.pt"):
         import os
@@ -67,11 +69,6 @@ class DeepPhonemizer(BasePhonemizer):
 
         self.phonemizer = Phonemizer.from_checkpoint(model)
 
-    @classmethod
-    def get_lang(cls, target_lang: str) -> str:
-        """The closest supported code; raises ValueError when none is close."""
-        return cls.match_lang(target_lang, ['de', 'en_us'])
-
     def phonemize_string(self, text: str, lang: str) -> str:
         lang = self.get_lang(lang)
         return self.phonemizer(text, lang)
@@ -81,6 +78,8 @@ class OpenPhonemizer(BasePhonemizer):
     """https://github.com/NeuralVox/OpenPhonemizer"""
 
     engine_distribution = "openphonemizer"
+
+    SUPPORTED_LANGS = ["en"]
 
     def __init__(self):
         try:
@@ -101,11 +100,6 @@ class OpenPhonemizer(BasePhonemizer):
         self.phonemizer = OpenPhonemizer()
         super().__init__(Alphabet.IPA)
 
-    @classmethod
-    def get_lang(cls, target_lang: str) -> str:
-        """The closest supported code; raises ValueError when none is close."""
-        return cls.match_lang(target_lang, ["en"])
-
     def phonemize_string(self, text: str, lang: str) -> str:
         self.get_lang(lang)
         return self.phonemizer(text)
@@ -116,17 +110,12 @@ class G2PEnPhonemizer(BasePhonemizer):
 
     engine_distribution = "g2p_en"
 
+    SUPPORTED_LANGS = ["en"]
+
     def __init__(self, alphabet=Alphabet.IPA):
         assert alphabet in [Alphabet.IPA, Alphabet.ARPA]
-        try:
-            import nltk
-            from nltk.tag import perceptron
-        except ImportError as e:
-            raise ImportError(
-                "g2p_en is required for the G2PEn phonemizer. "
-                "Install it with 'pip install g2p_en' "
-                "(or 'pip install scriptconv[en-phonemizers]')."
-            ) from e
+        nltk = require_engine("nltk", "G2PEn", "en-phonemizers", package="g2p_en")
+        perceptron = require_engine("nltk.tag.perceptron", "G2PEn", "en-phonemizers", package="g2p_en")
         # g2p_en checks the zip form of these two resources at import and calls
         # nltk.download when either is absent. Check them first so a build
         # never starts a download inside the engine.
@@ -146,21 +135,8 @@ class G2PEnPhonemizer(BasePhonemizer):
                 f"g2pen needs NLTK data on disk: {', '.join(missing)}. "
                 f"Install it with 'python -m nltk.downloader {' '.join(packages)}'."
             )
-        try:
-            from g2p_en import G2p
-        except ImportError as e:
-            raise ImportError(
-                "g2p_en is required for the G2PEn phonemizer. "
-                "Install it with 'pip install g2p_en' "
-                "(or 'pip install scriptconv[en-phonemizers]')."
-            ) from e
-        self.g2p = G2p()
+        self.g2p = require_engine("g2p_en", "G2PEn", "en-phonemizers").G2p()
         super().__init__(alphabet)
-
-    @classmethod
-    def get_lang(cls, target_lang: str) -> str:
-        """The closest supported code; raises ValueError when none is close."""
-        return cls.match_lang(target_lang, ["en"])
 
     def phonemize_string(self, text: str, lang: str) -> str:
         self.get_lang(lang)

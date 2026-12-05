@@ -15,6 +15,7 @@ from typing import Dict, List, Optional
 from scriptconv.phonemizers.base import (
     BasePhonemizer,
     UnsupportedLanguageError,
+    require_engine,
 )
 from scriptconv.phonemizers.enums import Alphabet
 
@@ -85,14 +86,7 @@ class Orthography2IPAPhonemizer(BasePhonemizer):
         Raises:
             ValueError: If orthography2ipa has no spec for *target_lang*.
         """
-        try:
-            import orthography2ipa
-        except ImportError as e:
-            raise ImportError(
-                "orthography2ipa is required for the Orthography2IPA phonemizer. "
-                "Install it with 'pip install orthography2ipa' "
-                "(or 'pip install scriptconv[o2i]')."
-            ) from e
+        orthography2ipa = require_engine("orthography2ipa", "Orthography2IPA", "o2i")
         resolved = orthography2ipa.resolve(target_lang)
         if resolved not in _KNOWN_SPECS:
             try:

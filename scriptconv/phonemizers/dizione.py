@@ -51,7 +51,6 @@ from scriptconv.phonemizers.base import (
     MissingLanguageError,
     Segment,
     UnsupportedLanguageError,
-    _check_alphabet,
 )
 from scriptconv.phonemizers.enums import Alphabet
 
@@ -142,11 +141,12 @@ class DizionePhonemizer(BasePhonemizer):
     owned_stages: ClassVar[frozenset[str]] = frozenset({"normalize"})
     reads_whole_text: ClassVar[bool] = True
 
+    SUPPORTED_ALPHABETS = (Alphabet.IPA,)
+
     def __init__(self, alphabet: Alphabet = Alphabet.IPA,
                  data_dir: Optional[Union[str, Path]] = None,
                  overrides: Optional[Union[Dict[str, str], str, Path]] = None,
                  tokens: bool = False):
-        _check_alphabet(self, alphabet, [Alphabet.IPA])
         super().__init__(alphabet)
         self.data_dir = Path(data_dir) if data_dir is not None else DATA_DIR
         self.engine = _BoundedEngine(self.data_dir, overrides=overrides)

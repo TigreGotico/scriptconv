@@ -1,5 +1,5 @@
 from scriptconv.phonemizers._moved import deprecated_getattr
-from scriptconv.phonemizers.base import BasePhonemizer, UnsupportedLanguageError
+from scriptconv.phonemizers.base import BasePhonemizer, UnsupportedLanguageError, require_engine
 from scriptconv.phonemizers.enums import Alphabet
 
 
@@ -27,15 +27,7 @@ class EuskaphonePhonemizer(BasePhonemizer):
     def pho(self):
         """The ``EuskaPhonemizer``, built on first use."""
         if self._pho is None:
-            try:
-                from euskaphone import EuskaPhonemizer
-            except ImportError as e:
-                raise ImportError(
-                    "euskaphone is required for the euskaphone Basque phonemizer. "
-                    "Install it with 'pip install euskaphone' "
-                    "(or 'pip install scriptconv[eu]')."
-                ) from e
-            self._pho = EuskaPhonemizer()
+            self._pho = require_engine("euskaphone", "euskaphone Basque", "eu").EuskaPhonemizer()
         return self._pho
 
     @classmethod
@@ -45,18 +37,11 @@ class EuskaphonePhonemizer(BasePhonemizer):
         Raises:
             ValueError: If euskaphone has no lect for *target_lang*.
         """
-        try:
-            from euskaphone import resolve_lect
-            from euskaphone.registry import is_supported
-        except ImportError as e:
-            raise ImportError(
-                "euskaphone is required for the euskaphone Basque phonemizer. "
-                "Install it with 'pip install euskaphone' (or 'pip install scriptconv[eu]')."
-            ) from e
+        euskaphone = require_engine("euskaphone", "euskaphone Basque", "eu")
         # resolve_lect gives Batua for an unknown tag.
-        if not is_supported(target_lang):
+        if not require_engine("euskaphone.registry", "euskaphone Basque", "eu").is_supported(target_lang):
             raise UnsupportedLanguageError(f"euskaphone: unsupported language {target_lang!r}")
-        return resolve_lect(target_lang)
+        return euskaphone.resolve_lect(target_lang)
 
     def phonemize_string(self, text: str, lang: str = "eu") -> str:
         return self.pho.phonemize_sentence(text, dialect=self.get_lang(lang))

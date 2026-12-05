@@ -48,6 +48,8 @@ class VoskPhonemizer(BasePhonemizer):
     # scripts/probe_stress_marks.py: the mark moves the stress, and nothing else
     stress_mark_langs = frozenset({"ru"})
 
+    SUPPORTED_LANGS = ["ru-RU"]
+
     def __init__(self, alphabet: Alphabet = Alphabet.VOSK,
                  model: Optional[str] = None):
         if alphabet != Alphabet.VOSK:
@@ -89,10 +91,6 @@ class VoskPhonemizer(BasePhonemizer):
                 return phones
             fallback = fallback or phones
         return fallback
-
-    @classmethod
-    def get_lang(cls, target_lang: str) -> str:
-        return cls.match_lang(target_lang, ["ru-RU"])
 
     def _g2p_tokens(self, text: str) -> List[str]:
         """Word/punctuation stream -> Vosk phoneme tokens (no BOS/EOS/blanks)."""

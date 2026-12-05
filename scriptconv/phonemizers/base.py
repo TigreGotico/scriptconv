@@ -14,13 +14,14 @@ import abc
 import copy
 import dataclasses
 import functools
+import importlib
 import inspect
 import re
 import string
 import unicodedata
 from importlib import metadata
 from types import MappingProxyType
-from typing import Callable, ClassVar, Iterable, Iterator, List, Mapping, Optional, Tuple, Literal, Union
+from typing import Callable, ClassVar, Iterable, Iterator, List, Mapping, Optional, Sequence, Tuple, Literal, Union
 
 from scriptconv.phonemizers.enums import Alphabet
 from scriptconv.version import VERSION_STR
@@ -302,6 +303,25 @@ def _check_alphabet(phonemizer, alphabet: Alphabet,
             f"{[Alphabet(a).value for a in supported]}")
 
 
+def require_engine(module: str, label: str, extra: str, package: Optional[str] = None):
+    """The imported *module* of an optional engine.
+
+    Raises:
+        ImportError: If it is missing; the message names *package*, the
+            top-level package of *module* by default, for the *label*
+            phonemizer, and the *extra* that installs it.
+    """
+    try:
+        return importlib.import_module(module)
+    except ImportError as e:
+        package = package or module.split(".")[0]
+        raise ImportError(
+            f"{package} is required for the {label} phonemizer. "
+            f"Install it with 'pip install {package}' "
+            f"(or 'pip install scriptconv[{extra}]')."
+        ) from e
+
+
 # The packages that hold the wrappers under a copyleft or a non-commercial
 # licence. Code vendored there reports the package, not scriptconv.
 _SISTER_DISTRIBUTIONS = {"scriptconv_copyleft": "scriptconv-copyleft",
@@ -344,6 +364,18 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
     """Raise :class:`UnreadTextError` when a pinyin backend meets a syllable
     that is not pinyin, or a digit it cannot read; off, it logs a warning and
     drops it. Only the Chinese pinyin backends and G2PW read the field.
+    """
+
+    SUPPORTED_LANGS: ClassVar[Optional[Sequence[str]]] = None
+    """The language tags the backend reads, which :meth:`get_lang` matches.
+
+    ``None`` means the backend takes any language and keeps the tag.
+    """
+
+    SUPPORTED_ALPHABETS: ClassVar[Optional[Sequence[Alphabet]]] = None
+    """The alphabets the backend emits; the constructor refuses any other.
+
+    ``None`` means the constructor checks nothing.
     """
 
     owned_stages: ClassVar[frozenset[str]] = frozenset()
@@ -409,6 +441,8 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
     def __init__(self, alphabet: Alphabet = Alphabet.UNICODE,
                  normalizer: Optional[Callable[[str, str], str]] = None):
         super().__init__()
+        if self.SUPPORTED_ALPHABETS is not None:
+            _check_alphabet(self, alphabet, self.SUPPORTED_ALPHABETS)
         self.alphabet = alphabet
         self.normalizer = normalizer
 
@@ -598,8 +632,16 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
 
     @classmethod
     def get_lang(cls, target_lang: str) -> str:
-        """The tag that the backend reads for *target_lang*. A backend that takes any language keeps it."""
-        return target_lang
+        """The tag that the backend reads for *target_lang*.
+
+        A backend with no :attr:`SUPPORTED_LANGS` takes any language and keeps it.
+
+        Raises:
+            ValueError: If no supported language is close to *target_lang*.
+        """
+        if cls.SUPPORTED_LANGS is None:
+            return target_lang
+        return cls.match_lang(target_lang, cls.SUPPORTED_LANGS)
 
     @staticmethod
     def _match_lang(target_lang: str, valid_langs: Union[str, List[str]]):
