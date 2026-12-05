@@ -1,12 +1,24 @@
 # Changelog
 
-## [0.0.4a214](https://github.com/TigreGotico/scriptconv/tree/0.0.4a214) (2026-12-05)
+## [0.0.4a215](https://github.com/TigreGotico/scriptconv/tree/0.0.4a215) (2026-12-05)
 
-[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a212...0.0.4a214)
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a214...0.0.4a215)
 
 **Merged pull requests:**
 
 - test: assert values in place of structure [\#558](https://github.com/TigreGotico/scriptconv/pull/558) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- refactor!: remove the old import paths of the moved phonemizer wrappers [\#555](https://github.com/TigreGotico/scriptconv/pull/555) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.4a214](https://github.com/TigreGotico/scriptconv/tree/0.0.4a214) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a213...0.0.4a214)
+
+## [0.0.4a213](https://github.com/TigreGotico/scriptconv/tree/0.0.4a213) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a212...0.0.4a213)
+
+**Merged pull requests:**
+
 - fix: bound the reader cache of TextFrontend, and a strict xfail for each open defect [\#554](https://github.com/TigreGotico/scriptconv/pull/554) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - refactor: one language attribute and one lazy import for the backends [\#553](https://github.com/TigreGotico/scriptconv/pull/553) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
@@ -316,11 +328,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a170...0.0.4a171)
 
-**Merged pull requests:**
-
-- docs\(compare\): use a caller-supplied TSV path [\#451](https://github.com/TigreGotico/scriptconv/pull/451) ([JarbasAl](https://github.com/JarbasAl))
-- fix\(registry\): reject an unused model path [\#450](https://github.com/TigreGotico/scriptconv/pull/450) ([JarbasAl](https://github.com/JarbasAl))
-
 ## [0.0.4a170](https://github.com/TigreGotico/scriptconv/tree/0.0.4a170) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a169...0.0.4a170)
@@ -332,10 +339,6 @@
 ## [0.0.4a168](https://github.com/TigreGotico/scriptconv/tree/0.0.4a168) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a167...0.0.4a168)
-
-**Merged pull requests:**
-
-- fix\(diacritics\): name the missing overlay marks [\#449](https://github.com/TigreGotico/scriptconv/pull/449) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.0.4a167](https://github.com/TigreGotico/scriptconv/tree/0.0.4a167) (2026-11-25)
 
