@@ -29,6 +29,7 @@ from scriptconv.phonemizers._thirdparty.shami import (
 
 __all__ = [
     "ShamiPhonemizer",
+    "Lang",
     "TextFrontend",
     "SYMBOL_TO_ID",
     "ID_TO_SYMBOL",

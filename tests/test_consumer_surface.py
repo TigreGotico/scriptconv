@@ -184,3 +184,9 @@ def test_the_shami_symbol_table():
     from scriptconv.phonemizers.shami import SYMBOL_TO_ID
     assert type(SYMBOL_TO_ID) is dict
     assert (SYMBOL_TO_ID["<pad>"], SYMBOL_TO_ID["<bos>"]) == (0, 1)
+
+
+def test_the_shami_language_ids():
+    from scriptconv.phonemizers import shami
+    assert "Lang" in shami.__all__
+    assert [(m.name, int(m)) for m in shami.Lang] == [("PAD", 0), ("AR", 1), ("EN", 2), ("NEUTRAL", 3)]
