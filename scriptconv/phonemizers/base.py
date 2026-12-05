@@ -69,6 +69,8 @@ _CLAUSE_BREAK = re.compile(
     r"(?<![^\w\s])(?=[^\w\s]*+\s)[^\w\s]*?((?:\.\.|\u2026|[,:;!?|\u060c\u061b\u061f])[^\w\s]*+)")
 # Starts only where a run of marks starts, so a long run is read once.
 _TRAILING_PUNCTUATION = re.compile(r"(?<![^\w\s])[^\w\s]++\s*+$")
+# A run of letters and digits, which ``remove_punctuation`` keeps, or one other character.
+_WORD_OR_MARK = re.compile(r"(?P<word>[^\W_]+)|(?P<mark>[\W_])", re.DOTALL)
 # One or more blank lines: a paragraph break.
 _PARAGRAPH_BREAK = re.compile(r"(\n(?:[^\S\n]*\n)+)")
 _LANG_FLAGS = re.compile(r"\([^)]+\)")
@@ -749,12 +751,16 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
         ("end.Start"); between other letters it is removed ("e.g" gives "eg").
         """
         out = []
-        chars = list(text)
         separates = False
         skip = 0
-        for i, c in enumerate(chars):
+        for match in _WORD_OR_MARK.finditer(text):
+            if match.lastgroup == "word":
+                out.append(match.group())
+                continue
+            i = match.start()
             if i < skip:
                 continue
+            c = match.group()
             if c in ("'", "’") and _between_letters(text, i):
                 out.append(c)
                 continue
@@ -766,43 +772,43 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
                 continue
             if c == "." or c in _WORD_BREAK_MARKS:
                 end = i + 1
-                while end < len(chars) and (chars[end] == "." or chars[end] in _WORD_BREAK_MARKS):
+                while end < len(text) and (text[end] == "." or text[end] in _WORD_BREAK_MARKS):
                     end += 1
-                before = chars[_base_before(text, i)]
-                if i > 0 and end < len(chars) and before.isalpha() and chars[end].isalpha() \
-                        and (end - i > 1 or c != "." or (before.islower() and chars[end].isupper())):
+                before = text[_base_before(text, i)]
+                if i > 0 and end < len(text) and before.isalpha() and text[end].isalpha() \
+                        and (end - i > 1 or c != "." or (before.islower() and text[end].isupper())):
                     out.append(" ")
                     skip = end
                     continue
             if c in _SEPARATING_MARKS:
-                if i == 0 or chars[i - 1] not in _SEPARATING_MARKS:
+                if i == 0 or text[i - 1] not in _SEPARATING_MARKS:
                     end = i
-                    while end < len(chars) and chars[end] in _SEPARATING_MARKS:
+                    while end < len(text) and text[end] in _SEPARATING_MARKS:
                         end += 1
                     letter = i - 1
-                    while letter > 0 and unicodedata.category(chars[letter]).startswith("M"):
+                    while letter > 0 and unicodedata.category(text[letter]).startswith("M"):
                         letter -= 1
-                    separates = (i > 0 and chars[letter].isalnum()
-                                 and end < len(chars) and chars[end].isalpha())
+                    separates = (i > 0 and text[letter].isalnum()
+                                 and end < len(text) and text[end].isalpha())
                     if separates:
                         out.append(" ")
                 if separates:
                     continue
-            if 0 < i < len(chars) - 1 \
-                    and chars[i - 1].isdigit() and chars[i + 1].isdigit():
+            if 0 < i < len(text) - 1 \
+                    and text[i - 1].isdigit() and text[i + 1].isdigit():
                 out.append(c)
                 continue
             if c in _DASH_RUN:
                 end = i + 1
-                while end < len(chars) and chars[end] in _DASH_RUN:
+                while end < len(text) and text[end] in _DASH_RUN:
                     end += 1
                 if end - i > 1:
                     skip = end
                     letter = i - 1
-                    while letter > 0 and unicodedata.category(chars[letter]).startswith("M"):
+                    while letter > 0 and unicodedata.category(text[letter]).startswith("M"):
                         letter -= 1
-                    if letter >= 0 and chars[letter].isalnum() \
-                            and end < len(chars) and chars[end].isalnum():
+                    if letter >= 0 and text[letter].isalnum() \
+                            and end < len(text) and text[end].isalnum():
                         out.append(" ")
                     continue
             if (c in _HYPHENS or c in _DASHES) and _between_letters(text, i, str.isalnum):
