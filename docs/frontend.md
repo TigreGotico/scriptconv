@@ -527,8 +527,9 @@ one, and its text joins the text of that clause. A text that gives no segment
 at all, such as `12.` for an engine that drops digits, gives no run in
 non-strict mode.
 
-A backend that reports runs, such as orthography2ipa or dizione, gives a
-clause chunk after it reads the next clause of the same sentence. The frontend
+The orthography2ipa backend reports runs, so it gives a clause chunk after it
+reads the next clause of the same sentence. A backend that reads whole text,
+such as dizione, reads the text before its first chunk at every size. The frontend
 with `spoken_normalizer()` does the same when a later clause of the sentence
 holds a digit or one of the symbols above. The wait stops at the end of the
 sentence. Every

@@ -731,6 +731,10 @@ class TextFrontend:
         With *join_sentences*, the bounded clauses of one sentence come as one
         segment, for a model that reads one sentence per call; see
         :func:`_join_bounded_sentences`.
+
+        At the clause size, where a later clause can hold an unread run, a
+        clause comes after the read of the next clause of its sentence. The
+        wait never crosses the end of a sentence.
         """
         segments = (Segment(tuple(chunk.phonemes), None, chunk.ends_sentence,
                             {name: tuple(values) for name, values in chunk.streams.items()},
