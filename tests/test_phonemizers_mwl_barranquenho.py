@@ -62,8 +62,8 @@ def test_barranquenho_reads_the_gold_row(lang, spec, row, text, gold):
 
 
 def test_the_registry_builds_both_backends():
-    assert isinstance(get_phonemizer(Phonemizer.MIRANDESE), MirandesePhonemizer)
-    assert isinstance(get_phonemizer(Phonemizer.BARRANQUENHO), BarranquenhoPhonemizer)
+    assert type(get_phonemizer(Phonemizer.MIRANDESE)) is MirandesePhonemizer
+    assert type(get_phonemizer(Phonemizer.BARRANQUENHO)) is BarranquenhoPhonemizer
 
 
 @pytest.mark.parametrize("phonemizer, lang, spec, backend", [

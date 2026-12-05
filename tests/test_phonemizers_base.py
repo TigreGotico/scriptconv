@@ -84,8 +84,7 @@ class TestBaseContract(unittest.TestCase):
     def test_phonemize_returns_sentence_lists(self):
         g = GraphemePhonemizer()
         out = g.phonemize("First one. Second one!", "en")
-        self.assertEqual(len(out), 2)
-        self.assertTrue(all(isinstance(s, list) for s in out))
+        self.assertEqual(out, [list("first one"), list("second one")])
 
     def test_lazy_equals_eager(self):
         g = GraphemePhonemizer()

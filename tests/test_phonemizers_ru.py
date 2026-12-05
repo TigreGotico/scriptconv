@@ -152,9 +152,8 @@ class TestVoskPhonemizer(unittest.TestCase):
 
     def test_phonemize_returns_one_list_per_sentence(self):
         chunks = self.p.phonemize("Привет. Как дела?", "ru")
-        self.assertEqual(len(chunks), 2)
-        self.assertTrue(all(isinstance(c, list) for c in chunks))
-        self.assertEqual(chunks[0][:3], ["p", "rj", "i0"])
+        self.assertEqual(chunks, [["p", "rj", "i0", "vj", "e0", "t", "."],
+                                  ["k", "a0", "k", " ", "dj", "e0", "l", "a0", "?"]])
 
     def test_empty_text_yields_no_chunks(self):
         self.assertEqual(self.p.phonemize("", "ru"), [])

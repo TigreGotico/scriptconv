@@ -5,6 +5,7 @@ import warnings
 
 import pytest
 
+from scriptconv import frontend as frontend_module
 from scriptconv.frontend import Chunk, FrontendConfig, Stages, TextFrontend
 from scriptconv.graph import DEFAULT_GRAPH, ConversionGraph, Edge
 from scriptconv.phonemizers import Alphabet, Phonemizer, get_phonemizer
@@ -14,6 +15,7 @@ from scriptconv.phonemizers.base import (BasePhonemizer, GraphemePhonemizer, Pho
                                          UnicodeCodepointPhonemizer)
 from scriptconv.phonemizers.registry import PHONEMIZER_REGISTRY, get_phonemizer_class
 from scriptconv.scripts import normalize_script_tag
+from scriptconv.version import VERSION_STR
 
 # The (module, name) pairs that phoonnx imports from scriptconv: library code and tests, plus the
 # attributes it reads through a module alias.
@@ -148,8 +150,8 @@ def test_segments_carry_the_fields_phoonnx_reads(frontend):
 
 def test_the_identity_names_the_backend(frontend):
     identity = frontend.identity()
-    assert isinstance(identity, PhonemizerIdentity)
-    assert (identity.backend, identity.distribution, identity.lang) == ("graphemes", "scriptconv", "en-US")
+    assert identity == PhonemizerIdentity("graphemes", "scriptconv", VERSION_STR, "en-US", f"scriptconv=={VERSION_STR}",
+                                          frontend_module.FRONTEND_VERSION)
     assert frontend.backend.identity("pt-PT").lang == "pt-PT"
 
 
@@ -167,7 +169,7 @@ def test_the_enums_hold_the_wire_values():
 
 
 def test_the_graph_routes_between_representations():
-    assert isinstance(DEFAULT_GRAPH, ConversionGraph)
+    assert type(DEFAULT_GRAPH) is ConversionGraph
     assert Edge(src="x", dst="y", fn=lambda text, **kw: text).dst == "y"
     assert {(e.src, e.dst) for e in DEFAULT_GRAPH.edges} >= {("arpa", "ipa"), ("ipa", "arpa")}
 

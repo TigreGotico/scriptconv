@@ -65,12 +65,12 @@ def test_arbitrary_keywords_do_not_count_as_a_model_parameter():
 
 def test_model_none_is_not_a_request_for_another_model():
     with mock.patch.object(reg, "get_phonemizer_class", return_value=Bare):
-        assert isinstance(reg.get_phonemizer(Phonemizer.G2PW, model=None), Bare)
+        assert type(reg.get_phonemizer(Phonemizer.G2PW, model=None)) is Bare
 
 
 def test_an_empty_model_is_not_a_request_for_another_model():
     with mock.patch.object(reg, "get_phonemizer_class", return_value=Bare):
-        assert isinstance(reg.get_phonemizer(Phonemizer.G2PW, model=""), Bare)
+        assert type(reg.get_phonemizer(Phonemizer.G2PW, model="")) is Bare
 
 
 @pytest.mark.parametrize("cls,name", [(WithModel, "model"), (WithEngine, "engine"),

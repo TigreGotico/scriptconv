@@ -843,7 +843,8 @@ def test_buckwalter_unknown_passthrough():
 def test_convert_batch_is_generator():
     result = convert_batch(["HH"], "arpa", "ipa")
     import types
-    assert isinstance(result, types.GeneratorType)
+    assert type(result) is types.GeneratorType
+    assert list(result) == ["h"]
 
 
 def test_convert_batch_lazy_next():
@@ -1001,7 +1002,8 @@ def test_can_convert_kirshenbaum():
 
 def test_notation_info_shape():
     info = NOTATION_INFO[Notation.ARPA]
-    assert isinstance(info, NotationInfo)
+    assert type(info) is NotationInfo
+    assert info.notation is Notation.ARPA
     assert info.lossless_from_ipa is False   # restricted English inventory
     assert info.token_separated is True      # space-separated ARPABET tokens
     assert info.reference                     # non-empty citation

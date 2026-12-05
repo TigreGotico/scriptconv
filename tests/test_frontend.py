@@ -931,7 +931,8 @@ class TestFailurePolicy:
         frontend = build(Echo(), normalizer=self.broken, stages=Stages(diacritize=False), strict=True)
         with pytest.raises(StageError, match="normalize failed") as raised:
             frontend.phonemize("ab")
-        assert isinstance(raised.value.__cause__, RuntimeError)
+        assert type(raised.value.__cause__) is RuntimeError
+        assert str(raised.value.__cause__) == "boom"
 
     def test_strict_raises_for_a_failed_diacritizer(self, monkeypatch):
         def missing(text, lang, diacritizer_model=None):
