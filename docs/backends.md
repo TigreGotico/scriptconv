@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: every phonemizer backend, its class, its extra, its package and its language default, and the models that download
-source: scriptconv/phonemizers/enums.py, registry.py and _moved.py for the table, through scripts/backend_table.py. The download code in scriptconv/diacritics.py and scriptconv/phonemizers/g2pw.py, en.py, leokani.py, lir.py, mul.py and nemo_ipa.py
+source: scriptconv/phonemizers/enums.py and registry.py for the table, through scripts/backend_table.py. The download code in scriptconv/diacritics.py and scriptconv/phonemizers/g2pw.py, en.py, leokani.py, lir.py, mul.py and nemo_ipa.py
 generated: yes for the table between the backends markers, by scripts/backend_table.py, and for docs/img/backends-by-extra.svg, by docs/img/plot_backends_by_extra.py. Edit the registry and run the script, not the output
 verify: python scripts/docs_figures.py --check && python scripts/backend_table.py --check && python scripts/check_doc_page.py docs/backends.md
 see: docs/phonemizers.md, docs/stack.md

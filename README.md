@@ -4,7 +4,7 @@
 
 <!-- agent-hint
 covers: what scriptconv is, how to install it, a quickstart, and links to the docs
-source: `__all__` in scriptconv/__init__.py, scriptconv/frontend.py, scriptconv/phonemizers/registry.py, scriptconv/phonemizers/_moved.py, pyproject.toml
+source: `__all__` in scriptconv/__init__.py, scriptconv/frontend.py, scriptconv/phonemizers/registry.py, pyproject.toml
 generated: no
 verify: python scripts/check_doc_page.py README.md
 see: docs/index.md, docs/stack.md, docs/reference.md, AGENTS.md

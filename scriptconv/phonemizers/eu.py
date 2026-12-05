@@ -1,4 +1,3 @@
-from scriptconv.phonemizers._moved import deprecated_getattr
 from scriptconv.phonemizers.base import BasePhonemizer, UnsupportedLanguageError
 from scriptconv.phonemizers.enums import Alphabet
 
@@ -60,6 +59,3 @@ class EuskaphonePhonemizer(BasePhonemizer):
 
     def phonemize_string(self, text: str, lang: str = "eu") -> str:
         return self.pho.phonemize_sentence(text, dialect=self.get_lang(lang))
-
-
-__getattr__ = deprecated_getattr(__name__)

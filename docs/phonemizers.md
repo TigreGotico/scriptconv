@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: how to pick and call a phonemizer backend, the BasePhonemizer contract, the registry and the language defaults, punctuation, the graph edge and the sister packages
-source: scriptconv/phonemizers/base.py, registry.py, enums.py, _moved.py
+source: scriptconv/phonemizers/base.py, registry.py, enums.py
 generated: no
 verify: python scripts/check_doc_page.py docs/phonemizers.md
 see: docs/backends.md, docs/identity.md, docs/diacritics.md, docs/frontend.md
@@ -238,10 +238,9 @@ sister package, `get_phonemizer` raises an `ImportError` that names the
 extra. scriptconv never imports a sister package when scriptconv itself
 imports.
 
-The import paths of these classes in scriptconv, for example
-`scriptconv.phonemizers.mul.EspeakPhonemizer`, give the class from the
-sister package with a `DeprecationWarning`. They stay until the release that
-`scriptconv.phonemizers._moved.REMOVAL_VERSION` names.
+Import these classes from the sister package, for example
+`from scriptconv_copyleft.phonemizers.mul import EspeakPhonemizer`, or
+construct them through `get_phonemizer`.
 
 ---
 [← Prev](graph.md) · [Home](index.md) · [Next →](diacritics.md)

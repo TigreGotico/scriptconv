@@ -34,7 +34,6 @@ VENDORED = ("scriptconv/data/", "scriptconv/phonemizers/_thirdparty/",
 FIRST_PARTY = {
     "scriptconv/data/__init__.py",
     "scriptconv/phonemizers/_thirdparty/__init__.py",
-    "scriptconv/phonemizers/_thirdparty/bw2ipa.py",
     "scriptconv/phonemizers/_vendored/__init__.py",
 }
 CANGJIE5 = "scriptconv/data/LICENSE.cangjie5"

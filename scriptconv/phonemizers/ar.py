@@ -1,6 +1,5 @@
 from typing import Optional
 
-from scriptconv.phonemizers._moved import deprecated_getattr
 from scriptconv.phonemizers.base import BasePhonemizer
 from scriptconv.phonemizers.enums import Alphabet
 
@@ -68,6 +67,3 @@ class ArbtokPhonemizer(BasePhonemizer):
 
     def phonemize_string(self, text: str, lang: str = "ar") -> str:
         return self._engine(self.get_lang(lang)).transcribe(text)
-
-
-__getattr__ = deprecated_getattr(__name__)

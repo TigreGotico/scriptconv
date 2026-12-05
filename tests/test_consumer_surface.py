@@ -1,14 +1,11 @@
 """Every scriptconv name that phoonnx imports exists, and the runtime ones return the values phoonnx reads."""
 import importlib
-import importlib.util
-import warnings
 
 import pytest
 
 from scriptconv.frontend import Chunk, FrontendConfig, Stages, TextFrontend
 from scriptconv.graph import DEFAULT_GRAPH, ConversionGraph, Edge
 from scriptconv.phonemizers import Alphabet, Phonemizer, get_phonemizer
-from scriptconv.phonemizers._moved import MOVED
 from scriptconv.phonemizers.base import (BasePhonemizer, GraphemePhonemizer, PhonemizedChunks,
                                          PhonemizerIdentity, Segment,
                                          UnicodeCodepointPhonemizer)
@@ -68,7 +65,6 @@ CONSUMER_IMPORTS = [
     ("scriptconv.phonemizers.mul", "ByT5Phonemizer"),
     ("scriptconv.phonemizers.mul", "CharsiuPhonemizer"),
     ("scriptconv.phonemizers.mul", "EpitranPhonemizer"),
-    ("scriptconv.phonemizers.mul", "EspeakPhonemizer"),
     ("scriptconv.phonemizers.mul", "GoruutPhonemizer"),
     ("scriptconv.phonemizers.mul", "GruutPhonemizer"),
     ("scriptconv.phonemizers.mul", "_GRUUT"),
@@ -102,15 +98,6 @@ SHARED_TYPES = {"Alphabet": Alphabet, "BasePhonemizer": BasePhonemizer}
 @pytest.mark.parametrize("module, name", CONSUMER_IMPORTS)
 def test_a_name_that_the_consumer_imports_exists(module, name):
     module_object = importlib.import_module(module)
-    if name in MOVED.get(module, {}):
-        # a deprecated name that the sister package now holds
-        if importlib.util.find_spec(MOVED[module][name][0].partition(".")[0]) is None:
-            pytest.skip(f"{name} comes from {MOVED[module][name][0]}, which is not installed")
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore", DeprecationWarning)
-            found = getattr(module_object, name)
-        assert found.__module__ == MOVED[module][name][0]
-        return
     found = (getattr(module_object, name) if hasattr(module_object, name)
              else importlib.import_module(f"{module}.{name}"))
     if name in SHARED_TYPES:
