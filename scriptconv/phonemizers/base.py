@@ -712,22 +712,22 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
             raise UnsupportedLanguageError(f"unsupported language code: {target_lang}")
         return lang
 
-    def _engine_release(self, lang: str) -> Tuple[str, str]:
-        """The distribution that produced the phonemes, and its version.
-
-        Raises:
-            ImportError: The one that phonemizing raises, when the engine is not installed.
-        """
+    def _engine_release(self) -> Tuple[str, str]:
+        """The distribution that produced the phonemes, and its version."""
         if self.engine_distribution is not None:
-            try:
-                return self.engine_distribution, metadata.version(self.engine_distribution)
-            except metadata.PackageNotFoundError:
-                self.phonemize_string("x", lang)
-                raise
+            return self.engine_distribution, metadata.version(self.engine_distribution)
         sister = _SISTER_DISTRIBUTIONS.get(type(self).__module__.partition(".")[0])
         if sister is not None:
             return sister, metadata.version(sister)
         return "scriptconv", VERSION_STR
+
+    def _installed_engine_release(self, lang: str) -> Tuple[str, str]:
+        """:meth:`_engine_release`, or the ImportError that phonemizing raises when the engine is not installed."""
+        try:
+            return self._engine_release()
+        except metadata.PackageNotFoundError:
+            self.phonemize_string("x", lang)
+            raise
 
     def _revision_distributions(self, lang: str) -> Tuple[str, ...]:
         """The data distributions that change the phonemes of *lang*: :attr:`revision_distributions`."""
@@ -739,7 +739,7 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
         :meth:`_revision_distributions`. Empty for code inside scriptconv."""
         releases = {}
         if self.engine_distribution is not None:
-            name, version = self._engine_release(lang)
+            name, version = self._installed_engine_release(lang)
             releases[name] = version
         for name in self._revision_distributions(lang):
             try:
@@ -767,7 +767,7 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
                  for member, (_, cls_name, _) in PHONEMIZER_REGISTRY.items()}
         backend = next((names[cls.__name__] for cls in type(self).__mro__
                         if cls.__name__ in names), type(self).__name__)
-        distribution, version = self._engine_release(lang)
+        distribution, version = self._installed_engine_release(lang)
         resolved = self.get_lang(lang)
         parts = [f"scriptconv=={VERSION_STR}"]
         if sister := _SISTER_DISTRIBUTIONS.get(type(self).__module__.partition(".")[0]):
