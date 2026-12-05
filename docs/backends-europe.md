@@ -21,18 +21,18 @@ phonemize("Olá mundo", "pt")   # 'ɔˈla ˈmũdu'
 The table lists each backend of this family. [backends.md](backends.md) lists all of them.
 
 <!-- family:start -->
-| Backend | Class | Extra | Package | Language default |
-|---|---|---|---|---|
-| `espeak_lt_accent` | `EspeakLithuanianAccentPhonemizer` | `espeak` | scriptconv-copyleft |  |
-| `mwl_phonemizer` | `MirandesePhonemizer` | `o2i` | scriptconv | `mwl` |
-| `tugaphone` | `TugaphonePhonemizer` | `pt-phonemizers` | scriptconv | `pt` |
-| `cotovia` | `CotoviaPhonemizer` | `gl` | scriptconv-copyleft | `gl` |
-| `ahotts` | `AhoTTSPhonemizer` | `eu` | scriptconv-copyleft |  |
-| `tiny_vanya` | `TinyVanyaPhonemizer` | `espeak` | scriptconv-copyleft |  |
-| `vosk` | `VoskPhonemizer` | `phonemizers` | scriptconv | `ru` |
-| `tinyvoca_ru` | `TinyVocaRuPhonemizer` | `stress` | scriptconv |  |
-| `euskaphone` | `EuskaphonePhonemizer` | `eu` | scriptconv | `eu` |
-| `barranquenho` | `BarranquenhoPhonemizer` | `o2i` | scriptconv |  |
+| Backend | Class | Extra | Package | Since | Language default |
+|---|---|---|---|---|---|
+| `espeak_lt_accent` | `EspeakLithuanianAccentPhonemizer` | `espeak` | scriptconv-copyleft | 0.0.4a140 |  |
+| `mwl_phonemizer` | `MirandesePhonemizer` | `o2i` | scriptconv | 0.0.3a12 | `mwl` |
+| `tugaphone` | `TugaphonePhonemizer` | `pt-phonemizers` | scriptconv | 0.0.3a12 | `pt` |
+| `cotovia` | `CotoviaPhonemizer` | `gl` | scriptconv-copyleft | 0.0.3a12 | `gl` |
+| `ahotts` | `AhoTTSPhonemizer` | `eu` | scriptconv-copyleft | 0.0.3a12 |  |
+| `tiny_vanya` | `TinyVanyaPhonemizer` | `espeak` | scriptconv-copyleft | 0.0.4a198 |  |
+| `vosk` | `VoskPhonemizer` | `phonemizers` | scriptconv | 0.0.4a10 | `ru` |
+| `tinyvoca_ru` | `TinyVocaRuPhonemizer` | `stress` | scriptconv | 0.0.4a197 |  |
+| `euskaphone` | `EuskaphonePhonemizer` | `eu` | scriptconv | 0.0.3a12 | `eu` |
+| `barranquenho` | `BarranquenhoPhonemizer` | `o2i` | scriptconv | 0.0.3a12 |  |
 <!-- family:end -->
 
 ## Output of each backend

@@ -28,9 +28,10 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from collections.abc import Generator, Iterable
+from collections.abc import Generator, Iterable, Mapping
 from dataclasses import dataclass
 from enum import Enum
+from typing import Optional
 
 __all__ = [
     "Notation",
@@ -282,7 +283,7 @@ def _transcode(text: str, pattern: re.Pattern, table: dict[str, str],
 
 
 def arpa_to_ipa(arpa_sequence: str, errors: str = "pass",
-                stress: bool = False) -> str:
+                stress: bool = False, table: Optional[Mapping[str, str]] = None) -> str:
     """Convert a space-separated ARPABET sequence to an IPA string.
 
     With ``stress=True``, ARPABET stress digits are preserved as IPA stress
@@ -292,24 +293,27 @@ def arpa_to_ipa(arpa_sequence: str, errors: str = "pass",
     default ``stress=False`` the digits are stripped.  ``errors`` selects the
     unknown-token policy: ``"pass"`` (default) keeps the token, ``"replace"``
     substitutes ``?``, ``"ignore"`` drops it, ``"strict"`` raises
-    :class:`UnknownSymbolError`.
+    :class:`UnknownSymbolError`.  ``table`` maps ARPABET tokens to IPA and
+    replaces the built-in table for this call; a token takes its own key
+    first, then its key without the trailing stress digit.
 
     Examples
     --------
     >>> arpa_to_ipa("HH AH0 L OW1")
     'həloʊ'
     """
+    lookup = _ARPA_TO_IPA if table is None else table
     tokens = [tok for tok in _WHITE_SPACE_RE.split(arpa_sequence) if tok]
     result = []
     for i, tok in enumerate(tokens):
         mark = ""
         if stress and tok[-1:] in ("1", "2") and tok[:-1] in _ARPA_VOWELS:
             mark = "ˈ" if tok[-1] == "1" else "ˌ"
-        ipa = _ARPA_TO_IPA.get(tok)
+        ipa = lookup.get(tok)
         if ipa is None:
             # strip trailing digit and retry
             stripped = tok.rstrip("012")
-            ipa = _ARPA_TO_IPA.get(stripped)
+            ipa = lookup.get(stripped)
         if ipa is None:
             ipa = _unknown(tok, i, "arpa", errors)
             mark = ""

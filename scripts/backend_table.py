@@ -11,13 +11,13 @@ two markers. ``--check`` also prints how many backends the enum holds and how
 many the family pages name, and fails unless each backend is named once.
 
 The rows come from ``Phonemizer`` (enums.py), ``PHONEMIZER_REGISTRY`` and
-``LANG_DEFAULTS`` (registry.py), in the order of the enum.
+``LANG_DEFAULTS`` (registry.py) and ``PHONEMIZER_SINCE`` (enums.py), in the order of the enum.
 """
 import sys
 from pathlib import Path
 
 from scriptconv.phonemizers._moved import COPYLEFT, NONFREE
-from scriptconv.phonemizers.enums import Phonemizer
+from scriptconv.phonemizers.enums import PHONEMIZER_SINCE, Phonemizer
 from scriptconv.phonemizers.registry import LANG_DEFAULTS, PHONEMIZER_REGISTRY
 from scriptconv.scripts import lang_to_script
 
@@ -56,8 +56,8 @@ PACKAGES = {COPYLEFT: "scriptconv-copyleft", NONFREE: "scriptconv-nonfree"}
 
 def table(values=None) -> str:
     """The rows of the members named in *values*, or of every member."""
-    rows = ["| Backend | Class | Extra | Package | Language default |",
-            "|---|---|---|---|---|"]
+    rows = ["| Backend | Class | Extra | Package | Since | Language default |",
+            "|---|---|---|---|---|---|"]
     for member in Phonemizer:
         if values is not None and member.value not in values:
             continue
@@ -67,7 +67,7 @@ def table(values=None) -> str:
         langs = ", ".join(f"`{lang}`" for lang, chain in LANG_DEFAULTS.items()
                           if member in chain)
         rows.append(f"| `{member.value}` | `{cls}` | `{extra or 'phonemizers'}` "
-                    f"| {package} | {langs} |")
+                    f"| {package} | {PHONEMIZER_SINCE[member]} | {langs} |")
     return "\n".join(rows) + "\n"
 
 

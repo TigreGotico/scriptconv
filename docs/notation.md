@@ -164,11 +164,13 @@ refers to for IPA. `tests/test_notation_sources.py` quotes both.
 ### arpa_to_ipa
 
 ```python
-def arpa_to_ipa(arpa_sequence: str, errors: str = "pass", stress: bool = False) -> str
+def arpa_to_ipa(arpa_sequence: str, errors: str = "pass", stress: bool = False, table: Optional[Mapping[str, str]] = None) -> str
 ```
 
 Converts a space-separated ARPABET token sequence to an IPA string. Stress digits
 (`0`, `1`, `2`) are stripped before lookup. Unknown tokens are passed through unchanged.
+`table` is a mapping from ARPABET token to IPA. It replaces the built-in table for the call. A token
+takes its own key first, then its key without the stress digit.
 
 **Stress digit handling**:
 - `AH0` is special-cased: maps to `ə` (schwa), not `ʌ`.
@@ -183,6 +185,7 @@ arpa_to_ipa("TH AE1 NG K S")  # "θæŋks"
 arpa_to_ipa("AH0")            # "ə"
 arpa_to_ipa("AH1")            # "ʌ"
 arpa_to_ipa("UNKNOWN")        # "UNKNOWN"  (passed through)
+arpa_to_ipa("ER1 ER0", table={"ER1": "ɝ", "ER0": "ɚ"})   # "ɝɚ"
 ```
 
 ### ipa_to_arpa

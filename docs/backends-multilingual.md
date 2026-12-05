@@ -22,21 +22,21 @@ get_phonemizer(Phonemizer.UNICODE).phonemize("Olá", "pt")                   # [
 The table lists each backend of this family. [backends.md](backends.md) lists all of them.
 
 <!-- family:start -->
-| Backend | Class | Extra | Package | Language default |
-|---|---|---|---|---|
-| `unicode` | `UnicodeCodepointPhonemizer` | `phonemizers` | scriptconv |  |
-| `graphemes` | `GraphemePhonemizer` | `phonemizers` | scriptconv |  |
-| `misaki` | `MisakiPhonemizer` | `misaki` | scriptconv-copyleft |  |
-| `espeak` | `EspeakPhonemizer` | `espeak` | scriptconv-copyleft | `gl`, `ru` |
-| `gruut` | `GruutPhonemizer` | `gruut` | scriptconv |  |
-| `goruut` | `GoruutPhonemizer` | `goruut` | scriptconv |  |
-| `epitran` | `EpitranPhonemizer` | `epitran` | scriptconv |  |
-| `byt5` | `ByT5Phonemizer` | `byt5` | scriptconv |  |
-| `charsiu` | `CharsiuPhonemizer` | `byt5` | scriptconv |  |
-| `transphone` | `TransphonePhonemizer` | `transphone` | scriptconv-copyleft |  |
-| `phonetisaurus` | `PhonetisaurusPhonemizer` | `phonetisaurus` | scriptconv |  |
-| `pawp` | `PawpPhonemizer` | `espeak` | scriptconv-copyleft |  |
-| `orthography2ipa` | `Orthography2IPAPhonemizer` | `o2i` | scriptconv | `gl`, `ru` |
+| Backend | Class | Extra | Package | Since | Language default |
+|---|---|---|---|---|---|
+| `unicode` | `UnicodeCodepointPhonemizer` | `phonemizers` | scriptconv | 0.0.3a12 |  |
+| `graphemes` | `GraphemePhonemizer` | `phonemizers` | scriptconv | 0.0.3a12 |  |
+| `misaki` | `MisakiPhonemizer` | `misaki` | scriptconv-copyleft | 0.0.3a12 |  |
+| `espeak` | `EspeakPhonemizer` | `espeak` | scriptconv-copyleft | 0.0.3a12 | `gl`, `ru` |
+| `gruut` | `GruutPhonemizer` | `gruut` | scriptconv | 0.0.3a12 |  |
+| `goruut` | `GoruutPhonemizer` | `goruut` | scriptconv | 0.0.3a12 |  |
+| `epitran` | `EpitranPhonemizer` | `epitran` | scriptconv | 0.0.3a12 |  |
+| `byt5` | `ByT5Phonemizer` | `byt5` | scriptconv | 0.0.3a12 |  |
+| `charsiu` | `CharsiuPhonemizer` | `byt5` | scriptconv | 0.0.3a12 |  |
+| `transphone` | `TransphonePhonemizer` | `transphone` | scriptconv-copyleft | 0.0.3a12 |  |
+| `phonetisaurus` | `PhonetisaurusPhonemizer` | `phonetisaurus` | scriptconv | 0.0.4a31 |  |
+| `pawp` | `PawpPhonemizer` | `espeak` | scriptconv-copyleft | 0.0.4a193 |  |
+| `orthography2ipa` | `Orthography2IPAPhonemizer` | `o2i` | scriptconv | 0.0.3a12 | `gl`, `ru` |
 <!-- family:end -->
 
 ## Output of each backend

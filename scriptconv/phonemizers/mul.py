@@ -12,7 +12,7 @@ if TYPE_CHECKING:
     import numpy as np
 
 from linguatag import standardize_lang
-from linguatag.bcp47 import LanguageTag, LanguageTagError, parse
+from linguatag import LanguageTag, LanguageTagError, parse_tag
 
 from scriptconv.diacritics import _diacritizer_family, strip_diacritics
 from scriptconv.phonemizers._moved import deprecated_getattr
@@ -39,7 +39,7 @@ def _is_hk_cantonese(lang: str) -> bool:
     (`yue-Latn`, `zh-Hans-HK`) gets no Cantonese resource from this rule.
     """
     try:
-        tag = parse(standardize_lang(lang))
+        tag = parse_tag(standardize_lang(lang))
     except LanguageTagError:
         return False
     if tag.language == "yue":
@@ -540,7 +540,7 @@ class EpitranPhonemizer(BasePhonemizer):
         # other kana script pass through unchanged, so a request for Jpan or
         # Hrkt text would come back half converted.
         try:
-            tag = parse(standardize_lang(target_lang or ""))
+            tag = parse_tag(standardize_lang(target_lang or ""))
         except LanguageTagError:
             tag = LanguageTag()
         language = tag.language

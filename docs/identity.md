@@ -121,6 +121,53 @@ DizionePhonemizer(data_dir=mine, overrides={"kubernetes": "k ˌuː b ɚ n ˈɛ �
 # 'scriptconv==<version>;dizione-data==64e830cee94a;dizione-overrides==2a98849635e5'
 ```
 
+## What the revision promises
+
+The same `revision` and the same constructor settings give the same symbols
+for the same text. The `revision` lists the versions of the code and data that
+give the phonemes. It does not hold the settings of the instance. A caller that
+needs the same symbols later stores the settings with the `revision`.
+
+These settings change the symbols and leave the `revision` equal:
+
+| Setting | What it changes |
+| --- | --- |
+| `lowercase` | Whether the text is lowercased first |
+| `in_word_chars` | The characters that stay between two letters |
+| `replace_chars` | The text that replaces a character |
+| `drop_chars` | The characters that the backend removes |
+| `stress_notation` | How a stress mark is written: `acute`, `plus` or `none` |
+| `form` of `UnicodeCodepointPhonemizer` | The Unicode normal form: `NFC` or `NFD` |
+| `register` of `ArbtokPhonemizer` | The Arabic register: `pausal` or `full` |
+
+```python
+from scriptconv.phonemizers import GraphemePhonemizer
+
+plain = GraphemePhonemizer()
+plain.identity("ru").revision                                   # 'scriptconv==<version>'
+plain.phonemize_string("Ab-c (d); e", "en")                     # 'ab-c d, e'
+GraphemePhonemizer(lowercase=False).phonemize_string("Ab-c (d); e", "en")    # 'Ab-c d, e'
+GraphemePhonemizer(in_word_chars="").phonemize_string("Ab-c (d); e", "en")   # 'ab c d, e'
+GraphemePhonemizer(drop_chars="").phonemize_string("Ab-c (d); e", "en")      # 'ab-c (d), e'
+GraphemePhonemizer(replace_chars={}).phonemize_string("Ab-c (d); e", "en")   # 'ab-c d; e'
+GraphemePhonemizer(stress_notation="plus").phonemize_string("приве\u0301т", "ru")   # 'прив+ет'
+GraphemePhonemizer(stress_notation="plus").identity("ru").revision == plain.identity("ru").revision   # True
+
+from scriptconv.phonemizers import UnicodeCodepointPhonemizer
+
+[hex(ord(c)) for c in UnicodeCodepointPhonemizer(form="NFC").phonemize_string("é", "en")]   # ['0xe9']
+[hex(ord(c)) for c in UnicodeCodepointPhonemizer(form="NFD").phonemize_string("é", "en")]   # ['0x65', '0x301']
+```
+
+A backend can hold other settings outside the `revision`. A caller stores
+every constructor argument that it sets, with the `revision`.
+
+Three settings add their own part to the `revision`, so they need no separate
+record: `data_dir` and `overrides` of `dizione`, and `keep_punctuation` of
+`TextFrontend`. The `espeak` backend puts the version of the espeak-ng binary
+in the `revision`. An engine that is not a Python distribution and reports no
+version to the backend is outside the `revision`.
+
 ## What changes it
 
 A release of any listed distribution changes the `revision`, and

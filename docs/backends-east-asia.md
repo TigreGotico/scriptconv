@@ -21,28 +21,28 @@ get_phonemizer(Phonemizer.G2PW, Alphabet.PINYIN).phonemize_string("你好", "zh"
 The table lists each backend of this family. [backends.md](backends.md) lists all of them.
 
 <!-- family:start -->
-| Backend | Class | Extra | Package | Language default |
-|---|---|---|---|---|
-| `misaki_ja` | `MisakiJaPhonemizer` | `misaki` | scriptconv-copyleft |  |
-| `misaki_zh` | `MisakiZhPhonemizer` | `misaki` | scriptconv-copyleft |  |
-| `misaki_ko` | `MisakiKoPhonemizer` | `misaki` | scriptconv-copyleft |  |
-| `misaki_vi` | `MisakiViPhonemizer` | `misaki` | scriptconv-copyleft |  |
-| `openjtalk` | `OpenJTalkPhonemizer` | `ja-phonemizers` | scriptconv |  |
-| `openjtalk_prosody` | `OpenJTalkProsodyPhonemizer` | `ja-phonemizers` | scriptconv-copyleft |  |
-| `cutlet` | `CutletPhonemizer` | `ja-phonemizers` | scriptconv |  |
-| `pykakasi` | `PyKakasiPhonemizer` | `ja-phonemizers` | scriptconv-copyleft |  |
-| `tltk` | `TLTKPhonemizer` | `th` | scriptconv-copyleft |  |
-| `viphoneme` | `VIPhonemePhonemizer` | `vi` | scriptconv-nonfree |  |
-| `g2pk` | `G2PKPhonemizer` | `ko` | scriptconv-copyleft |  |
-| `kog2p` | `KoG2PPhonemizer` | `ko` | scriptconv-copyleft |  |
-| `g2pc` | `G2pCPhonemizer` | `zh-phonemizers` | scriptconv |  |
-| `g2pm` | `G2pMPhonemizer` | `zh-phonemizers` | scriptconv |  |
-| `g2pw` | `G2PWPhonemizer` | `zh-phonemizers` | scriptconv |  |
-| `pypinyin` | `PypinyinPhonemizer` | `zh-phonemizers` | scriptconv |  |
-| `xpinyin` | `XpinyinPhonemizer` | `zh-phonemizers` | scriptconv |  |
-| `jieba` | `JiebaPhonemizer` | `zh-phonemizers` | scriptconv |  |
-| `f5tts_char` | `F5TTSCharPhonemizer` | `phonemizers` | scriptconv |  |
-| `f5tts_pinyin` | `F5TTSPinyinPhonemizer` | `zh-phonemizers` | scriptconv |  |
+| Backend | Class | Extra | Package | Since | Language default |
+|---|---|---|---|---|---|
+| `misaki_ja` | `MisakiJaPhonemizer` | `misaki` | scriptconv-copyleft | 0.0.3a12 |  |
+| `misaki_zh` | `MisakiZhPhonemizer` | `misaki` | scriptconv-copyleft | 0.0.3a12 |  |
+| `misaki_ko` | `MisakiKoPhonemizer` | `misaki` | scriptconv-copyleft | 0.0.3a12 |  |
+| `misaki_vi` | `MisakiViPhonemizer` | `misaki` | scriptconv-copyleft | 0.0.3a12 |  |
+| `openjtalk` | `OpenJTalkPhonemizer` | `ja-phonemizers` | scriptconv | 0.0.3a12 |  |
+| `openjtalk_prosody` | `OpenJTalkProsodyPhonemizer` | `ja-phonemizers` | scriptconv-copyleft | 0.0.4a142 |  |
+| `cutlet` | `CutletPhonemizer` | `ja-phonemizers` | scriptconv | 0.0.3a12 |  |
+| `pykakasi` | `PyKakasiPhonemizer` | `ja-phonemizers` | scriptconv-copyleft | 0.0.3a12 |  |
+| `tltk` | `TLTKPhonemizer` | `th` | scriptconv-copyleft | 0.0.4a142 |  |
+| `viphoneme` | `VIPhonemePhonemizer` | `vi` | scriptconv-nonfree | 0.0.3a12 |  |
+| `g2pk` | `G2PKPhonemizer` | `ko` | scriptconv-copyleft | 0.0.3a12 |  |
+| `kog2p` | `KoG2PPhonemizer` | `ko` | scriptconv-copyleft | 0.0.3a12 |  |
+| `g2pc` | `G2pCPhonemizer` | `zh-phonemizers` | scriptconv | 0.0.3a12 |  |
+| `g2pm` | `G2pMPhonemizer` | `zh-phonemizers` | scriptconv | 0.0.3a12 |  |
+| `g2pw` | `G2PWPhonemizer` | `zh-phonemizers` | scriptconv | 0.0.4a103 |  |
+| `pypinyin` | `PypinyinPhonemizer` | `zh-phonemizers` | scriptconv | 0.0.3a12 |  |
+| `xpinyin` | `XpinyinPhonemizer` | `zh-phonemizers` | scriptconv | 0.0.3a12 |  |
+| `jieba` | `JiebaPhonemizer` | `zh-phonemizers` | scriptconv | 0.0.3a12 |  |
+| `f5tts_char` | `F5TTSCharPhonemizer` | `phonemizers` | scriptconv | 0.0.4a110 |  |
+| `f5tts_pinyin` | `F5TTSPinyinPhonemizer` | `zh-phonemizers` | scriptconv | 0.0.4a110 |  |
 <!-- family:end -->
 
 ## Output of each backend

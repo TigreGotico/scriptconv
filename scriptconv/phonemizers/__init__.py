@@ -4,7 +4,7 @@ Backing engines are optional extras; a missing one raises :class:`ImportError`
 naming the extra to install. The wrappers under a copyleft or a non-commercial
 licence are in scriptconv-copyleft and scriptconv-nonfree.
 """
-from scriptconv.phonemizers.enums import Alphabet, Phonemizer
+from scriptconv.phonemizers.enums import Alphabet, Phonemizer, PHONEMIZER_SINCE
 from scriptconv.phonemizers.base import (
     BasePhonemizer,
     FrontendError,
@@ -35,6 +35,7 @@ from scriptconv.phonemizers.registry import (
 __all__ = [
     "Alphabet",
     "Phonemizer",
+    "PHONEMIZER_SINCE",
     "BasePhonemizer",
     "FrontendError",
     "GraphemePhonemizer",
