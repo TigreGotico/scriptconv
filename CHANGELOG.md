@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a219](https://github.com/TigreGotico/scriptconv/tree/0.0.4a219) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a218...0.0.4a219)
+
+**Merged pull requests:**
+
+- fix: identity raises the engine ImportError; backends table shows the version [\#564](https://github.com/TigreGotico/scriptconv/pull/564) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a218](https://github.com/TigreGotico/scriptconv/tree/0.0.4a218) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a217...0.0.4a218)
@@ -378,10 +386,6 @@
 ## [0.0.4a163](https://github.com/TigreGotico/scriptconv/tree/0.0.4a163) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a162...0.0.4a163)
-
-**Merged pull requests:**
-
-- fix: give the Cantonese resources only to a Han-script tag [\#457](https://github.com/TigreGotico/scriptconv/pull/457) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a162](https://github.com/TigreGotico/scriptconv/tree/0.0.4a162) (2026-11-25)
 
