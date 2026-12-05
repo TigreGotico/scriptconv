@@ -721,6 +721,14 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
             return sister, metadata.version(sister)
         return "scriptconv", VERSION_STR
 
+    def _installed_engine_release(self, lang: str) -> Tuple[str, str]:
+        """:meth:`_engine_release`, or the ImportError that phonemizing raises when the engine is not installed."""
+        try:
+            return self._engine_release()
+        except metadata.PackageNotFoundError:
+            self.phonemize_string("x", lang)
+            raise
+
     def _revision_distributions(self, lang: str) -> Tuple[str, ...]:
         """The data distributions that change the phonemes of *lang*: :attr:`revision_distributions`."""
         return self.revision_distributions
@@ -731,7 +739,7 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
         :meth:`_revision_distributions`. Empty for code inside scriptconv."""
         releases = {}
         if self.engine_distribution is not None:
-            name, version = self._engine_release()
+            name, version = self._installed_engine_release(lang)
             releases[name] = version
         for name in self._revision_distributions(lang):
             try:
@@ -759,7 +767,7 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
                  for member, (_, cls_name, _) in PHONEMIZER_REGISTRY.items()}
         backend = next((names[cls.__name__] for cls in type(self).__mro__
                         if cls.__name__ in names), type(self).__name__)
-        distribution, version = self._engine_release()
+        distribution, version = self._installed_engine_release(lang)
         resolved = self.get_lang(lang)
         parts = [f"scriptconv=={VERSION_STR}"]
         if sister := _SISTER_DISTRIBUTIONS.get(type(self).__module__.partition(".")[0]):

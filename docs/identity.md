@@ -56,7 +56,8 @@ for the installed version of scriptconv.
 | `revision` | The versions of every distribution that gives the phonemes, or `None` |
 | `frontend` | The version of the stage order of `TextFrontend`. `None` for a backend called directly |
 
-`identity` raises `ImportError` when the engine is not installed, and
+`identity` raises `ImportError` when the engine is not installed. It is the
+same `ImportError` that `phonemize()` raises, with the same text. It raises
 `UnsupportedLanguageError` when the backend does not read the language.
 
 ## What the revision holds
