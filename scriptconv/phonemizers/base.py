@@ -46,6 +46,10 @@ _SEPARATING_MARKS = frozenset(mark for mark, symbol in CLAUSE_PUNCTUATION.items(
 # A clause mark that ends a clause between two letters, as in "yes,no". The
 # ":" is not one: in Finnish and Swedish it joins an ending to a word ("EU:n").
 _JOINED_CLAUSE_MARKS = frozenset(",;\u060c\u061b")
+# A mark that ends a word when it stands glued between two letters, as in "either/or".
+# Not ":", which joins an ending to a word in Finnish and Swedish ("EU:n") and
+# stands for a visarga in Bengali.
+_WORD_BREAK_MARKS = frozenset('/()[]\u2026"\u201c\u201d\u201e\u00ab\u00bb')
 _JOINERS = "\u200c\u200d"
 _JOINED_CLAUSE_MARK = re.compile("[,;\u060c\u061b]")
 # The Unicode hyphens. Between two letters each one is read as "-".
@@ -128,10 +132,15 @@ def _between_letters(text: str, index: int, is_letter: Callable[[str], bool] = s
     """
     if not 0 < index < len(text) - 1 or not is_letter(text[index + 1]):
         return False
+    return is_letter(text[_base_before(text, index)])
+
+
+def _base_before(text: str, index: int) -> int:
+    """The index of the character before *index*, past any combining marks and joiners."""
     letter = index - 1
     while letter > 0 and (text[letter] in _JOINERS or unicodedata.category(text[letter]).startswith("M")):
         letter -= 1
-    return is_letter(text[letter])
+    return letter
 
 
 def clause_breaks(sentence: str) -> List[Tuple[int, int]]:
@@ -691,6 +700,11 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
         and a letter ("Sim!Não"), and a "," or ";" between two letters
         ("sim,não"). Two or more hyphens or dashes between words
         read as one dash and give one space; they never join the words.
+
+        Between two letters with no space, a run of ``/ ( ) [ ] …``, double
+        quotes and ``.`` gives one space ('said("yes")and'). A single ``.``
+        gives one only from a lower-case to an upper-case letter
+        ("end.Start"); between other letters it is removed ("e.g" gives "eg").
         """
         out = []
         chars = list(text)
@@ -708,6 +722,16 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
             if c in _JOINED_CLAUSE_MARKS and _between_letters(text, i):
                 out.append(" ")
                 continue
+            if c == "." or c in _WORD_BREAK_MARKS:
+                end = i + 1
+                while end < len(chars) and (chars[end] == "." or chars[end] in _WORD_BREAK_MARKS):
+                    end += 1
+                before = chars[_base_before(text, i)]
+                if i > 0 and end < len(chars) and before.isalpha() and chars[end].isalpha() \
+                        and (end - i > 1 or c != "." or (before.islower() and chars[end].isupper())):
+                    out.append(" ")
+                    skip = end
+                    continue
             if c in _SEPARATING_MARKS:
                 if i == 0 or chars[i - 1] not in _SEPARATING_MARKS:
                     end = i
