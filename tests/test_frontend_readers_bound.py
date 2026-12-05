@@ -42,6 +42,14 @@ def test_the_most_recently_used_reader_survives_an_eviction():
     assert len(tf._readers) == _MAX_READERS
 
 
+def test_an_eviction_drops_the_oldest_reader_and_keeps_the_newest():
+    tf = frontend()
+    values = [stages(index) for index in range(_MAX_READERS + 1)]
+    for value in values:
+        tf._reader(value)
+    assert list(tf._readers) == values[1:]
+
+
 def test_eight_threads_get_the_outputs_of_one_thread():
     tf = frontend()
     values = [stages(index) for index in range(_MAX_READERS * 2)]

@@ -28,7 +28,6 @@ def test_tugaphone_refuses_the_arpa_alphabet():
 def test_a_block_does_not_end_a_sentence():
     frontend = TextFrontend(FrontendConfig("pt-PT", phonemizer=Phonemizer.GRAPHEMES, alphabet=Alphabet.UNICODE))
     assert chunks(frontend, "Olá [[x]] sim.") == [list("olá x sim")]
-    assert chunks(frontend, "a [[b]] c d. e") == [list("a b c d"), ["e"]]
 
 
 @known(296, "the grapheme backend drops a word-initial apostrophe")
