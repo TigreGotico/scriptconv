@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a217](https://github.com/TigreGotico/scriptconv/tree/0.0.4a217) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a216...0.0.4a217)
+
+**Merged pull requests:**
+
+- feat: Lang is a public name of the Shami module [\#563](https://github.com/TigreGotico/scriptconv/pull/563) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a216](https://github.com/TigreGotico/scriptconv/tree/0.0.4a216) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a215...0.0.4a216)
@@ -378,10 +386,6 @@
 ## [0.0.4a161](https://github.com/TigreGotico/scriptconv/tree/0.0.4a161) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a160...0.0.4a161)
-
-**Merged pull requests:**
-
-- feat: misaki notation and alphabet, expanded to IPA before other notations [\#453](https://github.com/TigreGotico/scriptconv/pull/453) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a160](https://github.com/TigreGotico/scriptconv/tree/0.0.4a160) (2026-11-24)
 
