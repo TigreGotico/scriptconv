@@ -21,7 +21,8 @@ import string
 import unicodedata
 from importlib import metadata
 from types import MappingProxyType
-from typing import Callable, ClassVar, Container, Iterable, Iterator, List, Mapping, Optional, Sequence, Tuple, Literal, Union
+from typing import (Callable, ClassVar, Container, Iterable, Iterator, List, Literal, Mapping, Optional, Sequence, Tuple,
+                    Union)
 
 from scriptconv.phonemizers.enums import Alphabet
 from scriptconv.scripts import char_script
