@@ -96,8 +96,10 @@ class _FakeTashkeel:
         fake = self
 
         class Diacritizer:
-            def __init__(self, model, waqf=False):
-                fake.built.append((model, waqf))
+            def __init__(self, model, waqf=False, allow_restoration=None):
+                if model == "catt" and allow_restoration is not None:
+                    raise ValueError("catt has no constrained decoder")
+                fake.built.append((model, waqf, allow_restoration))
                 self.waqf = waqf
 
             def diacritize(self, text):
@@ -128,16 +130,21 @@ def test_waqf_reaches_text2tashkeel(fake_tashkeel):
     assert diacritize("نص", "ar", waqf=False) == "نص|waqf=False"
     assert diacritize("نص", "arz", waqf=True) == "نص|waqf=True"
     assert diacritize("نص", "ar", diacritizer_model="rawi", waqf=True) == "نص|waqf=True"
-    assert fake_tashkeel.built == [("rawi-ensemble", False),
-                                   ("rawi-ensemble", True),
-                                   ("rawi", True)]
+    assert fake_tashkeel.built == [("rawi-ensemble", False, True),
+                                   ("rawi-ensemble", True, True),
+                                   ("rawi", True, True)]
+
+
+def test_a_model_that_refuses_the_restoration_flag_loads_without_it(fake_tashkeel):
+    assert diacritize("نص", "ar", diacritizer_model="catt") == "نص|waqf=False"
+    assert fake_tashkeel.built == [("catt", False, None)]
 
 
 def test_waqf_reaches_text2tashkeel_through_the_graph(fake_tashkeel):
     graph = DEFAULT_GRAPH.extend(diacritics.register)
     out = graph.convert("نص", "text", "text-diacritized", lang="apc", waqf=True)
     assert out == "نص|waqf=True"
-    assert fake_tashkeel.built == [("rawi-ensemble", True)]
+    assert fake_tashkeel.built == [("rawi-ensemble", True, True)]
 
 
 def test_latin_script_arabic_never_reaches_text2tashkeel(fake_tashkeel):
@@ -151,13 +158,19 @@ class TestRealText2tashkeel:
 
     SENTENCE = "ذهب الولد إلى المدرسة"
 
-    def test_waqf_none_matches_text2tashkeel_default(self):
+    def restored(self, text):
         import text2tashkeel
-        assert diacritize(self.SENTENCE, "ar") == text2tashkeel.diacritize(self.SENTENCE)
+        return text2tashkeel.Diacritizer("rawi-ensemble", allow_restoration=True).diacritize(text)
+
+    def test_the_default_call_restores_letters(self):
+        assert diacritize(self.SENTENCE, "ar") == self.restored(self.SENTENCE)
+
+    def test_a_hamza_that_the_text_does_not_spell_is_restored(self):
+        assert "إ" in diacritize("ذهب الولد الى المدرسة", "ar")
 
     def test_waqf_true_gives_the_pausal_form(self):
         import text2tashkeel
-        full = text2tashkeel.diacritize(self.SENTENCE)
+        full = self.restored(self.SENTENCE)
         pausal = diacritize(self.SENTENCE, "arz", waqf=True)
         assert pausal == text2tashkeel.pausal(full)
         assert pausal != full
