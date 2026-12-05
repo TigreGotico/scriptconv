@@ -67,6 +67,7 @@ import importlib.util
 import itertools
 import logging
 import re
+import threading
 import unicodedata
 from importlib import metadata
 from typing import Callable, Dict, Iterable, Iterator, List, Mapping, Optional, Sequence, Tuple
@@ -142,6 +143,8 @@ _FOLLOWING = re.compile(r"\S*\s*\S*")
 # linguatag puts "ar" with any region, and each individual Arabic language in
 # Arabic script, at 5 or less from "ar". Those languages diacritize by default.
 _ARABIC_DISTANCE = 5
+# A caller builds one Stages value for each language it reads, and a few more for chunk or diacritizer choices.
+_MAX_READERS = 32
 
 
 def spoken_normalizer() -> Callable[[str, str], str]:
@@ -648,6 +651,7 @@ class TextFrontend:
         self._space = backend.word_break()
         self._casing_skipped = False
         self._readers: Dict[Stages, BasePhonemizer] = {}
+        self._readers_lock = threading.Lock()
         stages = self._resolve(None)
         backend.get_lang(self._backend_lang(stages.lang))
         if config.strict and stages.diacritize:
@@ -662,10 +666,16 @@ class TextFrontend:
         """The backend for one call with the resolved *stages*, with the hooks of those stages."""
         if not self.backend.accepted_hooks:
             return self.backend
-        if stages not in self._readers:
+        with self._readers_lock:
+            reader = self._readers.pop(stages, None)
+        if reader is None:
             hooks = self._hooks(stages)
-            self._readers[stages] = self.backend.with_hooks(lambda lang: hooks)
-        return self._readers[stages]
+            reader = self.backend.with_hooks(lambda lang: hooks)
+        with self._readers_lock:
+            self._readers[stages] = reader
+            if len(self._readers) > _MAX_READERS:
+                del self._readers[next(iter(self._readers))]
+        return reader
 
     def _hooks(self, stages: Stages) -> Dict[str, Callable[[str], str]]:
         """The stages of :attr:`~scriptconv.phonemizers.base.BasePhonemizer.accepted_hooks` that *stages* runs,

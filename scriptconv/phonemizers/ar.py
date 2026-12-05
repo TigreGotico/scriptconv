@@ -1,6 +1,6 @@
 from typing import Optional
 
-from scriptconv.phonemizers.base import BasePhonemizer
+from scriptconv.phonemizers.base import BasePhonemizer, require_engine
 from scriptconv.phonemizers.enums import Alphabet
 
 
@@ -35,14 +35,7 @@ class ArbtokPhonemizer(BasePhonemizer):
         """Return, lazily creating and caching, the arbtok engine for *lang*."""
         key = (lang, self.register)
         if key not in self._cache:
-            try:
-                from arbtok.plugin import ArbtokG2PPlugin
-            except ImportError as e:
-                raise ImportError(
-                    "arbtok is required for the arbtok Arabic phonemizer. "
-                    "Install it with 'pip install arbtok' "
-                    "(or 'pip install scriptconv[ar-phonemizers]')."
-                ) from e
+            ArbtokG2PPlugin = require_engine("arbtok.plugin", "arbtok Arabic", "ar-phonemizers").ArbtokG2PPlugin
             kwargs = dict(lang=lang, diacritize=True)
             if self.register is not None:
                 kwargs["register"] = self.register
@@ -56,14 +49,7 @@ class ArbtokPhonemizer(BasePhonemizer):
         Raises:
             ValueError: If arbtok has no Arabic variety for *target_lang*.
         """
-        try:
-            from arbtok import spec_for_lang
-        except ImportError as e:
-            raise ImportError(
-                "arbtok is required for the arbtok Arabic phonemizer. "
-                "Install it with 'pip install arbtok' (or 'pip install scriptconv[ar-phonemizers]')."
-            ) from e
-        return spec_for_lang(target_lang)
+        return require_engine("arbtok", "arbtok Arabic", "ar-phonemizers").spec_for_lang(target_lang)
 
     def phonemize_string(self, text: str, lang: str = "ar") -> str:
         return self._engine(self.get_lang(lang)).transcribe(text)

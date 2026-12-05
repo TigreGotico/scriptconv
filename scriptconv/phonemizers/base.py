@@ -14,13 +14,15 @@ import abc
 import copy
 import dataclasses
 import functools
+import importlib
 import inspect
 import re
 import string
 import unicodedata
 from importlib import metadata
 from types import MappingProxyType
-from typing import Callable, ClassVar, Container, Iterable, Iterator, List, Mapping, Optional, Tuple, Literal, Union
+from typing import (Callable, ClassVar, Container, Iterable, Iterator, List, Literal, Mapping, Optional, Sequence, Tuple,
+                    Union)
 
 from scriptconv.phonemizers.enums import Alphabet
 from scriptconv.scripts import char_script
@@ -69,6 +71,8 @@ _CLAUSE_BREAK = re.compile(
     r"(?<![^\w\s])(?=[^\w\s]*+\s)[^\w\s]*?((?:\.\.|\u2026|[,:;!?|\u060c\u061b\u061f])[^\w\s]*+)")
 # Starts only where a run of marks starts, so a long run is read once.
 _TRAILING_PUNCTUATION = re.compile(r"(?<![^\w\s])[^\w\s]++\s*+$")
+# A run of letters and digits, which ``remove_punctuation`` keeps, or one other character.
+_WORD_OR_MARK = re.compile(r"(?P<word>[^\W_]+)|(?P<mark>[\W_])", re.DOTALL)
 # One or more blank lines: a paragraph break.
 _PARAGRAPH_BREAK = re.compile(r"(\n(?:[^\S\n]*\n)+)")
 _LANG_FLAGS = re.compile(r"\([^)]+\)")
@@ -334,6 +338,25 @@ def _check_alphabet(phonemizer, alphabet: Alphabet,
             f"{[Alphabet(a).value for a in supported]}")
 
 
+def require_engine(module: str, label: str, extra: str, package: Optional[str] = None):
+    """The imported *module* of an optional engine.
+
+    Raises:
+        ImportError: If it is missing; the message names *package*, the
+            top-level package of *module* by default, for the *label*
+            phonemizer, and the *extra* that installs it.
+    """
+    try:
+        return importlib.import_module(module)
+    except ImportError as e:
+        package = package or module.split(".")[0]
+        raise ImportError(
+            f"{package} is required for the {label} phonemizer. "
+            f"Install it with 'pip install {package}' "
+            f"(or 'pip install scriptconv[{extra}]')."
+        ) from e
+
+
 # The packages that hold the wrappers under a copyleft or a non-commercial
 # licence. Code vendored there reports the package, not scriptconv.
 _SISTER_DISTRIBUTIONS = {"scriptconv_copyleft": "scriptconv-copyleft",
@@ -376,6 +399,18 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
     """Raise :class:`UnreadTextError` when a pinyin backend meets a syllable
     that is not pinyin, or a digit it cannot read; off, it logs a warning and
     drops it. Only the Chinese pinyin backends and G2PW read the field.
+    """
+
+    SUPPORTED_LANGS: ClassVar[Optional[Sequence[str]]] = None
+    """The language tags the backend reads, which :meth:`get_lang` matches.
+
+    ``None`` means the backend takes any language and keeps the tag.
+    """
+
+    SUPPORTED_ALPHABETS: ClassVar[Optional[Sequence[Alphabet]]] = None
+    """The alphabets the backend emits; the constructor refuses any other.
+
+    ``None`` means the constructor checks nothing.
     """
 
     owned_stages: ClassVar[frozenset[str]] = frozenset()
@@ -441,6 +476,8 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
     def __init__(self, alphabet: Alphabet = Alphabet.UNICODE,
                  normalizer: Optional[Callable[[str, str], str]] = None):
         super().__init__()
+        if self.SUPPORTED_ALPHABETS is not None:
+            _check_alphabet(self, alphabet, self.SUPPORTED_ALPHABETS)
         self.alphabet = alphabet
         self.normalizer = normalizer
 
@@ -634,8 +671,16 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
 
     @classmethod
     def get_lang(cls, target_lang: str) -> str:
-        """The tag that the backend reads for *target_lang*. A backend that takes any language keeps it."""
-        return target_lang
+        """The tag that the backend reads for *target_lang*.
+
+        A backend with no :attr:`SUPPORTED_LANGS` takes any language and keeps it.
+
+        Raises:
+            ValueError: If no supported language is close to *target_lang*.
+        """
+        if cls.SUPPORTED_LANGS is None:
+            return target_lang
+        return cls.match_lang(target_lang, cls.SUPPORTED_LANGS)
 
     @staticmethod
     def _match_lang(target_lang: str, valid_langs: Union[str, List[str]]):
@@ -743,12 +788,16 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
         ("end.Start"); between other letters it is removed ("e.g" gives "eg").
         """
         out = []
-        chars = list(text)
         separates = False
         skip = 0
-        for i, c in enumerate(chars):
+        for match in _WORD_OR_MARK.finditer(text):
+            if match.lastgroup == "word":
+                out.append(match.group())
+                continue
+            i = match.start()
             if i < skip:
                 continue
+            c = match.group()
             if c in ("'", "’") and _between_letters(text, i):
                 out.append(c)
                 continue
@@ -760,43 +809,43 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
                 continue
             if c == "." or c in _WORD_BREAK_MARKS:
                 end = i + 1
-                while end < len(chars) and (chars[end] == "." or chars[end] in _WORD_BREAK_MARKS):
+                while end < len(text) and (text[end] == "." or text[end] in _WORD_BREAK_MARKS):
                     end += 1
-                before = chars[_base_before(text, i)]
-                if i > 0 and end < len(chars) and before.isalpha() and chars[end].isalpha() \
-                        and (end - i > 1 or c != "." or (before.islower() and chars[end].isupper())):
+                before = text[_base_before(text, i)]
+                if i > 0 and end < len(text) and before.isalpha() and text[end].isalpha() \
+                        and (end - i > 1 or c != "." or (before.islower() and text[end].isupper())):
                     out.append(" ")
                     skip = end
                     continue
             if c in _SEPARATING_MARKS:
-                if i == 0 or chars[i - 1] not in _SEPARATING_MARKS:
+                if i == 0 or text[i - 1] not in _SEPARATING_MARKS:
                     end = i
-                    while end < len(chars) and chars[end] in _SEPARATING_MARKS:
+                    while end < len(text) and text[end] in _SEPARATING_MARKS:
                         end += 1
                     letter = i - 1
-                    while letter > 0 and unicodedata.category(chars[letter]).startswith("M"):
+                    while letter > 0 and unicodedata.category(text[letter]).startswith("M"):
                         letter -= 1
-                    separates = (i > 0 and chars[letter].isalnum()
-                                 and end < len(chars) and chars[end].isalpha())
+                    separates = (i > 0 and text[letter].isalnum()
+                                 and end < len(text) and text[end].isalpha())
                     if separates:
                         out.append(" ")
                 if separates:
                     continue
-            if 0 < i < len(chars) - 1 \
-                    and chars[i - 1].isdigit() and chars[i + 1].isdigit():
+            if 0 < i < len(text) - 1 \
+                    and text[i - 1].isdigit() and text[i + 1].isdigit():
                 out.append(c)
                 continue
             if c in _DASH_RUN:
                 end = i + 1
-                while end < len(chars) and chars[end] in _DASH_RUN:
+                while end < len(text) and text[end] in _DASH_RUN:
                     end += 1
                 if end - i > 1:
                     skip = end
                     letter = i - 1
-                    while letter > 0 and unicodedata.category(chars[letter]).startswith("M"):
+                    while letter > 0 and unicodedata.category(text[letter]).startswith("M"):
                         letter -= 1
-                    if letter >= 0 and chars[letter].isalnum() \
-                            and end < len(chars) and chars[end].isalnum():
+                    if letter >= 0 and text[letter].isalnum() \
+                            and end < len(text) and text[end].isalnum():
                         out.append(" ")
                     continue
             if (c in _HYPHENS or c in _DASHES) and _between_letters(text, i, str.isalnum):

@@ -225,14 +225,3 @@ class TestEncapsulation(unittest.TestCase):
         self.assertEqual(rot.strip("ABC"), "abc")
         self.assertEqual(rot.detect("ABC"), "upper")
         self.assertEqual(rot.restyle("ABC", "none"), "abc")
-
-    def test_wakachigaki_apply_requires_is_queryable(self):
-        conv = CONVENTION_REGISTRY["wakachigaki"]
-        self.assertEqual(conv.apply_requires, "ja")
-        self.assertIsNone(CONVENTION_REGISTRY["tashkeel"].apply_requires)
-
-    def test_jamo_form_strip_lossless_derived_from_transitions(self):
-        self.assertFalse(CONVENTION_REGISTRY["tashkeel"].strip_lossless)
-        self.assertFalse(CONVENTION_REGISTRY["jamo-form"].strip_lossless)  # no "none" transitions
-        self.assertTrue(all(t.lossless for t in
-                            CONVENTION_REGISTRY["jamo-form"].transitions))

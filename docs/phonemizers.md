@@ -102,6 +102,15 @@ are `normalize` and `diacritize`. Tugaphone owns `normalize` and `diacritize`,
 euskaphone owns `normalize`, and Arbtok owns `diacritize`. A
 stage that a backend runs only with an optional dependency is not owned.
 
+**A backend declares its languages and alphabets.** The class attribute
+`SUPPORTED_LANGS` lists the language tags that the backend reads. `get_lang`
+matches a tag against the list, and raises `UnsupportedLanguageError` when no
+tag is close. A backend with no list takes any language. A backend with a
+different rule overrides `get_lang`. The class attribute `SUPPORTED_ALPHABETS`
+lists the alphabets that the backend emits, and the constructor refuses any
+other. `require_engine(module, label, extra)` in `scriptconv.phonemizers.base`
+imports an optional engine, and its `ImportError` names the extra to install.
+
 **A backend reports what produced its output.** `identity(lang)` returns the
 backend, the engine, its installed version, the resolved language and a
 `revision` string. See [identity.md](identity.md).

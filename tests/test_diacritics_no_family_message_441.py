@@ -6,7 +6,7 @@ unchanged.
 """
 import pytest
 
-from scriptconv.diacritics import _supports_strip, diacritize, strip_diacritics
+from scriptconv.diacritics import _overlay_marks, diacritize, strip_diacritics
 
 NO_FAMILY = ("en", "eng-GB", "es", "und", "pt-BR")
 NATIVE = ("pt", "pt-PT", "por")
@@ -19,7 +19,7 @@ def test_no_diacritizer_reports_no_overlay_marks(lang):
     message = str(exc.value)
     assert "no overlay diacritics" in message
     assert "native orthography" not in message
-    assert _supports_strip(lang) is False
+    assert _overlay_marks(lang) is None
     assert diacritize("hello", lang) == "hello"
 
 
@@ -27,4 +27,4 @@ def test_no_diacritizer_reports_no_overlay_marks(lang):
 def test_native_orthography_keeps_its_own_message(lang):
     with pytest.raises(ValueError, match="native orthography"):
         strip_diacritics("café", lang)
-    assert _supports_strip(lang) is False
+    assert _overlay_marks(lang) is None

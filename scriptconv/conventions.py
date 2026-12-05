@@ -82,15 +82,6 @@ class Convention:
     def detectable(self) -> bool:
         return self.detector is not None
 
-    @property
-    def strip_lossless(self) -> bool:
-        stripping = [t for t in self.transitions if t.to == "none"]
-        return bool(stripping) and all(t.lossless for t in stripping)
-
-    @property
-    def apply_requires(self) -> Optional[str]:
-        return next((t.requires for t in self.transitions if t.frm == "none"), None)
-
     def transition(self, frm: str, to: str) -> Optional[Transition]:
         return next((t for t in self.transitions
                      if t.frm == frm and t.to == to), None)
