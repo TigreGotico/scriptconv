@@ -56,7 +56,7 @@ def test_the_cached_lookup_copies_its_pronunciations(gruut):
     gruut.TextProcessor.return_value.get_settings.return_value.lookup_phonemes = original
     GruutPhonemizer().phonemize_string("hi?", "en")
     lookup = gruut.TextProcessor.return_value.get_settings.return_value.lookup_phonemes
-    assert isinstance(lookup, mul._CopyingLookup)
+    assert type(lookup) is mul._CopyingLookup
     assert lookup.lookup is original
 
 

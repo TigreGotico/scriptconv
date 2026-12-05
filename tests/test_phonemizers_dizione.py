@@ -95,7 +95,7 @@ class TestIPA:
 class TestTokens:
     def test_tokens_are_dizione_symbols_ids_and_stress(self, phonemizer):
         tokens = phonemizer.tokens("Cat, ship.")
-        assert isinstance(tokens, Phonemized)
+        assert type(tokens) is Phonemized
         assert tokens.symbols == ("<bos>", "k", "æ", "t", ",", "ʃ", "ɪ", "p", ".", "<eos>")
         assert tokens.ids == tuple(SYMBOL_TO_ID[s] for s in tokens.symbols)
         assert tokens.stress == (0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -261,8 +261,9 @@ class TestOverrides:
 
 
 class TestIdentity:
-    def test_the_revision_is_the_same_for_two_instances(self, phonemizer, data_dir):
-        assert phonemizer.identity("en-US").revision is not None
+    def test_the_revision_is_the_same_for_two_instances(self, phonemizer, data_dir, monkeypatch):
+        monkeypatch.delenv("DIZIONE_OVERRIDES", raising=False)
+        assert phonemizer.identity("en-US").revision == f"scriptconv=={VERSION_STR}"
         assert DizionePhonemizer(data_dir=data_dir).identity("en-US") == phonemizer.identity("en-US")
 
     def test_no_override_gives_the_scriptconv_version_alone(self, monkeypatch, data_dir):
@@ -369,7 +370,7 @@ class TestIdentity:
 class TestConstruction:
     def test_the_registry_builds_it_with_ipa(self, data_dir):
         built = get_phonemizer(Phonemizer.DIZIONE, data_dir=data_dir)
-        assert isinstance(built, DizionePhonemizer)
+        assert type(built) is DizionePhonemizer
         assert built.alphabet == Alphabet.IPA
 
     def test_another_alphabet_is_refused(self, data_dir):

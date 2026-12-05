@@ -30,7 +30,7 @@ def test_registry_contains_required_scripts():
 
 def test_script_is_frozen_dataclass():
     s = SCRIPT_REGISTRY["Latn"]
-    assert isinstance(s, Script)
+    assert type(s) is Script
     with pytest.raises((AttributeError, TypeError)):
         s.iso15924 = "Fake"  # type: ignore[misc]
 
@@ -39,7 +39,7 @@ def test_script_fields():
     arab = SCRIPT_REGISTRY["Arab"]
     assert arab.iso15924 == "Arab"
     assert arab.direction == "rtl"
-    assert len(arab.char_ranges) > 0
+    assert arab.char_ranges == ((1536, 1791), (1872, 1919), (2160, 2207), (2208, 2303), (64336, 65023), (65136, 65276))
 
 
 # ---------------------------------------------------------------------------

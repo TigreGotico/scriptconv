@@ -1,8 +1,11 @@
 """FrontendConfig.phonemizer_lang: the backend reads one language, the text stages another."""
+from importlib import metadata
+
 import pytest
 
 from scriptconv.frontend import FrontendConfig, Stages, TextFrontend
 from scriptconv.phonemizers import Alphabet, BasePhonemizer, Segment
+from scriptconv.version import VERSION_STR
 
 
 class Recorder(BasePhonemizer):
@@ -77,7 +80,8 @@ def test_the_revision_reads_the_data_of_the_backend_language():
                                            phonemizer=Phonemizer.ORTHOGRAPHY2IPA))
     identity = frontend.identity()
     assert identity.lang == "pt-PT"
-    assert identity.revision is not None
+    assert identity.revision == (f"scriptconv=={VERSION_STR};orthography2ipa=={metadata.version('orthography2ipa')};"
+                                 f"o2i-lexicons=={metadata.version('o2i-lexicons')}")
 
 
 def test_without_phonemizer_lang_the_backend_reads_the_text_language():
