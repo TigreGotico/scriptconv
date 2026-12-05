@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a216](https://github.com/TigreGotico/scriptconv/tree/0.0.4a216) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a215...0.0.4a216)
+
+**Merged pull requests:**
+
+- refactor!: remove the old import paths of the moved phonemizer wrappers [\#555](https://github.com/TigreGotico/scriptconv/pull/555) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a215](https://github.com/TigreGotico/scriptconv/tree/0.0.4a215) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a214...0.0.4a215)
@@ -7,7 +15,6 @@
 **Merged pull requests:**
 
 - test: assert values in place of structure [\#558](https://github.com/TigreGotico/scriptconv/pull/558) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- refactor!: remove the old import paths of the moved phonemizer wrappers [\#555](https://github.com/TigreGotico/scriptconv/pull/555) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a214](https://github.com/TigreGotico/scriptconv/tree/0.0.4a214) (2026-12-05)
 
@@ -315,10 +322,6 @@
 ## [0.0.4a173](https://github.com/TigreGotico/scriptconv/tree/0.0.4a173) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a172...0.0.4a173)
-
-**Merged pull requests:**
-
-- fix\(lir\): reject a spelling longer than the model buffer [\#452](https://github.com/TigreGotico/scriptconv/pull/452) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.0.4a172](https://github.com/TigreGotico/scriptconv/tree/0.0.4a172) (2026-11-25)
 
