@@ -1,8 +1,8 @@
 # Changelog
 
-## [0.0.4a213](https://github.com/TigreGotico/scriptconv/tree/0.0.4a213) (2026-12-05)
+## [0.0.4a214](https://github.com/TigreGotico/scriptconv/tree/0.0.4a214) (2026-12-05)
 
-[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a212...0.0.4a213)
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a212...0.0.4a214)
 
 **Merged pull requests:**
 
