@@ -1,6 +1,6 @@
 """Pure-python tests for scriptconv.diacritics strip/overlay helpers.
 
-No optional backend is required — strip_diacritics/_overlay_marks/_supports_strip
+No optional backend is required — strip_diacritics/_overlay_marks
 never load a phonemizer model.
 """
 import os
@@ -10,7 +10,6 @@ import pytest
 from scriptconv.diacritics import (
     strip_diacritics,
     _overlay_marks,
-    _supports_strip,
     _STRESS_MARKS,
     _ARABIC_MARKS,
     _HEBREW_MARKS,
@@ -72,15 +71,15 @@ def test_strip_raises_for_native_orthography_langs(text, lang):
 @pytest.mark.parametrize("lang", [
     "ru", "uk", "be", "ar", "ar-SA", "he", "he-IL", "bg", "ka",
 ])
-def test_supports_strip_true(lang):
-    assert _supports_strip(lang) is True
+def test_overlay_marks_exist(lang):
+    assert _overlay_marks(lang) is not None
 
 
 @pytest.mark.parametrize("lang", [
     "pt", "pt-PT", "en", "arg", "her", "arn",
 ])
-def test_supports_strip_false(lang):
-    assert _supports_strip(lang) is False
+def test_overlay_marks_absent(lang):
+    assert _overlay_marks(lang) is None
 
 
 def test_overlay_marks_stress_lang():
