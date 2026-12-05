@@ -10,20 +10,26 @@ other orthography2ipa engine in the process sees that lexicon. With
 ``packaged_lexicons=False`` the engine runs on the rules alone.
 """
 import logging
-from typing import Dict, List, Optional
+import re
+from typing import Dict, List, Optional, Tuple
 
 from scriptconv.phonemizers.base import (
     BasePhonemizer,
+    UnreadRun,
     UnsupportedLanguageError,
+    letter_runs_outside,
     require_engine,
 )
 from scriptconv.phonemizers.enums import Alphabet
+from scriptconv.scripts import lang_to_script
 
 LOG = logging.getLogger(__name__)
 
 # Spec codes whose G2P engine builds. ``orthography2ipa.resolve`` echoes an
 # unknown tag, so get_lang builds the engine once per code to prove the spec.
 _KNOWN_SPECS: set[str] = set()
+
+_DIGITS = re.compile(r"\d+")
 
 
 class Orthography2IPAPhonemizer(BasePhonemizer):
@@ -57,9 +63,10 @@ class Orthography2IPAPhonemizer(BasePhonemizer):
             return None
         return resolved_lang in orthography2ipa.packaged_lexicon_sources(patches=True)
 
-    def _engine(self, resolved_lang: str, lang: str):
-        """The G2P engine of *resolved_lang* with the hooks of *lang*, built on first use."""
-        hooks = self.hooks(lang)
+    def _engine(self, resolved_lang: str, lang: str, hooks=None):
+        """The G2P engine of *resolved_lang* with the *hooks* (those of *lang* by default), built on first use."""
+        if hooks is None:
+            hooks = self.hooks(lang)
         key = (resolved_lang, lang) if hooks else (resolved_lang, None)
         if key not in self._cache:
             import orthography2ipa
@@ -101,3 +108,20 @@ class Orthography2IPAPhonemizer(BasePhonemizer):
     def phonemize_string(self, text: str, lang: str) -> str:
         resolved = self.get_lang(lang)
         return self._engine(resolved, lang).transcribe(text)
+
+    def unread(self, text: str, lang: str) -> Tuple[UnreadRun, ...]:
+        """The digit runs, and the runs of letters that the engine gives no symbol for.
+
+        With a ``normalize`` hook the hook owns the digits, so none is reported.
+        The script of the language only proposes letter runs: the engine reads each
+        one alone, and a run is reported when it gives no symbol.
+        """
+        runs = [] if "normalize" in self.hooks(lang) else [
+            UnreadRun(m.group(), m.start(), m.end(), "backend") for m in _DIGITS.finditer(text)]
+        script = lang_to_script(lang)
+        if script is not None and not (script == "Latn" and text.isascii()):
+            engine = self._engine(self.get_lang(lang), lang, hooks={})
+            candidates = letter_runs_outside(text, (script,))
+            read = {word: engine.transcribe(word).strip() for word in {run.text for run in candidates}}
+            runs += [run for run in candidates if not read[run.text]]
+        return tuple(sorted(runs, key=lambda run: run.start))

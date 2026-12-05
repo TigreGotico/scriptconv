@@ -353,7 +353,7 @@ owns the stage still runs it, because it needs the marks to read the text.
 
 | Method | Returns | Use |
 | --- | --- | --- |
-| `phonemize_lazy(text, stages=None)` | An iterator of phoneme lists, one per chunk | Synthesis. The first chunk is ready before the next one is read |
+| `phonemize_lazy(text, stages=None)` | An iterator of phoneme lists, one per chunk | Synthesis. The first chunk is ready before the next one is read, or one clause later where [unread runs](#unread-runs) say so |
 | `phonemize(text, stages=None)` | A list of phoneme lists, one per chunk | The same, all at once |
 | `phonemize_flat(text, stages=None)` | One phoneme list | Training. The sentence chunks of `phonemize`, joined by the rule of the clause tokens |
 | `segments(text, stages=None, join_sentences=False)` | An iterator of `Segment`, one per chunk | The chunks with the side streams of a whole-text backend, in step with the symbols |
@@ -489,6 +489,65 @@ lax.say_as("Hauptstr. 12", "address")           # 'Hauptstr. 12'
 strict.say_as("Hauptstr. 12", "address")        # StageError: normalize failed for lang='de-DE'
 ```
 
+## Unread runs
+
+An unread run is a stretch of text that reaches the listener as nothing or as
+raw characters. `segments()` gives the runs of each chunk in `Segment.unread`,
+in text order. Each run is an `UnreadRun` with `text`, `start`, `end` and
+`reason`. The offsets index `Segment.text`, so `segment.text[run.start:run.end]`
+is `run.text`. Two sources report runs:
+
+- **The normaliser.** The `reason` is `"normalizer"`. It covers a form that
+  `spoken_normalizer()` leaves as written, such as `1,5` in Kabyle. A text with
+  no digit and none of ``% $ € £ ¥ ° ² ³ ½ + = < > @ # & / §`` makes no call.
+- **The backend.** The `reason` is `"backend"`. The orthography2ipa backend
+  reports each digit run. It also reports each run of letters in a script other
+  than the script of the language, when the engine gives no symbol for the run.
+  With a `normalize` hook it reports no digit. The dizione backend reports each
+  run of letters outside the Latin script.
+
+A stretch that both sources report appears once, with the reason
+`"normalizer"`. Every other backend reports nothing, because its engine gives
+no signal. A block `[[...]]` is never scanned.
+
+```python
+kab = TextFrontend(FrontendConfig("kab-DZ", Phonemizer.GRAPHEMES, normalizer=spoken_normalizer()))
+[(run.text, run.start, run.end, run.reason)
+ for segment in kab.segments("yuɣ 1,5 n tmellalin") for run in segment.unread]   # [('1,5', 4, 7, 'normalizer')]
+```
+
+A backend that reads whole text, such as dizione, gives `Segment.text` as
+`None`. Then `start` and `end` index the staged text of the cut that the run
+came from, and only `run.text` identifies the run. A joined chunk holds the
+runs of all its cuts, in order.
+
+A run goes with the text of a chunk that has phonemes. A clause that gives no
+phonemes passes its runs to the next clause of its sentence, or to the last
+one, and its text joins the text of that clause. A text that gives no segment
+at all, such as `12.` for an engine that drops digits, gives no run in
+non-strict mode.
+
+The orthography2ipa backend reports runs, so it gives a clause chunk after it
+reads the next clause of the same sentence. A backend that reads whole text,
+such as dizione, reads the text before its first chunk at every size. The frontend
+with `spoken_normalizer()` does the same when a later clause of the sentence
+holds a digit or one of the symbols above. The wait stops at the end of the
+sentence. Every
+other configuration gives each chunk before it reads the next one.
+
+With `strict=True`, a chunk with a run raises `UnreadTextError`. Its `unread`
+attribute holds the texts of the runs. With `strict=False`, the call raises
+nothing and logs nothing. `prepare` and `say_as` raise nothing for a run in
+strict mode. At the clause size, a clause that waits is not given when the
+next clause of its sentence raises.
+
+```python
+from scriptconv.phonemizers import UnreadTextError
+
+strict = TextFrontend(FrontendConfig("en-US", Phonemizer.ORTHOGRAPHY2IPA, strict=True))
+strict.phonemize("I have 15 apples")            # UnreadTextError: unread text ['15'] (lang='en-US')
+```
+
 ## Failures
 
 | Case | `strict=False` | `strict=True` |
@@ -496,6 +555,7 @@ strict.say_as("Hauptstr. 12", "address")        # StageError: normalize failed f
 | A stage raises | A warning. The text continues without that stage | `StageError`, with the stage error as its cause |
 | A diacritizer extra is missing | A warning at each call. The text continues without diacritics | `ImportError` when the frontend is built. The message names the extra |
 | A sentence with letters or digits gives no phonemes | A warning | `UnreadTextError`. Its `unread` attribute holds the sentence |
+| A chunk holds an [unread run](#unread-runs) | The run is in `Segment.unread` | `UnreadTextError`. Its `unread` attribute holds the texts of the runs |
 | The backend does not support the language | `UnsupportedLanguageError` when the frontend is built | The same |
 
 The warnings go to the `scriptconv.frontend` logger. A base install has no
