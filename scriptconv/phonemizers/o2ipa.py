@@ -1,80 +1,127 @@
-"""orthography2ipa-backed phonemizer.
+"""The orthography2ipa phonemizer: one backend for every orthography2ipa spec, always IPA.
 
-Wraps ``orthography2ipa.G2P`` to expose the shared grapheme->IPA lattice as a
-``BasePhonemizer``.  A single instance covers the whole orthography2ipa family
-(hundreds of language specs: the Arabic lects, Basque, Galician, Mirandese,
-Portuguese, the East-Slavic set, ...): one backend, many languages, always IPA.
+For undiacritized Arabic use ``ArbtokPhonemizer``, and for the Basque dialects
+``EuskaphonePhonemizer``; both build on the same engine.
 
-Per-language quality varies -- the lattice is strongest for regular
-orthographies.  For undiacritized Arabic use ``ArbtokPhonemizer`` (which adds a
-diacritizer on top of this same lattice); for dialect-aware Basque use
-``EuskaphonePhonemizer``.
-
-``orthography2ipa`` is imported lazily so importing ``scriptconv`` never requires
-it; install with ``pip install orthography2ipa`` (or ``pip install scriptconv[o2i]``).
+With ``packaged_lexicons=True`` (the default) the engine of each language holds
+the packaged lexicon (``o2i-lexicons``) for that language, when a package
+serves it: the exceptions, and the patches when the package ships them. No
+other orthography2ipa engine in the process sees that lexicon. With
+``packaged_lexicons=False`` the engine runs on the rules alone.
 """
-from typing import Dict, List
+import logging
+import re
+from typing import Dict, List, Optional, Tuple
 
-from scriptconv.phonemizers.base import BasePhonemizer
+from scriptconv.phonemizers.base import (
+    BasePhonemizer,
+    UnreadRun,
+    UnsupportedLanguageError,
+    letter_runs_outside,
+    require_engine,
+)
 from scriptconv.phonemizers.enums import Alphabet
+from scriptconv.scripts import lang_to_script
+
+LOG = logging.getLogger(__name__)
+
+# Spec codes whose G2P engine builds. ``orthography2ipa.resolve`` echoes an
+# unknown tag, so get_lang builds the engine once per code to prove the spec.
+_KNOWN_SPECS: set[str] = set()
+
+_DIGITS = re.compile(r"\d+")
 
 
 class Orthography2IPAPhonemizer(BasePhonemizer):
-    """
-    Data-driven multilingual IPA phonemizer backed by orthography2ipa.
+    """Any language that ``orthography2ipa.resolve`` maps to a spec, to IPA.
 
-    Accepts any language code that ``orthography2ipa.resolve`` can map to a
-    supported spec (BCP-47 closest-match logic lives in orthography2ipa itself,
-    so it is not reinvented here).  The per-language G2P engine is created
-    lazily on first use and cached for the lifetime of the instance.
+    The BCP-47 closest match lives in orthography2ipa, so this wrapper does not
+    repeat it. The engine of each language is built on first use and kept.
     """
 
-    def __init__(self):
+    engine_distribution = "orthography2ipa"
+    revision_distributions = ("o2i-lexicons",)
+
+    def __init__(self, packaged_lexicons: bool = True):
         super().__init__(alphabet=Alphabet.IPA)
-        self._cache: Dict[str, object] = {}
+        self.packaged_lexicons = packaged_lexicons
+        self._cache: Dict[tuple, object] = {}
 
-    def _engine(self, resolved_lang: str):
-        """Return, lazily creating and caching, the G2P engine for *resolved_lang*."""
-        if resolved_lang not in self._cache:
+    accepted_hooks = frozenset({"normalize", "diacritize"})
+
+    def with_hooks(self, source):
+        backend = super().with_hooks(source)
+        backend._cache = {}
+        return backend
+
+    def _lexicon_patches(self, resolved_lang: str) -> Optional[bool]:
+        """The ``patches`` flag of the packaged lexicon that the engine of
+        *resolved_lang* holds, or ``None`` when the engine holds no lexicon."""
+        import orthography2ipa
+        if (not self.packaged_lexicons
+                or resolved_lang not in orthography2ipa.packaged_lexicon_sources()):
+            return None
+        return resolved_lang in orthography2ipa.packaged_lexicon_sources(patches=True)
+
+    def _engine(self, resolved_lang: str, lang: str, hooks=None):
+        """The G2P engine of *resolved_lang* with the *hooks* (those of *lang* by default), built on first use."""
+        if hooks is None:
+            hooks = self.hooks(lang)
+        key = (resolved_lang, lang) if hooks else (resolved_lang, None)
+        if key not in self._cache:
             import orthography2ipa
-            self._cache[resolved_lang] = orthography2ipa.G2P(resolved_lang)
-        return self._cache[resolved_lang]
+            patches = self._lexicon_patches(resolved_lang)
+            lexicon = ({} if patches is None
+                       else orthography2ipa.packaged_lexicon(resolved_lang, patches=patches))
+            self._cache[key] = orthography2ipa.G2P(
+                resolved_lang, pipeline=orthography2ipa.Pipeline(
+                    lexicon=lexicon, expand=hooks.get("normalize"), mark=hooks.get("diacritize")))
+        return self._cache[key]
 
     @classmethod
     def supported_langs(cls) -> List[str]:
-        """Return every language code orthography2ipa ships a spec for."""
+        """Every language code orthography2ipa ships a spec for."""
         import orthography2ipa
         return orthography2ipa.available_codes()
 
     @classmethod
     def get_lang(cls, target_lang: str) -> str:
-        """
-        Resolve *target_lang* to the canonical orthography2ipa spec code.
+        """*target_lang* as the orthography2ipa spec code that ``orthography2ipa.resolve`` gives.
 
-        Delegates BCP-47 resolution to ``orthography2ipa.resolve``.
+        ``orthography2ipa.resolve`` does the BCP-47 closest match.
 
         Raises:
             ValueError: If orthography2ipa has no spec for *target_lang*.
         """
-        try:
-            import orthography2ipa
-        except ImportError as e:
-            raise ImportError(
-                "orthography2ipa is required for the Orthography2IPA phonemizer. "
-                "Install it with 'pip install orthography2ipa' "
-                "(or 'pip install scriptconv[o2i]')."
-            ) from e
-        # ``resolve`` echoes an unknown tag back rather than raising, so probe
-        # the resolved code by constructing its G2P engine (raises if no spec).
+        orthography2ipa = require_engine("orthography2ipa", "Orthography2IPA", "o2i")
         resolved = orthography2ipa.resolve(target_lang)
-        try:
-            orthography2ipa.G2P(resolved)
-        except Exception as exc:
-            raise ValueError(
-                f"orthography2ipa: unsupported language {target_lang!r}"
-            ) from exc
+        if resolved not in _KNOWN_SPECS:
+            try:
+                orthography2ipa.G2P(resolved)
+            except KeyError as exc:
+                raise UnsupportedLanguageError(
+                    f"orthography2ipa: unsupported language {target_lang!r}"
+                ) from exc
+            _KNOWN_SPECS.add(resolved)
         return resolved
 
     def phonemize_string(self, text: str, lang: str) -> str:
         resolved = self.get_lang(lang)
-        return self._engine(resolved).transcribe(text)
+        return self._engine(resolved, lang).transcribe(text)
+
+    def unread(self, text: str, lang: str) -> Tuple[UnreadRun, ...]:
+        """The digit runs, and the runs of letters that the engine gives no symbol for.
+
+        With a ``normalize`` hook the hook owns the digits, so none is reported.
+        The script of the language only proposes letter runs: the engine reads each
+        one alone, and a run is reported when it gives no symbol.
+        """
+        runs = [] if "normalize" in self.hooks(lang) else [
+            UnreadRun(m.group(), m.start(), m.end(), "backend") for m in _DIGITS.finditer(text)]
+        script = lang_to_script(lang)
+        if script is not None and not (script == "Latn" and text.isascii()):
+            engine = self._engine(self.get_lang(lang), lang, hooks={})
+            candidates = letter_runs_outside(text, (script,))
+            read = {word: engine.transcribe(word).strip() for word in {run.text for run in candidates}}
+            runs += [run for run in candidates if not read[run.text]]
+        return tuple(sorted(runs, key=lambda run: run.start))

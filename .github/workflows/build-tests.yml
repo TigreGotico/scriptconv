@@ -3,12 +3,16 @@ name: Build Tests
 on:
   pull_request:
     branches: [dev, master]
+  push:
+    branches: [dev]
+    paths-ignore: ['CHANGELOG.md', 'scriptconv/version.py']
   workflow_dispatch:
 
 jobs:
   build:
     uses: OpenVoiceOS/gh-automations/.github/workflows/build-tests.yml@dev
     with:
-      python_versions: '["3.10", "3.11", "3.12", "3.13"]'
+      python_versions: '["3.11", "3.12", "3.13"]'
       install_extras: 'test'
+      system_deps: 'espeak-ng'
       test_path: 'tests'
