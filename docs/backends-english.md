@@ -21,16 +21,16 @@ phonemize("It costs $12.", "en-US", override=Phonemizer.DIZIONE)   # 'ɪt kˈɔs
 The table lists each backend of this family. [backends.md](backends.md) lists all of them.
 
 <!-- family:start -->
-| Backend | Class | Extra | Package | Language default |
-|---|---|---|---|---|
-| `misaki_en` | `MisakiEnPhonemizer` | `misaki` | scriptconv-copyleft |  |
-| `deepphonemizer` | `DeepPhonemizer` | `en-phonemizers` | scriptconv |  |
-| `openphonemizer` | `OpenPhonemizer` | `en-phonemizers` | scriptconv |  |
-| `g2pen` | `G2PEnPhonemizer` | `en-phonemizers` | scriptconv |  |
-| `dizione` | `DizionePhonemizer` | `en-phonemizers` | scriptconv |  |
-| `leokani` | `LeokaniPhonemizer` | `en-phonemizers` | scriptconv |  |
-| `nemo_ipa` | `NemoIpaPhonemizer` | `en-phonemizers` | scriptconv |  |
-| `kolokwa` | `KolokwaPhonemizer` | `lir` | scriptconv | `lir` |
+| Backend | Class | Extra | Package | Since | Language default |
+|---|---|---|---|---|---|
+| `misaki_en` | `MisakiEnPhonemizer` | `misaki` | scriptconv-copyleft | 0.0.3a12 |  |
+| `deepphonemizer` | `DeepPhonemizer` | `en-phonemizers` | scriptconv | 0.0.3a12 |  |
+| `openphonemizer` | `OpenPhonemizer` | `en-phonemizers` | scriptconv | 0.0.3a12 |  |
+| `g2pen` | `G2PEnPhonemizer` | `en-phonemizers` | scriptconv | 0.0.3a12 |  |
+| `dizione` | `DizionePhonemizer` | `en-phonemizers` | scriptconv | 0.0.4a99 |  |
+| `leokani` | `LeokaniPhonemizer` | `en-phonemizers` | scriptconv | 0.0.4a136 |  |
+| `nemo_ipa` | `NemoIpaPhonemizer` | `en-phonemizers` | scriptconv | 0.0.4a151 |  |
+| `kolokwa` | `KolokwaPhonemizer` | `lir` | scriptconv | 0.0.4a137 | `lir` |
 <!-- family:end -->
 
 ## Kolokwa, Liberian English

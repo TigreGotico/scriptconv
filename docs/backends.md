@@ -52,73 +52,74 @@ hold the restricted wrappers. The Licensing section of the
 The Extra column names the extra to install. Each phonemizer extra includes
 `phonemizers`, the base layer, and a backend with no engine package needs only
 that. The Package column names the package that holds the wrapper code. The
+Since column names the first release on PyPI that holds the backend. The
 last column names each language whose explicit default chain holds the backend.
 
 <!-- backends:start -->
-| Backend | Class | Extra | Package | Language default |
-|---|---|---|---|---|
-| `unicode` | `UnicodeCodepointPhonemizer` | `phonemizers` | scriptconv |  |
-| `graphemes` | `GraphemePhonemizer` | `phonemizers` | scriptconv |  |
-| `misaki` | `MisakiPhonemizer` | `misaki` | scriptconv-copyleft |  |
-| `misaki_en` | `MisakiEnPhonemizer` | `misaki` | scriptconv-copyleft |  |
-| `misaki_ja` | `MisakiJaPhonemizer` | `misaki` | scriptconv-copyleft |  |
-| `misaki_zh` | `MisakiZhPhonemizer` | `misaki` | scriptconv-copyleft |  |
-| `misaki_ko` | `MisakiKoPhonemizer` | `misaki` | scriptconv-copyleft |  |
-| `misaki_vi` | `MisakiViPhonemizer` | `misaki` | scriptconv-copyleft |  |
-| `espeak` | `EspeakPhonemizer` | `espeak` | scriptconv-copyleft | `gl`, `ru` |
-| `espeak_lt_accent` | `EspeakLithuanianAccentPhonemizer` | `espeak` | scriptconv-copyleft |  |
-| `gruut` | `GruutPhonemizer` | `gruut` | scriptconv |  |
-| `goruut` | `GoruutPhonemizer` | `goruut` | scriptconv |  |
-| `epitran` | `EpitranPhonemizer` | `epitran` | scriptconv |  |
-| `byt5` | `ByT5Phonemizer` | `byt5` | scriptconv |  |
-| `charsiu` | `CharsiuPhonemizer` | `byt5` | scriptconv |  |
-| `transphone` | `TransphonePhonemizer` | `transphone` | scriptconv-copyleft |  |
-| `phonetisaurus` | `PhonetisaurusPhonemizer` | `phonetisaurus` | scriptconv |  |
-| `mwl_phonemizer` | `MirandesePhonemizer` | `o2i` | scriptconv | `mwl` |
-| `deepphonemizer` | `DeepPhonemizer` | `en-phonemizers` | scriptconv |  |
-| `openphonemizer` | `OpenPhonemizer` | `en-phonemizers` | scriptconv |  |
-| `g2pen` | `G2PEnPhonemizer` | `en-phonemizers` | scriptconv |  |
-| `dizione` | `DizionePhonemizer` | `en-phonemizers` | scriptconv |  |
-| `leokani` | `LeokaniPhonemizer` | `en-phonemizers` | scriptconv |  |
-| `nemo_ipa` | `NemoIpaPhonemizer` | `en-phonemizers` | scriptconv |  |
-| `kolokwa` | `KolokwaPhonemizer` | `lir` | scriptconv | `lir` |
-| `tugaphone` | `TugaphonePhonemizer` | `pt-phonemizers` | scriptconv | `pt` |
-| `g2pfa` | `PersianPhonemizer` | `fa` | scriptconv-copyleft |  |
-| `openjtalk` | `OpenJTalkPhonemizer` | `ja-phonemizers` | scriptconv |  |
-| `openjtalk_prosody` | `OpenJTalkProsodyPhonemizer` | `ja-phonemizers` | scriptconv-copyleft |  |
-| `cutlet` | `CutletPhonemizer` | `ja-phonemizers` | scriptconv |  |
-| `pykakasi` | `PyKakasiPhonemizer` | `ja-phonemizers` | scriptconv-copyleft |  |
-| `cotovia` | `CotoviaPhonemizer` | `gl` | scriptconv-copyleft | `gl` |
-| `ahotts` | `AhoTTSPhonemizer` | `eu` | scriptconv-copyleft |  |
-| `phonikud` | `PhonikudPhonemizer` | `he` | scriptconv | `he` |
-| `hebrew_ipa` | `HebrewIPAPhonemizer` | `he` | scriptconv-copyleft |  |
-| `tltk` | `TLTKPhonemizer` | `th` | scriptconv-copyleft |  |
-| `pawp` | `PawpPhonemizer` | `espeak` | scriptconv-copyleft |  |
-| `tiny_vanya` | `TinyVanyaPhonemizer` | `espeak` | scriptconv-copyleft |  |
-| `mantoq` | `MantoqPhonemizer` | `ar-phonemizers` | scriptconv-nonfree |  |
-| `halabi` | `HalabiPhonemizer` | `ar-phonemizers` | scriptconv-nonfree |  |
-| `iqra` | `IqraPhonemizer` | `ar-phonemizers` | scriptconv-nonfree |  |
-| `viphoneme` | `VIPhonemePhonemizer` | `vi` | scriptconv-nonfree |  |
-| `g2pk` | `G2PKPhonemizer` | `ko` | scriptconv-copyleft |  |
-| `kog2p` | `KoG2PPhonemizer` | `ko` | scriptconv-copyleft |  |
-| `g2pc` | `G2pCPhonemizer` | `zh-phonemizers` | scriptconv |  |
-| `g2pm` | `G2pMPhonemizer` | `zh-phonemizers` | scriptconv |  |
-| `g2pw` | `G2PWPhonemizer` | `zh-phonemizers` | scriptconv |  |
-| `pypinyin` | `PypinyinPhonemizer` | `zh-phonemizers` | scriptconv |  |
-| `xpinyin` | `XpinyinPhonemizer` | `zh-phonemizers` | scriptconv |  |
-| `jieba` | `JiebaPhonemizer` | `zh-phonemizers` | scriptconv |  |
-| `f5tts_char` | `F5TTSCharPhonemizer` | `phonemizers` | scriptconv |  |
-| `f5tts_pinyin` | `F5TTSPinyinPhonemizer` | `zh-phonemizers` | scriptconv |  |
-| `vosk` | `VoskPhonemizer` | `phonemizers` | scriptconv | `ru` |
-| `tinyvoca_ru` | `TinyVocaRuPhonemizer` | `stress` | scriptconv |  |
-| `shami` | `ShamiPhonemizer` | `shami` | scriptconv |  |
-| `arbtok` | `ArbtokPhonemizer` | `ar-phonemizers` | scriptconv | `ar` |
-| `euskaphone` | `EuskaphonePhonemizer` | `eu` | scriptconv | `eu` |
-| `barranquenho` | `BarranquenhoPhonemizer` | `o2i` | scriptconv |  |
-| `orthography2ipa` | `Orthography2IPAPhonemizer` | `o2i` | scriptconv | `gl`, `ru` |
-| `africa_g2p` | `AfricaG2PPhonemizer` | `africa` | scriptconv-nonfree |  |
-| `ghana_g2p` | `GhanaG2PPhonemizer` | `ghana` | scriptconv-nonfree |  |
-| `matoub_kab` | `MatoubKabylePhonemizer` | `phonemizers` | scriptconv |  |
+| Backend | Class | Extra | Package | Since | Language default |
+|---|---|---|---|---|---|
+| `unicode` | `UnicodeCodepointPhonemizer` | `phonemizers` | scriptconv | 0.0.3a12 |  |
+| `graphemes` | `GraphemePhonemizer` | `phonemizers` | scriptconv | 0.0.3a12 |  |
+| `misaki` | `MisakiPhonemizer` | `misaki` | scriptconv-copyleft | 0.0.3a12 |  |
+| `misaki_en` | `MisakiEnPhonemizer` | `misaki` | scriptconv-copyleft | 0.0.3a12 |  |
+| `misaki_ja` | `MisakiJaPhonemizer` | `misaki` | scriptconv-copyleft | 0.0.3a12 |  |
+| `misaki_zh` | `MisakiZhPhonemizer` | `misaki` | scriptconv-copyleft | 0.0.3a12 |  |
+| `misaki_ko` | `MisakiKoPhonemizer` | `misaki` | scriptconv-copyleft | 0.0.3a12 |  |
+| `misaki_vi` | `MisakiViPhonemizer` | `misaki` | scriptconv-copyleft | 0.0.3a12 |  |
+| `espeak` | `EspeakPhonemizer` | `espeak` | scriptconv-copyleft | 0.0.3a12 | `gl`, `ru` |
+| `espeak_lt_accent` | `EspeakLithuanianAccentPhonemizer` | `espeak` | scriptconv-copyleft | 0.0.4a140 |  |
+| `gruut` | `GruutPhonemizer` | `gruut` | scriptconv | 0.0.3a12 |  |
+| `goruut` | `GoruutPhonemizer` | `goruut` | scriptconv | 0.0.3a12 |  |
+| `epitran` | `EpitranPhonemizer` | `epitran` | scriptconv | 0.0.3a12 |  |
+| `byt5` | `ByT5Phonemizer` | `byt5` | scriptconv | 0.0.3a12 |  |
+| `charsiu` | `CharsiuPhonemizer` | `byt5` | scriptconv | 0.0.3a12 |  |
+| `transphone` | `TransphonePhonemizer` | `transphone` | scriptconv-copyleft | 0.0.3a12 |  |
+| `phonetisaurus` | `PhonetisaurusPhonemizer` | `phonetisaurus` | scriptconv | 0.0.4a31 |  |
+| `mwl_phonemizer` | `MirandesePhonemizer` | `o2i` | scriptconv | 0.0.3a12 | `mwl` |
+| `deepphonemizer` | `DeepPhonemizer` | `en-phonemizers` | scriptconv | 0.0.3a12 |  |
+| `openphonemizer` | `OpenPhonemizer` | `en-phonemizers` | scriptconv | 0.0.3a12 |  |
+| `g2pen` | `G2PEnPhonemizer` | `en-phonemizers` | scriptconv | 0.0.3a12 |  |
+| `dizione` | `DizionePhonemizer` | `en-phonemizers` | scriptconv | 0.0.4a99 |  |
+| `leokani` | `LeokaniPhonemizer` | `en-phonemizers` | scriptconv | 0.0.4a136 |  |
+| `nemo_ipa` | `NemoIpaPhonemizer` | `en-phonemizers` | scriptconv | 0.0.4a151 |  |
+| `kolokwa` | `KolokwaPhonemizer` | `lir` | scriptconv | 0.0.4a137 | `lir` |
+| `tugaphone` | `TugaphonePhonemizer` | `pt-phonemizers` | scriptconv | 0.0.3a12 | `pt` |
+| `g2pfa` | `PersianPhonemizer` | `fa` | scriptconv-copyleft | 0.0.3a12 |  |
+| `openjtalk` | `OpenJTalkPhonemizer` | `ja-phonemizers` | scriptconv | 0.0.3a12 |  |
+| `openjtalk_prosody` | `OpenJTalkProsodyPhonemizer` | `ja-phonemizers` | scriptconv-copyleft | 0.0.4a142 |  |
+| `cutlet` | `CutletPhonemizer` | `ja-phonemizers` | scriptconv | 0.0.3a12 |  |
+| `pykakasi` | `PyKakasiPhonemizer` | `ja-phonemizers` | scriptconv-copyleft | 0.0.3a12 |  |
+| `cotovia` | `CotoviaPhonemizer` | `gl` | scriptconv-copyleft | 0.0.3a12 | `gl` |
+| `ahotts` | `AhoTTSPhonemizer` | `eu` | scriptconv-copyleft | 0.0.3a12 |  |
+| `phonikud` | `PhonikudPhonemizer` | `he` | scriptconv | 0.0.3a12 | `he` |
+| `hebrew_ipa` | `HebrewIPAPhonemizer` | `he` | scriptconv-copyleft | 0.0.4a142 |  |
+| `tltk` | `TLTKPhonemizer` | `th` | scriptconv-copyleft | 0.0.4a142 |  |
+| `pawp` | `PawpPhonemizer` | `espeak` | scriptconv-copyleft | 0.0.4a193 |  |
+| `tiny_vanya` | `TinyVanyaPhonemizer` | `espeak` | scriptconv-copyleft | 0.0.4a198 |  |
+| `mantoq` | `MantoqPhonemizer` | `ar-phonemizers` | scriptconv-nonfree | 0.0.3a12 |  |
+| `halabi` | `HalabiPhonemizer` | `ar-phonemizers` | scriptconv-nonfree | 0.0.4a19 |  |
+| `iqra` | `IqraPhonemizer` | `ar-phonemizers` | scriptconv-nonfree | 0.0.4a19 |  |
+| `viphoneme` | `VIPhonemePhonemizer` | `vi` | scriptconv-nonfree | 0.0.3a12 |  |
+| `g2pk` | `G2PKPhonemizer` | `ko` | scriptconv-copyleft | 0.0.3a12 |  |
+| `kog2p` | `KoG2PPhonemizer` | `ko` | scriptconv-copyleft | 0.0.3a12 |  |
+| `g2pc` | `G2pCPhonemizer` | `zh-phonemizers` | scriptconv | 0.0.3a12 |  |
+| `g2pm` | `G2pMPhonemizer` | `zh-phonemizers` | scriptconv | 0.0.3a12 |  |
+| `g2pw` | `G2PWPhonemizer` | `zh-phonemizers` | scriptconv | 0.0.4a103 |  |
+| `pypinyin` | `PypinyinPhonemizer` | `zh-phonemizers` | scriptconv | 0.0.3a12 |  |
+| `xpinyin` | `XpinyinPhonemizer` | `zh-phonemizers` | scriptconv | 0.0.3a12 |  |
+| `jieba` | `JiebaPhonemizer` | `zh-phonemizers` | scriptconv | 0.0.3a12 |  |
+| `f5tts_char` | `F5TTSCharPhonemizer` | `phonemizers` | scriptconv | 0.0.4a110 |  |
+| `f5tts_pinyin` | `F5TTSPinyinPhonemizer` | `zh-phonemizers` | scriptconv | 0.0.4a110 |  |
+| `vosk` | `VoskPhonemizer` | `phonemizers` | scriptconv | 0.0.4a10 | `ru` |
+| `tinyvoca_ru` | `TinyVocaRuPhonemizer` | `stress` | scriptconv | 0.0.4a197 |  |
+| `shami` | `ShamiPhonemizer` | `shami` | scriptconv | 0.0.3a12 |  |
+| `arbtok` | `ArbtokPhonemizer` | `ar-phonemizers` | scriptconv | 0.0.3a12 | `ar` |
+| `euskaphone` | `EuskaphonePhonemizer` | `eu` | scriptconv | 0.0.3a12 | `eu` |
+| `barranquenho` | `BarranquenhoPhonemizer` | `o2i` | scriptconv | 0.0.3a12 |  |
+| `orthography2ipa` | `Orthography2IPAPhonemizer` | `o2i` | scriptconv | 0.0.3a12 | `gl`, `ru` |
+| `africa_g2p` | `AfricaG2PPhonemizer` | `africa` | scriptconv-nonfree | 0.0.4a14 |  |
+| `ghana_g2p` | `GhanaG2PPhonemizer` | `ghana` | scriptconv-nonfree | 0.0.4a30 |  |
+| `matoub_kab` | `MatoubKabylePhonemizer` | `phonemizers` | scriptconv | 0.0.4a32 |  |
 <!-- backends:end -->
 
 Two languages list `espeak` and `orthography2ipa` because their chains end

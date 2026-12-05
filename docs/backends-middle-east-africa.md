@@ -21,19 +21,19 @@ get_phonemizer(Phonemizer.MATOUB_KAB).phonemize_string("azul", "kab")   # 'æzul
 The table lists each backend of this family. [backends.md](backends.md) lists all of them.
 
 <!-- family:start -->
-| Backend | Class | Extra | Package | Language default |
-|---|---|---|---|---|
-| `g2pfa` | `PersianPhonemizer` | `fa` | scriptconv-copyleft |  |
-| `phonikud` | `PhonikudPhonemizer` | `he` | scriptconv | `he` |
-| `hebrew_ipa` | `HebrewIPAPhonemizer` | `he` | scriptconv-copyleft |  |
-| `mantoq` | `MantoqPhonemizer` | `ar-phonemizers` | scriptconv-nonfree |  |
-| `halabi` | `HalabiPhonemizer` | `ar-phonemizers` | scriptconv-nonfree |  |
-| `iqra` | `IqraPhonemizer` | `ar-phonemizers` | scriptconv-nonfree |  |
-| `shami` | `ShamiPhonemizer` | `shami` | scriptconv |  |
-| `arbtok` | `ArbtokPhonemizer` | `ar-phonemizers` | scriptconv | `ar` |
-| `africa_g2p` | `AfricaG2PPhonemizer` | `africa` | scriptconv-nonfree |  |
-| `ghana_g2p` | `GhanaG2PPhonemizer` | `ghana` | scriptconv-nonfree |  |
-| `matoub_kab` | `MatoubKabylePhonemizer` | `phonemizers` | scriptconv |  |
+| Backend | Class | Extra | Package | Since | Language default |
+|---|---|---|---|---|---|
+| `g2pfa` | `PersianPhonemizer` | `fa` | scriptconv-copyleft | 0.0.3a12 |  |
+| `phonikud` | `PhonikudPhonemizer` | `he` | scriptconv | 0.0.3a12 | `he` |
+| `hebrew_ipa` | `HebrewIPAPhonemizer` | `he` | scriptconv-copyleft | 0.0.4a142 |  |
+| `mantoq` | `MantoqPhonemizer` | `ar-phonemizers` | scriptconv-nonfree | 0.0.3a12 |  |
+| `halabi` | `HalabiPhonemizer` | `ar-phonemizers` | scriptconv-nonfree | 0.0.4a19 |  |
+| `iqra` | `IqraPhonemizer` | `ar-phonemizers` | scriptconv-nonfree | 0.0.4a19 |  |
+| `shami` | `ShamiPhonemizer` | `shami` | scriptconv | 0.0.3a12 |  |
+| `arbtok` | `ArbtokPhonemizer` | `ar-phonemizers` | scriptconv | 0.0.3a12 | `ar` |
+| `africa_g2p` | `AfricaG2PPhonemizer` | `africa` | scriptconv-nonfree | 0.0.4a14 |  |
+| `ghana_g2p` | `GhanaG2PPhonemizer` | `ghana` | scriptconv-nonfree | 0.0.4a30 |  |
+| `matoub_kab` | `MatoubKabylePhonemizer` | `phonemizers` | scriptconv | 0.0.4a32 |  |
 <!-- family:end -->
 
 ## Output of each backend
