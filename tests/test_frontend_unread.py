@@ -1,4 +1,5 @@
 """The runs of each chunk that reach the listener as nothing or as raw characters."""
+import re
 import sys
 import threading
 
@@ -11,7 +12,7 @@ pytest.importorskip("quebra_frases")
 import text2spoken
 
 from scriptconv.frontend import Chunk, FrontendConfig, Stages, TextFrontend, spoken_normalizer
-from scriptconv.phonemizers import GraphemePhonemizer, UnreadRun, UnreadTextError
+from scriptconv.phonemizers import GraphemePhonemizer, Segment, UnreadRun, UnreadTextError
 from scriptconv.phonemizers.base import BasePhonemizer
 from scriptconv.phonemizers.o2ipa import Orthography2IPAPhonemizer
 
@@ -164,3 +165,129 @@ def test_a_stretch_that_both_sources_report_appears_once_as_normaliser():
     kab = frontend(DropsDigits(), "kab-DZ", spoken_normalizer())
     (segment,) = kab.segments("yuɣ 1,5 n tmellalin")
     assert segment.unread == (UnreadRun("1,5", 4, 7, "normalizer"), UnreadRun("tmellalin", 10, 19, "backend"))
+
+
+def texts_of(segments):
+    return [run.text for segment in segments for run in segment.unread]
+
+
+@pytest.mark.parametrize("lang, text", [
+    ("ku", "Silav tu çawa yî îro"),
+    ("pa-PK", "آپ کیویں ہو"),
+    ("zh", "nǐ hǎo"),
+])
+def test_text_that_the_engine_reads_is_no_run_even_in_another_script_than_the_table_says(lang, text):
+    reader = frontend(Orthography2IPAPhonemizer(), lang)
+    assert runs(reader, text) == [()]
+    strict = frontend(Orthography2IPAPhonemizer(), lang, strict=True)
+    assert strict.phonemize(text)
+
+
+def test_the_engine_confirms_a_candidate_run():
+    ja = frontend(Orthography2IPAPhonemizer(), "ja")
+    assert runs(ja, "日本語です カタカナ") == [(UnreadRun("日本語", 0, 3, "backend"),)]
+    sr = frontend(Orthography2IPAPhonemizer(), "sr")
+    assert runs(sr, "zdravo svete") == [()]
+    assert runs(sr, "здраво свете") == [()]
+
+
+BLOCKS = "First 你好 here. [[x1]] Second 世界 there. [[x2]] Third 안녕 end."
+
+
+@pytest.mark.parametrize("chunk", [Chunk.SENTENCE, Chunk.CLAUSE])
+def test_a_whole_text_run_stays_off_a_block_segment(chunk):
+    dizione = pytest.importorskip("scriptconv.phonemizers.dizione")
+    en = frontend(dizione.DizionePhonemizer(), "en-US")
+    segments = list(en.segments(BLOCKS, Stages(chunk=chunk)))
+    assert texts_of(segments) == ["你好", "世界", "안녕"]
+    assert all(segment.text is None for segment in segments if segment.unread)
+
+
+@pytest.mark.parametrize("chunk", [Chunk.PARAGRAPH, Chunk.NONE])
+def test_a_joined_whole_text_keeps_the_runs_of_every_piece(chunk):
+    dizione = pytest.importorskip("scriptconv.phonemizers.dizione")
+    en = frontend(dizione.DizionePhonemizer(), "en-US")
+    (segment,) = en.segments(BLOCKS, Stages(chunk=chunk))
+    assert segment.text is None
+    assert [run.text for run in segment.unread] == ["你好", "世界", "안녕"]
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("Hello, 7, world.", ["7"]),
+    ("Hello, 7.", ["7"]),
+    ("42 … $5 42 see", ["42", "5", "42"]),
+])
+def test_a_clause_with_no_phonemes_gives_its_run_to_a_neighbour(text, expected):
+    en = frontend(Orthography2IPAPhonemizer(), "en-US")
+    for chunk in Chunk:
+        segments = list(en.segments(text, Stages(chunk=chunk)))
+        assert_slices(segments)
+        assert texts_of(segments) == expected
+
+
+def test_a_clause_run_moves_to_the_next_clause_text():
+    en = frontend(Orthography2IPAPhonemizer(), "en-US")
+    segments = list(en.segments("Hello, 7, world.", Stages(chunk=Chunk.CLAUSE)))
+    assert [(s.text, s.unread) for s in segments] == [
+        ("Hello,", ()), ("7, world.", (UnreadRun("7", 0, 1, "backend"),))]
+
+
+def test_a_text_with_digits_only_gives_no_segment_and_strict_raises():
+    assert list(frontend(Orthography2IPAPhonemizer(), "en-US").segments("12.")) == []
+    with pytest.raises(UnreadTextError) as error:
+        frontend(Orthography2IPAPhonemizer(), "en-US", strict=True).phonemize("12.")
+    assert error.value.unread == ("12",)
+
+
+def test_the_runs_after_a_cut_leading_mark_shift_with_the_text():
+    kab = frontend(GraphemePhonemizer(), "en-US", spoken_normalizer())
+    segments = list(kab.segments('[[x1]] , «, 7 apple $5 720% '))
+    assert_slices(segments)
+    assert texts_of(segments) == ["$5", "720%"]
+
+
+class Bounded(GraphemePhonemizer):
+    """Bounded segments with their text, and the digit runs of a text as its unread runs."""
+
+    def phonemize_segments(self, text, lang):
+        yield Segment(("<bos>", *text.strip(), "<eos>"), bounded=True, text=text.strip())
+
+    def unread(self, text, lang):
+        return tuple(UnreadRun(m.group(), m.start(), m.end(), "backend") for m in re.finditer(r"\d+", text))
+
+
+def test_joined_bounded_clauses_shift_the_runs_of_the_later_clause():
+    reader = frontend(Bounded(), "en-US")
+    (segment,) = reader.segments("Hi 1, ok 22.", Stages(chunk=Chunk.CLAUSE), join_sentences=True)
+    assert segment.text == "Hi 1, ok 22."
+    assert segment.unread == (UnreadRun("1", 3, 4, "backend"), UnreadRun("22", 9, 11, "backend"))
+    assert_slices([segment])
+
+
+WORDS = ["apple", "see", "ok", "Hello", "world", "Silav", "yuɣ", "n", "tmellalin"]
+MARKS = [".", ",", ";", ":", "!", "?", "(", ")", "«", "»", '"', "—", "…", "\n\n", " [[x1]] "]
+
+
+def random_text(rng):
+    parts = []
+    for _ in range(rng.randint(2, 14)):
+        kind = rng.random()
+        parts.append(rng.choice(WORDS) if kind < .45 else str(rng.randint(0, 999)) if kind < .65
+                     else rng.choice(MARKS) if kind < .9 else f"{rng.randint(1, 9)},{rng.randint(1, 9)}")
+    return " ".join(parts)
+
+
+@pytest.mark.parametrize("name", ["graphemes", "o2i"])
+def test_every_chunk_size_gives_the_same_runs_and_each_slices(name):
+    import random
+    rng = random.Random(549)
+    reader = (frontend(GraphemePhonemizer(), "kab-DZ", spoken_normalizer()) if name == "graphemes"
+              else frontend(Orthography2IPAPhonemizer(), "en-US"))
+    for _ in range(150):
+        text = random_text(rng)
+        seen = set()
+        for chunk, join in [(c, False) for c in Chunk] + [(Chunk.SENTENCE, True), (Chunk.CLAUSE, True)]:
+            segments = list(reader.segments(text, Stages(chunk=chunk), join_sentences=join))
+            assert_slices(segments)
+            seen.add(tuple(sorted(texts_of(segments))))
+        assert len(seen) == 1, (text, seen)

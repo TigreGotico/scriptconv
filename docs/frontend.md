@@ -501,8 +501,8 @@ is `run.text`. Two sources report runs:
   `spoken_normalizer()` leaves as written, such as `1,5` in Kabyle. A text with
   no digit and none of ``% $ € £ ¥ ° ² ³ ½ + = < > @ # & / §`` makes no call.
 - **The backend.** The `reason` is `"backend"`. The orthography2ipa backend
-  reports each digit run and each run of letters in a script that its engine
-  does not read. With a `normalize` hook it reports no digit. The dizione
+  reports each digit run, and each run of letters in a script other than the
+  script of the language that the engine gives no symbol for. With a `normalize` hook it reports no digit. The dizione
   backend reports each run of letters outside the Latin script.
 
 A stretch that both sources report appears once, with the reason
@@ -516,12 +516,20 @@ kab = TextFrontend(FrontendConfig("kab-DZ", Phonemizer.GRAPHEMES, normalizer=spo
 ```
 
 A backend that reads whole text, such as dizione, gives `Segment.text` as
-`None`. Its runs are on the first segment of each cut of the text, and the
-offsets index the staged text of that cut.
+`None`. Then `start` and `end` index the staged text of the cut that the run
+came from, and only `run.text` identifies the run. A joined chunk holds the
+runs of all its cuts, in order.
+
+A run goes with the text of a chunk that has phonemes. A clause that gives no
+phonemes passes its runs to the next clause of its sentence, or to the last
+one, and its text joins the text of that clause. A text that gives no segment
+at all, such as `12.` for an engine that drops digits, gives no run in
+non-strict mode.
 
 With `strict=True`, a chunk with a run raises `UnreadTextError`. Its `unread`
 attribute holds the texts of the runs. With `strict=False`, the call raises
-nothing and logs nothing.
+nothing and logs nothing. `prepare` and `say_as` raise nothing for a run in
+strict mode.
 
 ```python
 from scriptconv.phonemizers import UnreadTextError

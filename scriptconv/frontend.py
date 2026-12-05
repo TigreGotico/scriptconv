@@ -541,8 +541,8 @@ def _join(pieces: Iterable[_Piece], space: Segment) -> _Piece:
                 size += len(text)
         joined.text = "".join(parts)
         joined.unread = tuple(runs)
-    elif texts:
-        joined.unread = texts[0][2]
+    else:
+        joined.unread = tuple(run for _, _, unread in texts for run in unread)
     return joined
 
 
@@ -935,7 +935,8 @@ class TextFrontend:
                 self._add_block(held, parts, index, stages)
                 marks, quotes = _marks_after(parts[index + 1], self._reads_as_word)
                 if marks:
-                    held.text = (held.text or "") + marks
+                    if held.text is not None or not held.unread:
+                        held.text = (held.text or "") + marks
                 following = _FOLLOWING.match(parts[index + 1], len(marks))[0]
                 continue
             after_block = index > 0
@@ -1096,6 +1097,9 @@ class TextFrontend:
         *tokens* tells whether the backend appends clause symbols.
         """
         texts = _clauses(sentence) if clauses else [sentence]
+        # The text and runs of the clauses that gave no piece, which the next clause, or the last one, carries.
+        carried, carried_runs = "", ()
+        held: List[_Piece] = []
         for index, part in enumerate(texts):
             if not part.strip():
                 continue
@@ -1106,17 +1110,35 @@ class TextFrontend:
             segments = self._reader(stages).phonemize_segments(part, self._backend_lang(stages.lang))
             read = [piece for piece in map(_Piece.of, segments) if piece.phonemes]
             self._check_read(part, [p for piece in read for p in piece.phonemes], stages)
+            if not read:
+                if unread:
+                    carried_runs += _shifted(unread, len(carried) + 1 if carried else 0)
+                    carried = f"{carried} {part.strip()}" if carried else part.strip()
+                continue
             words_follow = clauses and any(c.isalnum() for c in "".join(texts[index + 1:]))
             for count, piece in enumerate(read, 1):
                 piece.text = part.strip() if count == 1 else ""
                 piece.unread = unread if count == 1 else ()
+                if count == 1 and carried:
+                    piece.unread = carried_runs + _shifted(unread, len(carried) + 1)
+                    piece.text = f"{carried} {piece.text}"
+                    carried, carried_runs = "", ()
                 piece.ends_in_token = tokens and piece.phonemes[-1] in _CLAUSE_TOKENS
                 if count == len(read):
                     if words_follow and piece.ends_in_token:
                         piece.add(self._space.phonemes, self._space.streams)
                     piece.ends_sentence = not words_follow
                     piece.ends_paragraph = ends_paragraph and not words_follow
-                yield piece
+            yield from held
+            held = read
+            if not self._may_carry(texts[index + 1:], stages):
+                yield from held
+                held = []
+        if carried and held:
+            first = held[0]
+            first.unread += _shifted(carried_runs, len(first.text) + 1)
+            first.text = f"{first.text} {carried}"
+        yield from held
 
     def _whole_text_read(self, text: str, stages: Stages, clauses: bool) -> Iterator[_Piece]:
         """Steps 2 to 5 for a ``reads_whole_text`` backend, one piece per sentence, or per segment with *clauses*.
@@ -1216,7 +1238,8 @@ class TextFrontend:
         """
         text, after = parts[index - 1], parts[index + 1]
         symbols = parts[index][2:-2].strip()
-        piece.text = " ".join(filter(None, (piece.text, parts[index])))
+        if piece.text is not None or not piece.unread:
+            piece.text = " ".join(filter(None, (piece.text, parts[index])))
         phonemes = piece.phonemes
         space, space_streams = self._space.phonemes, self._space.streams
         tail = text.rsplit(None, 1)[-1] if text[-1:].strip() else ""
@@ -1378,6 +1401,14 @@ class TextFrontend:
             LOG.warning("%s failed for lang=%r: %s. The text continues without it.",
                         name, stages.lang, e)
             return text
+
+    def _may_carry(self, rest: List[str], stages: Stages) -> bool:
+        """Whether a later clause of the sentence can give a run that no piece carries, so the last piece waits."""
+        text = "".join(rest)
+        if not text.strip():
+            return False
+        return type(self.backend).unread is not BasePhonemizer.unread or bool(
+            stages.normalize and self._normalizer_unread is not None and _UNREAD_CANDIDATE.search(text))
 
     @functools.cached_property
     def _normalizer_unread(self) -> Optional[Callable[..., tuple]]:

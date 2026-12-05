@@ -308,8 +308,8 @@ class Segment:
     stages and without an appended clause mark; ``None`` when the backend cannot say."""
     unread: Tuple[UnreadRun, ...] = ()
     """The runs of :attr:`text` that reach the listener as nothing or as raw characters, in text order.
-    For a backend that reads whole text, :attr:`text` is ``None``: the runs are on the first segment
-    of each cut and index the staged text of that cut."""
+    When :attr:`text` is ``None``, as for a backend that reads whole text, ``start`` and ``end`` index the
+    staged text of the cut that the run came from, and only ``text`` identifies it."""
 
 
 class MissingLanguageError(ValueError):
