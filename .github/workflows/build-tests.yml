@@ -3,6 +3,9 @@ name: Build Tests
 on:
   pull_request:
     branches: [dev, master]
+  push:
+    branches: [dev]
+    paths-ignore: ['CHANGELOG.md', 'scriptconv/version.py']
   workflow_dispatch:
 
 jobs:

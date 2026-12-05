@@ -382,7 +382,12 @@ def _tashkeel(model: Optional[str] = None, waqf: bool = False):
                 "Arabic diacritization requires the text2tashkeel package: "
                 "pip install scriptconv[tashkeel]  (or pip install text2tashkeel)"
             ) from e
-        _TASHKEEL_CACHE[key] = Diacritizer(model, waqf=waqf)
+        # A phonemizer reads the glottal stop from the hamza letter, so the model restores it.
+        # A model with no constrained decoder refuses the flag, and loads without it.
+        try:
+            _TASHKEEL_CACHE[key] = Diacritizer(model, waqf=waqf, allow_restoration=True)
+        except ValueError:
+            _TASHKEEL_CACHE[key] = Diacritizer(model, waqf=waqf)
     return _TASHKEEL_CACHE[key]
 
 
