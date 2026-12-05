@@ -17,7 +17,7 @@ from linguatag import LanguageTag, LanguageTagError, parse_tag
 from scriptconv.diacritics import _diacritizer_family, strip_diacritics
 from scriptconv.phonemizers._moved import deprecated_getattr
 from scriptconv.phonemizers.enums import Alphabet
-from scriptconv.phonemizers.base import BasePhonemizer, UnsupportedLanguageError, _check_alphabet
+from scriptconv.phonemizers.base import BasePhonemizer, UnsupportedLanguageError, require_engine
 # An ONNX Runtime execution provider name. A caller that wants CUDA passes providers=.
 ProviderSpec = str
 
@@ -57,6 +57,7 @@ class ByT5Phonemizer(BasePhonemizer):
     BYT5_LANGS =['ca-ES', 'cy-GB', 'da-DK', 'de-DE', 'en-GB', 'en-US', 'es-ES', 'et-EE', 'eu-ES', 'fa-IR', 'fr-FR',
                  'ga-IE', 'hr-HR', 'hu-HU', 'id-ID', 'is-IS', 'it-IT', 'ja-JP', 'ko-KR', 'nb-NO', 'nl-NL', 'pl-PL',
                  'pt-BR', 'pt-PT', 'qu-PE', 'ro-RO', 'sr-RS', 'sv-SE', 'tr-TR', 'yue-CN', 'zh-CN']
+    SUPPORTED_LANGS = BYT5_LANGS
 
     def __init__(self, model: Optional[str] = None, tokenizer_config: Optional[str] = None,
                  providers: Optional[Sequence[ProviderSpec]] = None,
@@ -89,11 +90,6 @@ class ByT5Phonemizer(BasePhonemizer):
         self.session = make_session(self.onnx_model_path, providers=providers, use_cuda=use_cuda)
         with open(self.tokenizer_config, "r") as f:
             self.tokens: Dict[str, int] = json.load(f).get("added_tokens_decoder", {})
-
-    @classmethod
-    def get_lang(cls, target_lang: str) -> str:
-        """The closest label of BYT5_LANGS; raises ValueError when none is close."""
-        return cls.match_lang(target_lang, cls.BYT5_LANGS)
 
     def _decode_phones(self, preds: List[int]) -> str:
         """The UTF-8 text of the predicted token ids, without the added tokens."""
@@ -148,6 +144,7 @@ class CharsiuPhonemizer(ByT5Phonemizer):
                   'srp', 'hbs-latn', 'hbs-cyrl', 'snd', 'slo', 'slv', 'spa', 'spa-latin', 'spa-me', 'swa', 'swe', 'tgl',
                   'tam', 'tat', 'tha', 'tur', 'tuk', 'ukr', 'vie-n', 'vie-c', 'vie-s', 'wel-nw', 'wel-sw', 'ice', 'ang',
                   'gle', 'enm', 'syc', 'glg', 'sme', 'egy']
+    SUPPORTED_LANGS = BYT5_LANGS
     # BCP-47 tags for the labels whose code does not name the script of their
     # CharsiuG2P data:
     # - srp (dicts/srp.tsv) is Serbian in Cyrillic. It ties with hbs-cyrl, so a
@@ -224,6 +221,7 @@ class GruutPhonemizer(BasePhonemizer):
     engine_distribution = "gruut"
     GRUUT_LANGS = ["en", "ar", "ca", "cs", "de", "es", "fa", "fr", "it",
                    "lb", "nl", "pt", "ru", "sv", "sw"]
+    SUPPORTED_LANGS = GRUUT_LANGS
 
     def __init__(self):
         super().__init__(Alphabet.IPA)
@@ -232,22 +230,10 @@ class GruutPhonemizer(BasePhonemizer):
         """The language pack of *lang*, ``gruut-lang-fr`` for ``fr``."""
         return (f"gruut-lang-{lang}",)
 
-    @classmethod
-    def get_lang(cls, target_lang: str) -> str:
-        """The closest code of GRUUT_LANGS; raises ValueError when none is close."""
-        return cls.match_lang(target_lang, cls.GRUUT_LANGS)
-
     def _text_to_phonemes(self, text: str, lang: Optional[str] = None):
         """The word phonemes of each sentence of *text*, one list per sentence."""
         lang = self.get_lang(lang)
-        try:
-            from gruut import TextProcessor
-        except ImportError as e:
-            raise ImportError(
-                "gruut is required for the Gruut phonemizer. "
-                "Install it with 'pip install gruut' "
-                "(or 'pip install scriptconv[gruut]')."
-            ) from e
+        TextProcessor = require_engine("gruut", "Gruut", "gruut").TextProcessor
         processors = _GRUUT.processors
         processor = processors.get(lang)
         if processor is None:
@@ -433,15 +419,8 @@ class GoruutPhonemizer(BasePhonemizer):
 
     def __init__(self, remote_url=None):
         super().__init__(Alphabet.IPA)
-        try:
-            from pygoruut.pygoruut import Pygoruut
-            from pygoruut.pygoruut_languages import PygoruutLanguages
-        except ImportError as e:
-            raise ImportError(
-                "pygoruut is required for the Goruut phonemizer. "
-                "Install it with 'pip install pygoruut' "
-                "(or 'pip install scriptconv[goruut]')."
-            ) from e
+        Pygoruut = require_engine("pygoruut.pygoruut", "Goruut", "goruut").Pygoruut
+        PygoruutLanguages = require_engine("pygoruut.pygoruut_languages", "Goruut", "goruut").PygoruutLanguages
 
         self.pygoruut_langs = PygoruutLanguages()
         self._server_finalizer = None
@@ -516,14 +495,7 @@ class EpitranPhonemizer(BasePhonemizer):
 
     def __init__(self):
         super().__init__(Alphabet.IPA)
-        try:
-            import epitran
-        except ImportError as e:
-            raise ImportError(
-                "epitran is required for the Epitran phonemizer. "
-                "Install it with 'pip install epitran' "
-                "(or 'pip install scriptconv[epitran]')."
-            ) from e
+        epitran = require_engine("epitran", "Epitran", "epitran")
         self.epitran = epitran
         self._epis: Dict[str, epitran.Epitran] = {}
 
@@ -618,16 +590,8 @@ class PhonetisaurusPhonemizer(BasePhonemizer):
             separator: joins the symbols of one word; pass "" for a bare string.
             normalizer: see :class:`BasePhonemizer`.
         """
-        _check_alphabet(self, alphabet, self.SUPPORTED_ALPHABETS)
         super().__init__(alphabet, normalizer=normalizer)
-        try:
-            import phonetisaurus
-        except ImportError as e:
-            raise ImportError(
-                "phonetisaurus is required for the Phonetisaurus phonemizer. "
-                "Install it with 'pip install phonetisaurus' "
-                "(or 'pip install scriptconv[phonetisaurus]')."
-            ) from e
+        phonetisaurus = require_engine("phonetisaurus", "Phonetisaurus", "phonetisaurus")
         if not model or not os.path.isfile(model):
             raise ValueError(
                 "Phonetisaurus phonemization needs a local trained FST: pass "

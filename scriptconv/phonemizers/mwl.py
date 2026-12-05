@@ -23,20 +23,11 @@ class MirandesePhonemizer(BasePhonemizer):
     engine_distribution = Orthography2IPAPhonemizer.engine_distribution
     revision_distributions = Orthography2IPAPhonemizer.revision_distributions
 
-    _LANGS = list(DIALECTS)
+    SUPPORTED_LANGS = list(DIALECTS)
 
     def __init__(self):
         super().__init__(Alphabet.IPA)
         self._o2i = Orthography2IPAPhonemizer()
-
-    @classmethod
-    def get_lang(cls, target_lang: str) -> str:
-        """The closest supported Mirandese variety code.
-
-        Raises:
-            ValueError: If the language code is unsupported.
-        """
-        return cls.match_lang(target_lang, cls._LANGS)
 
     def phonemize_string(self, text: str, lang: str = "mwl") -> str:
         return self._o2i.phonemize_string(text, DIALECTS[self.get_lang(lang)])

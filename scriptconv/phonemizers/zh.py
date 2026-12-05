@@ -34,7 +34,7 @@ import re
 import unicodedata
 from typing import List
 
-from scriptconv.phonemizers.base import BasePhonemizer, UnreadTextError, _check_alphabet
+from scriptconv.phonemizers.base import BasePhonemizer, UnreadTextError, require_engine
 from scriptconv.phonemizers._thirdparty.zh_num import num2str
 from scriptconv.phonemizers.enums import Alphabet
 
@@ -66,24 +66,14 @@ class JiebaPhonemizer(BasePhonemizer):
 
     engine_distribution = "jieba"
 
+    SUPPORTED_LANGS = ["zh"]
+
     def __init__(self):
         super().__init__(Alphabet.HANZI)
 
-    @classmethod
-    def get_lang(cls, target_lang: str) -> str:
-        """``"zh"`` when *target_lang* is close to it; raises ValueError otherwise."""
-        return cls.match_lang(target_lang, ["zh"])
-
     def phonemize_string(self, text: str, lang: str = "zh") -> str:
         """The words of *text* as Jieba cuts them, with digits read as Chinese numbers."""
-        try:
-            import jieba
-        except ImportError as e:
-            raise ImportError(
-                "jieba is required for the Jieba phonemizer. "
-                "Install it with 'pip install jieba' "
-                "(or 'pip install scriptconv[zh-phonemizers]')."
-            ) from e
+        jieba = require_engine("jieba", "Jieba", "zh-phonemizers")
         self.get_lang(lang)
         seg_list = jieba.cut(text, cut_all=False)
         # NFKC folds a full-width digit such as "３" to the ASCII digit that num2str reads.
@@ -100,8 +90,10 @@ class BaseChinesePinyinPhonemizer(BasePhonemizer):
         retone: write the IPA tones as arrows (see :meth:`_retone`).
     """
 
+    SUPPORTED_LANGS = ["zh"]
+    SUPPORTED_ALPHABETS = (Alphabet.PINYIN, Alphabet.IPA)
+
     def __init__(self, alphabet=Alphabet.PINYIN, jieba: bool = True, retone=True):
-        _check_alphabet(self, alphabet, [Alphabet.PINYIN, Alphabet.IPA])
         super().__init__(alphabet)
         self.jieba = jieba
         self.retone = retone
@@ -113,11 +105,6 @@ class BaseChinesePinyinPhonemizer(BasePhonemizer):
                 "`pip install scriptconv[zh-phonemizers]`"
             ) from None
         self.pinyin_to_ipa = pinyin_to_ipa
-
-    @classmethod
-    def get_lang(cls, target_lang: str) -> str:
-        """``"zh"`` when *target_lang* is close to it; raises ValueError otherwise."""
-        return cls.match_lang(target_lang, ["zh"])
 
     @staticmethod
     def _retone(p):

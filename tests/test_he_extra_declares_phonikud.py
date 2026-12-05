@@ -1,7 +1,7 @@
 """Pins the ``he`` extra to actually provide the modules the Hebrew
 phonemizer/diacritizer import.
 
-``scriptconv/phonemizers/he.py`` does ``from phonikud import phonemize`` --
+``scriptconv/phonemizers/he.py`` imports ``phonikud`` --
 that is the ``phonikud`` PyPI distribution, a separate package from
 ``phonikud-onnx`` (which ``scriptconv/diacritics.py`` uses for niqqud
 restoration via ``from phonikud_onnx import Phonikud``). Both backends are
@@ -40,11 +40,7 @@ def test_he_extra_declares_both_phonikud_distributions():
     assert "phonikud" in names
 
 
-def test_he_py_imports_from_declared_distribution():
-    he_py = (PYPROJECT.parent / "scriptconv" / "phonemizers" / "he.py").read_text()
-    assert "from phonikud import" in he_py
-    names = _he_extra_requirement_names()
-    assert "phonikud" in names, (
-        "he.py imports the 'phonikud' package but the [he] extra does not "
-        "declare it"
-    )
+def test_the_he_extra_declares_the_engine_of_the_hebrew_phonemizer():
+    from scriptconv.phonemizers.he import PhonikudPhonemizer
+    assert PhonikudPhonemizer.engine_distribution == "phonikud"
+    assert "phonikud" in _he_extra_requirement_names()

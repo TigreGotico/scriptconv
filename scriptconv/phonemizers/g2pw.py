@@ -56,7 +56,6 @@ from scriptconv.phonemizers.base import (
     BasePhonemizer,
     ModelUnavailableError,
     UnreadTextError,
-    _check_alphabet,
 )
 from scriptconv.phonemizers.enums import Alphabet
 
@@ -229,14 +228,12 @@ class G2PWPhonemizer(BasePhonemizer):
     with a space.
     """
 
+    SUPPORTED_LANGS = ["zh"]
+    SUPPORTED_ALPHABETS = (Alphabet.PINYIN,)
+
     def __init__(self, alphabet: Alphabet = Alphabet.PINYIN):
-        _check_alphabet(self, alphabet, [Alphabet.PINYIN])
         super().__init__(alphabet)
         self.converter = _load_converter()
-
-    @classmethod
-    def get_lang(cls, target_lang: str) -> str:
-        return cls.match_lang(target_lang, ["zh"])
 
     def _sentence_symbols(self, sentence: str) -> List[str]:
         """The symbols of one sentence.

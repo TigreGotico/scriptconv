@@ -18,6 +18,7 @@ from scriptconv.phonemizers.base import (
     UnreadRun,
     UnsupportedLanguageError,
     letter_runs_outside,
+    require_engine,
 )
 from scriptconv.phonemizers.enums import Alphabet
 from scriptconv.scripts import lang_to_script
@@ -92,19 +93,12 @@ class Orthography2IPAPhonemizer(BasePhonemizer):
         Raises:
             ValueError: If orthography2ipa has no spec for *target_lang*.
         """
-        try:
-            import orthography2ipa
-        except ImportError as e:
-            raise ImportError(
-                "orthography2ipa is required for the Orthography2IPA phonemizer. "
-                "Install it with 'pip install orthography2ipa' "
-                "(or 'pip install scriptconv[o2i]')."
-            ) from e
+        orthography2ipa = require_engine("orthography2ipa", "Orthography2IPA", "o2i")
         resolved = orthography2ipa.resolve(target_lang)
         if resolved not in _KNOWN_SPECS:
             try:
                 orthography2ipa.G2P(resolved)
-            except Exception as exc:
+            except KeyError as exc:
                 raise UnsupportedLanguageError(
                     f"orthography2ipa: unsupported language {target_lang!r}"
                 ) from exc

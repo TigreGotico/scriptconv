@@ -54,6 +54,8 @@ class ShamiPhonemizer(BasePhonemizer):
     #: An Arabic span is Levantine whatever tag the caller gives, and a Latin span is English.
     script_languages = {"Arab": "apc", "Latn": "en"}
 
+    SUPPORTED_LANGS = ["ar", "en"]
+
     def __init__(self, alphabet: Alphabet = Alphabet.IPA,
                  diacritizer_backend: str = "auto",
                  inventory: int = 88):
@@ -62,10 +64,6 @@ class ShamiPhonemizer(BasePhonemizer):
         super().__init__(alphabet)
         self.frontend = TextFrontend(diacritizer_backend=diacritizer_backend,
                                      inventory=inventory)
-
-    @classmethod
-    def get_lang(cls, target_lang: str) -> str:
-        return cls.match_lang(target_lang, ["ar", "en"])
 
     def phonemize_string(self, text: str, lang: str) -> str:
         """Return the raw IPA string for ``text``.

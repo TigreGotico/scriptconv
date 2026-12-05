@@ -29,7 +29,6 @@ from scriptconv.phonemizers.base import (
     BasePhonemizer,
     MissingLanguageError,
     UnsupportedLanguageError,
-    _check_alphabet,
 )
 from scriptconv.phonemizers.enums import Alphabet
 from scriptconv.phonemizers.g2pw import _hub_file
@@ -73,11 +72,12 @@ class LeokaniPhonemizer(BasePhonemizer):
             reads names and rare words better.
     """
 
+    SUPPORTED_ALPHABETS = (Alphabet.IPA, Alphabet.MISAKI)
+
     def __init__(self, alphabet: Alphabet = Alphabet.IPA, model: str = "micro"):
-        _check_alphabet(self, alphabet, [Alphabet.IPA, Alphabet.MISAKI])
+        super().__init__(alphabet)
         if model not in MODEL_FILES:
             raise ValueError(f"unknown Leokani G2P model {model!r}; use one of {', '.join(MODEL_FILES)}")
-        super().__init__(alphabet)
         self.model = model
         for name, sha256 in MODEL_FILES[model].items():
             path = _hub_file(MODEL_REPO, "model", name, MODEL_REVISION, sha256)

@@ -53,7 +53,6 @@ from scriptconv.phonemizers.base import (
     BasePhonemizer,
     MissingLanguageError,
     UnsupportedLanguageError,
-    _check_alphabet,
 )
 from scriptconv.phonemizers.enums import Alphabet
 from scriptconv.phonemizers.g2pw import _hub_file, _sha256
@@ -137,10 +136,11 @@ class NemoIpaPhonemizer(BasePhonemizer):
             default is the file of :data:`DATA_FILES`.
     """
 
+    SUPPORTED_ALPHABETS = (Alphabet.IPA,)
+
     def __init__(self, alphabet: Alphabet = Alphabet.IPA,
                  dictionary: Optional[Union[str, Path]] = None,
                  heteronyms: Optional[Union[str, Path]] = None):
-        _check_alphabet(self, alphabet, [Alphabet.IPA])
         super().__init__(alphabet)
         paths: Dict[str, str] = {}
         self.sha256: Dict[str, str] = {}

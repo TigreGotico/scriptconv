@@ -24,7 +24,7 @@ from scriptconv.phonemizers._thirdparty.tiny_voca_ru.tokenize import (
     split_sentences,
     tokenize,
 )
-from scriptconv.phonemizers.base import BasePhonemizer, Segment, _check_alphabet
+from scriptconv.phonemizers.base import BasePhonemizer, Segment
 from scriptconv.phonemizers.enums import Alphabet
 
 __all__ = ["TinyVocaRuPhonemizer", "format_stress"]
@@ -96,15 +96,13 @@ class TinyVocaRuPhonemizer(BasePhonemizer):
     owned_stages = frozenset({"diacritize"})
     revision_distributions = ("stressonnx",)
 
+    SUPPORTED_LANGS = ["ru-RU"]
+    SUPPORTED_ALPHABETS = (Alphabet.IPA,)
+
     def __init__(self, alphabet: Alphabet = Alphabet.IPA, model: Optional[str] = None, tokens: bool = False):
-        _check_alphabet(self, alphabet, [Alphabet.IPA])
         super().__init__(alphabet)
         self.model = model or "ruaccent"
         self.tokens_mode = tokens
-
-    @classmethod
-    def get_lang(cls, target_lang: str) -> str:
-        return cls.match_lang(target_lang, ["ru-RU"])
 
     def accentuate(self, text: str) -> str:
         """*text* with ``+`` stress marks, as the vendored G2P reads them."""

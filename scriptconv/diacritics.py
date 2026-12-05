@@ -496,12 +496,6 @@ def _overlay_marks(lang: str) -> "frozenset | None":
     return None
 
 
-def _supports_strip(lang: str) -> bool:
-    """True for languages whose diacritics are removable overlays (stress marks,
-    Arabic tashkeel, Hebrew niqqud) rather than native orthography."""
-    return _overlay_marks(lang) is not None
-
-
 def strip_diacritics(text: str, lang: str = "und", **_) -> str:
     """*text* without the overlay diacritics that *lang*'s backend adds; native letters stay.
 

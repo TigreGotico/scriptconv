@@ -26,7 +26,7 @@ The text arrives normalised: neither backend owns ``normalize``.
 """
 from typing import Iterator, List
 
-from scriptconv.phonemizers.base import BasePhonemizer, Segment, _check_alphabet
+from scriptconv.phonemizers.base import BasePhonemizer, Segment
 from scriptconv.phonemizers.enums import Alphabet
 
 __all__ = ["F5TTSCharPhonemizer", "F5TTSPinyinPhonemizer"]
@@ -39,8 +39,9 @@ class F5TTSCharPhonemizer(BasePhonemizer):
     which characters it reads.
     """
 
+    SUPPORTED_ALPHABETS = (Alphabet.UNICODE,)
+
     def __init__(self, alphabet: Alphabet = Alphabet.UNICODE):
-        _check_alphabet(self, alphabet, [Alphabet.UNICODE])
         super().__init__(alphabet)
 
     def text_tokens(self, text: str) -> List[str]:
