@@ -121,24 +121,25 @@ DizionePhonemizer(data_dir=mine, overrides={"kubernetes": "k ˌuː b ɚ n ˈɛ �
 # 'scriptconv==<version>;dizione-data==64e830cee94a;dizione-overrides==2a98849635e5'
 ```
 
-## What the revision promises
+## What the revision covers
 
 The same `revision` and the same constructor settings give the same symbols
 for the same text. The `revision` lists the versions of the code and data that
-give the phonemes. It does not hold the settings of the instance. A caller that
-needs the same symbols later stores the settings with the `revision`.
+give the phonemes. It does not hold most settings of the instance. A caller
+that needs the same symbols later stores the settings with the `revision`.
 
-These settings change the symbols and leave the `revision` equal:
-
-| Setting | What it changes |
-| --- | --- |
-| `lowercase` | Whether the text is lowercased first |
-| `in_word_chars` | The characters that stay between two letters |
-| `replace_chars` | The text that replaces a character |
-| `drop_chars` | The characters that the backend removes |
-| `stress_notation` | How a stress mark is written: `acute`, `plus` or `none` |
-| `form` of `UnicodeCodepointPhonemizer` | The Unicode normal form: `NFC` or `NFD` |
-| `register` of `ArbtokPhonemizer` | The Arabic register: `pausal` or `full` |
+| Setting | What it changes | In the revision |
+| --- | --- | --- |
+| `lowercase` | Whether the text is lowercased first | no |
+| `in_word_chars` | The characters that stay between two letters | no |
+| `replace_chars` | The text that replaces a character | no |
+| `drop_chars` | The characters that the backend removes | no |
+| `stress_notation` | How a stress mark is written: `acute`, `plus` or `none` | no |
+| `form` of `UnicodeCodepointPhonemizer` | The Unicode normal form: `NFC` or `NFD` | no |
+| `register` of `ArbtokPhonemizer` | The Arabic register: `pausal` or `full` | no |
+| `data_dir` of `DizionePhonemizer` | The data that the engine reads | yes, as a hash |
+| `overrides` of `DizionePhonemizer` | The pronunciation entries that win over the engine | yes, as a hash |
+| `keep_punctuation` of `TextFrontend` | Whether punctuation stays in the symbols | yes, as `;keep_punctuation` |
 
 ```python
 from scriptconv.phonemizers import GraphemePhonemizer
@@ -162,9 +163,8 @@ from scriptconv.phonemizers import UnicodeCodepointPhonemizer
 A backend can hold other settings outside the `revision`. A caller stores
 every constructor argument that it sets, with the `revision`.
 
-Three settings add their own part to the `revision`, so they need no separate
-record: `data_dir` and `overrides` of `dizione`, and `keep_punctuation` of
-`TextFrontend`. The `espeak` backend puts the version of the espeak-ng binary
+The three settings marked "yes" add their own part to the `revision`, so they
+need no separate record. The `espeak` backend puts the version of the espeak-ng binary
 in the `revision`. An engine that is not a Python distribution and reports no
 version to the backend is outside the `revision`.
 

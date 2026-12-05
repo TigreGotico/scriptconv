@@ -52,3 +52,13 @@ def test_the_arbtok_register_changes_the_symbols_and_not_the_revision(register, 
     changed = arbtok.ArbtokPhonemizer(register=register)
     assert changed.identity("ar").revision == default.identity("ar").revision
     assert changed.phonemize_string("كتاب مدرسة", "ar") == symbols
+
+
+def test_dizione_overrides_change_the_symbols_and_the_revision():
+    from scriptconv.phonemizers.dizione import DizionePhonemizer
+    pytest.importorskip("numpy", reason="dizione needs numpy")
+    default = DizionePhonemizer()
+    taught = DizionePhonemizer(overrides={"kubernetes": "k ˌuː b ɚ n ˈɛ ɾ iː z"})
+    assert default.phonemize_string("kubernetes", "en-US") == "kuːbɚnˈiːts"
+    assert taught.phonemize_string("kubernetes", "en-US") == "kˌuːbɚnˈɛɾiːz"
+    assert taught.identity("en-US").revision == default.identity("en-US").revision + ";dizione-overrides==2a98849635e5"
