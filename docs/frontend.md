@@ -468,14 +468,14 @@ TextFrontend(FrontendConfig("en-US", Phonemizer.GRAPHEMES, normalizer=upper, str
 The `strict` flag of the frontend does not make text2spoken strict. It only
 decides what the frontend does when the hook raises. text2spoken has its own
 flag, `NormalizationParams(strict=True)`, which the caller binds to the hook. A
-value that text2spoken does not read, such as `address` for `en-US`, gives the
+value that text2spoken does not read, such as `address` for `de-DE`, gives the
 plain reading with a `ParameterNotHonouredWarning`, unless the hook binds that
 flag:
 
-| Hook | `strict` of the frontend | `say_as("Main St 12", "address")` |
+| Hook | `strict` of the frontend | `say_as("Hauptstr. 12", "address")` for `de-DE` |
 | --- | --- | --- |
-| `spoken_normalizer()` | `False` or `True` | `'Main St twelve'`, with `ParameterNotHonouredWarning` |
-| `functools.partial(normalize, params=NormalizationParams(strict=True))` | `False` | `'Main St 12'`, with `normalize failed` logged |
+| `spoken_normalizer()` | `False` or `True` | `'Hauptstr. zwölf'`, with `ParameterNotHonouredWarning` |
+| `functools.partial(normalize, params=NormalizationParams(strict=True))` | `False` | `'Hauptstr. 12'`, with `normalize failed` logged |
 | The same | `True` | `StageError`, chained to `UnsupportedParameterError` |
 
 ```python
@@ -483,10 +483,10 @@ import functools
 from text2spoken import NormalizationParams, normalize
 
 hook = functools.partial(normalize, params=NormalizationParams(strict=True))
-lax = TextFrontend(FrontendConfig("en-US", Phonemizer.GRAPHEMES, normalizer=hook))
-strict = TextFrontend(FrontendConfig("en-US", Phonemizer.GRAPHEMES, normalizer=hook, strict=True))
-lax.say_as("Main St 12", "address")             # 'Main St 12'
-strict.say_as("Main St 12", "address")          # StageError: normalize failed for lang='en-US'
+lax = TextFrontend(FrontendConfig("de-DE", Phonemizer.GRAPHEMES, normalizer=hook))
+strict = TextFrontend(FrontendConfig("de-DE", Phonemizer.GRAPHEMES, normalizer=hook, strict=True))
+lax.say_as("Hauptstr. 12", "address")           # 'Hauptstr. 12'
+strict.say_as("Hauptstr. 12", "address")        # StageError: normalize failed for lang='de-DE'
 ```
 
 ## Failures
