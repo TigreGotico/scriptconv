@@ -13,7 +13,6 @@ core has no dependencies, and each phonemizer engine sits behind an extra.
 | `scriptconv/frontend.py` | `TextFrontend`, the stage order for a voice |
 | `scriptconv/phonemizers/enums.py` | The `Phonemizer` and `Alphabet` enums |
 | `scriptconv/phonemizers/registry.py` | `PHONEMIZER_REGISTRY`, `LANG_DEFAULTS`, `get_phonemizer` |
-| `scriptconv/phonemizers/_moved.py` | The wrappers that live in scriptconv-copyleft and scriptconv-nonfree |
 | `scriptconv/phonemizers/_thirdparty/`, `_vendored/` | Vendored engines, each with its licence notice |
 | `scripts/` | The licence check, the backend table generator, the docs page check, the figure generator `docs_figures.py` and measurement scripts |
 | `examples/` | Runnable examples, run by `tests/test_examples.py` |

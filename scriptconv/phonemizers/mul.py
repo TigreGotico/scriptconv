@@ -15,7 +15,6 @@ from linguatag import standardize_lang
 from linguatag import LanguageTag, LanguageTagError, parse_tag
 
 from scriptconv.diacritics import _diacritizer_family, strip_diacritics
-from scriptconv.phonemizers._moved import deprecated_getattr
 from scriptconv.phonemizers.enums import Alphabet
 from scriptconv.phonemizers.base import BasePhonemizer, UnsupportedLanguageError, require_engine
 # An ONNX Runtime execution provider name. A caller that wants CUDA passes providers=.
@@ -616,6 +615,3 @@ class PhonetisaurusPhonemizer(BasePhonemizer):
             guesses.setdefault(word, symbols)
         return " ".join(self.separator.join(guesses[w])
                         for w in words if w in guesses)
-
-
-__getattr__ = deprecated_getattr(__name__)

@@ -1,4 +1,3 @@
-from scriptconv.phonemizers._moved import deprecated_getattr
 from scriptconv.phonemizers.base import BasePhonemizer, require_engine
 from scriptconv.phonemizers.enums import Alphabet
 from scriptconv.phonemizers.openjtalk_engine import ENGINE_DISTRIBUTION, require_pyopenjtalk_plus
@@ -44,6 +43,3 @@ class CutletPhonemizer(BasePhonemizer):
     def phonemize_string(self, text: str, lang: str = "ja") -> str:
         self.get_lang(lang)
         return self.g2p.romaji(text)
-
-
-__getattr__ = deprecated_getattr(__name__)

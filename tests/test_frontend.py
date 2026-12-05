@@ -32,7 +32,7 @@ from scriptconv.phonemizers import (
     phonemize,
 )
 from scriptconv.phonemizers.base import GraphemePhonemizer, UnicodeCodepointPhonemizer, join_sentences
-from scriptconv.phonemizers.mul import EspeakPhonemizer
+from scriptconv_copyleft.phonemizers.mul import EspeakPhonemizer
 from scriptconv.version import VERSION_STR
 
 

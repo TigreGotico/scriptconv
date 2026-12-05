@@ -14,12 +14,14 @@ from __future__ import annotations
 import importlib
 from typing import Dict, Optional, Tuple
 
-from scriptconv.phonemizers._moved import COPYLEFT, NONFREE
 from scriptconv.phonemizers.base import _primary_subtag
 from scriptconv.phonemizers.enums import Alphabet, Phonemizer
 
 __all__ = ["PHONEMIZER_REGISTRY", "LANG_DEFAULTS", "get_phonemizer",
            "get_phonemizer_class", "phonemizer_for_lang"]
+
+COPYLEFT = "scriptconv_copyleft.phonemizers"
+NONFREE = "scriptconv_nonfree.phonemizers"
 
 _P = Phonemizer
 _BASE = "scriptconv.phonemizers"

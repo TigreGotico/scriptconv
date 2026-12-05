@@ -2,7 +2,7 @@
 
     python docs/img/plot_backends_by_extra.py
 
-The counts come from PHONEMIZER_REGISTRY and scriptconv.phonemizers._moved.
+The counts come from PHONEMIZER_REGISTRY.
 """
 import sys
 from collections import Counter
@@ -11,9 +11,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from plot_style import save  # noqa: E402
 
-from scriptconv.phonemizers._moved import COPYLEFT, NONFREE  # noqa: E402
 from scriptconv.phonemizers.enums import Phonemizer  # noqa: E402
-from scriptconv.phonemizers.registry import PHONEMIZER_REGISTRY  # noqa: E402
+from scriptconv.phonemizers.registry import COPYLEFT, NONFREE, PHONEMIZER_REGISTRY  # noqa: E402
 
 PACKAGES = [("scriptconv", None), ("scriptconv-copyleft", COPYLEFT), ("scriptconv-nonfree", NONFREE)]
 

@@ -16,9 +16,8 @@ The rows come from ``Phonemizer`` (enums.py), ``PHONEMIZER_REGISTRY`` and
 import sys
 from pathlib import Path
 
-from scriptconv.phonemizers._moved import COPYLEFT, NONFREE
 from scriptconv.phonemizers.enums import PHONEMIZER_SINCE, Phonemizer
-from scriptconv.phonemizers.registry import LANG_DEFAULTS, PHONEMIZER_REGISTRY
+from scriptconv.phonemizers.registry import COPYLEFT, LANG_DEFAULTS, NONFREE, PHONEMIZER_REGISTRY
 from scriptconv.scripts import lang_to_script
 
 DOC = Path(__file__).resolve().parent.parent / "docs" / "backends.md"

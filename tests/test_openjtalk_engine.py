@@ -310,11 +310,3 @@ def test_the_misaki_extra_takes_the_copyleft_alpha_on_pyopenjtalk_plus():
     """scriptconv-copyleft 0.1.2a1 installs pyopenjtalk with its misaki extra, 0.2.0a1 pyopenjtalk-plus."""
     copyleft = [Requirement(r) for r in _extras()["misaki"] if r.startswith("scriptconv-copyleft")]
     assert [str(r.specifier) for r in copyleft] == [">=0.2.0a1"]
-
-
-def test_old_misspelled_name_is_deprecated_alias():
-    import scriptconv.phonemizers.ja as ja
-    ja.__dict__.pop("OpenJTaklPhonemizer", None)
-    with pytest.warns(DeprecationWarning, match="OpenJTalkPhonemizer"):
-        from scriptconv.phonemizers.ja import OpenJTaklPhonemizer
-    assert OpenJTaklPhonemizer is ja.OpenJTalkPhonemizer
