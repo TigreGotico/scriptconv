@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a209](https://github.com/TigreGotico/scriptconv/tree/0.0.4a209) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a208...0.0.4a209)
+
+**Merged pull requests:**
+
+- fix: a mark glued between two words ends the word [\#547](https://github.com/TigreGotico/scriptconv/pull/547) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a208](https://github.com/TigreGotico/scriptconv/tree/0.0.4a208) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a207...0.0.4a208)
@@ -324,7 +332,6 @@
 
 - fix\(frontend\): keep a word break at a run of dashes [\#444](https://github.com/TigreGotico/scriptconv/pull/444) ([JarbasAl](https://github.com/JarbasAl))
 - fix\(en\): read g2pen NLTK data from disk without downloading [\#439](https://github.com/TigreGotico/scriptconv/pull/439) ([JarbasAl](https://github.com/JarbasAl))
-- test: pin seven rules that mutants could break [\#432](https://github.com/TigreGotico/scriptconv/pull/432) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a163](https://github.com/TigreGotico/scriptconv/tree/0.0.4a163) (2026-11-25)
 
