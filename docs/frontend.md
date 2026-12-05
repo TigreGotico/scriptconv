@@ -353,7 +353,7 @@ owns the stage still runs it, because it needs the marks to read the text.
 
 | Method | Returns | Use |
 | --- | --- | --- |
-| `phonemize_lazy(text, stages=None)` | An iterator of phoneme lists, one per chunk | Synthesis. The first chunk is ready before the next one is read |
+| `phonemize_lazy(text, stages=None)` | An iterator of phoneme lists, one per chunk | Synthesis. The first chunk is ready before the next one is read, or one clause later where [unread runs](#unread-runs) say so |
 | `phonemize(text, stages=None)` | A list of phoneme lists, one per chunk | The same, all at once |
 | `phonemize_flat(text, stages=None)` | One phoneme list | Training. The sentence chunks of `phonemize`, joined by the rule of the clause tokens |
 | `segments(text, stages=None, join_sentences=False)` | An iterator of `Segment`, one per chunk | The chunks with the side streams of a whole-text backend, in step with the symbols |
@@ -501,9 +501,10 @@ is `run.text`. Two sources report runs:
   `spoken_normalizer()` leaves as written, such as `1,5` in Kabyle. A text with
   no digit and none of ``% $ € £ ¥ ° ² ³ ½ + = < > @ # & / §`` makes no call.
 - **The backend.** The `reason` is `"backend"`. The orthography2ipa backend
-  reports each digit run, and each run of letters in a script other than the
-  script of the language that the engine gives no symbol for. With a `normalize` hook it reports no digit. The dizione
-  backend reports each run of letters outside the Latin script.
+  reports each digit run. It also reports each run of letters in a script other
+  than the script of the language, when the engine gives no symbol for the run.
+  With a `normalize` hook it reports no digit. The dizione backend reports each
+  run of letters outside the Latin script.
 
 A stretch that both sources report appears once, with the reason
 `"normalizer"`. Every other backend reports nothing, because its engine gives
@@ -526,10 +527,18 @@ one, and its text joins the text of that clause. A text that gives no segment
 at all, such as `12.` for an engine that drops digits, gives no run in
 non-strict mode.
 
+A backend that reports runs, such as orthography2ipa or dizione, gives a
+clause chunk after it reads the next clause of the same sentence. The frontend
+with `spoken_normalizer()` does the same when a later clause of the sentence
+holds a digit or one of the symbols above. The wait stops at the end of the
+sentence. Every
+other configuration gives each chunk before it reads the next one.
+
 With `strict=True`, a chunk with a run raises `UnreadTextError`. Its `unread`
 attribute holds the texts of the runs. With `strict=False`, the call raises
 nothing and logs nothing. `prepare` and `say_as` raise nothing for a run in
-strict mode.
+strict mode. At the clause size, a clause that waits is not given when the
+next clause of its sentence raises.
 
 ```python
 from scriptconv.phonemizers import UnreadTextError
