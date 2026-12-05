@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a210](https://github.com/TigreGotico/scriptconv/tree/0.0.4a210) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a209...0.0.4a210)
+
+**Merged pull requests:**
+
+- fix: the Arabic diacritizer restores a hamza that the text does not spell [\#548](https://github.com/TigreGotico/scriptconv/pull/548) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a209](https://github.com/TigreGotico/scriptconv/tree/0.0.4a209) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a208...0.0.4a209)
@@ -368,10 +376,6 @@
 ## [0.0.4a159](https://github.com/TigreGotico/scriptconv/tree/0.0.4a159) (2026-11-24)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a158...0.0.4a159)
-
-**Merged pull requests:**
-
-- docs: README, docs index, navigation and agent hints [\#433](https://github.com/TigreGotico/scriptconv/pull/433) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a158](https://github.com/TigreGotico/scriptconv/tree/0.0.4a158) (2026-11-24)
 
