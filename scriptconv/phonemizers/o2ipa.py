@@ -91,7 +91,7 @@ class Orthography2IPAPhonemizer(BasePhonemizer):
         if resolved not in _KNOWN_SPECS:
             try:
                 orthography2ipa.G2P(resolved)
-            except Exception as exc:
+            except KeyError as exc:
                 raise UnsupportedLanguageError(
                     f"orthography2ipa: unsupported language {target_lang!r}"
                 ) from exc
