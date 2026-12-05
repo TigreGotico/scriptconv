@@ -20,9 +20,10 @@ import string
 import unicodedata
 from importlib import metadata
 from types import MappingProxyType
-from typing import Callable, ClassVar, Iterable, Iterator, List, Mapping, Optional, Tuple, Literal, Union
+from typing import Callable, ClassVar, Container, Iterable, Iterator, List, Mapping, Optional, Tuple, Literal, Union
 
 from scriptconv.phonemizers.enums import Alphabet
+from scriptconv.scripts import char_script
 from scriptconv.version import VERSION_STR
 
 # list of (substring, terminator, end_of_sentence) tuples.
@@ -251,6 +252,33 @@ class PhonemizerIdentity:
 
 
 @dataclasses.dataclass(frozen=True)
+class UnreadRun:
+    """A stretch of ``Segment.text`` that no stage read: ``text == segment.text[start:end]``."""
+
+    text: str
+    start: int
+    end: int
+    reason: str
+    """``"normalizer"`` for a stretch that the spoken-form normaliser leaves as written, ``"backend"`` for one
+    that the backend drops."""
+
+
+def letter_runs_outside(text: str, scripts: Container[str], reason: str = "backend") -> List[UnreadRun]:
+    """The maximal runs of letters of *text* whose script is not in *scripts*, with their combining marks."""
+    runs: List[UnreadRun] = []
+    start = None
+    for index, char in enumerate(text):
+        if char.isalpha() and char_script(char) not in scripts:
+            start = index if start is None else start
+        elif start is not None and unicodedata.category(char)[0] != "M":
+            runs.append(UnreadRun(text[start:index], start, index, reason))
+            start = None
+    if start is not None:
+        runs.append(UnreadRun(text[start:], start, len(text), reason))
+    return runs
+
+
+@dataclasses.dataclass(frozen=True)
 class Segment:
     """One sentence or clause of a text that a backend reads whole.
 
@@ -278,6 +306,10 @@ class Segment:
     text: Optional[str] = None
     """The text the backend read for the segment, after the frontend's text
     stages and without an appended clause mark; ``None`` when the backend cannot say."""
+    unread: Tuple[UnreadRun, ...] = ()
+    """The runs of :attr:`text` that reach the listener as nothing or as raw characters, in text order.
+    For a backend that reads whole text, :attr:`text` is ``None``: the runs are on the first segment
+    of each cut and index the staged text of that cut."""
 
 
 class MissingLanguageError(ValueError):
@@ -428,6 +460,10 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
     @abc.abstractmethod
     def phonemize_string(self, text: str, lang: str) -> str:
         raise NotImplementedError
+
+    def unread(self, text: str, lang: str) -> Tuple[UnreadRun, ...]:
+        """The runs of *text* that this backend drops. The base reports none: the engine gives no signal."""
+        return ()
 
     def reads_stress_mark(self, lang: str) -> bool:
         """True when this backend reads the stress mark in *lang*, as :attr:`stress_mark_langs` declares."""

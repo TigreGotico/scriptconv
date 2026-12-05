@@ -50,6 +50,11 @@ the language, and a backend without one takes any language.
 [phonemizers.md](phonemizers.md#the-contract) lists the rest of the contract:
 `owned_stages`, `reads_whole_text`, `engine_distribution` and the revision.
 
+A backend that knows which stretches of text its engine drops overrides
+`unread(text, lang)`. It returns a tuple of `UnreadRun` with the reason
+`"backend"`, and `segments()` passes them on in `Segment.unread`. The base
+method returns `()`, because most engines give no signal.
+
 ## Add the backend to the registry
 
 A backend in the registry has a name that a voice configuration stores. These

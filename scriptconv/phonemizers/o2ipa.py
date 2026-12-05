@@ -10,19 +10,27 @@ other orthography2ipa engine in the process sees that lexicon. With
 ``packaged_lexicons=False`` the engine runs on the rules alone.
 """
 import logging
-from typing import Dict, List, Optional
+import re
+from typing import Dict, List, Optional, Tuple
 
 from scriptconv.phonemizers.base import (
     BasePhonemizer,
+    UnreadRun,
     UnsupportedLanguageError,
+    letter_runs_outside,
 )
 from scriptconv.phonemizers.enums import Alphabet
+from scriptconv.scripts import lang_to_script
 
 LOG = logging.getLogger(__name__)
 
 # Spec codes whose G2P engine builds. ``orthography2ipa.resolve`` echoes an
 # unknown tag, so get_lang builds the engine once per code to prove the spec.
 _KNOWN_SPECS: set[str] = set()
+
+_DIGITS = re.compile(r"\d+")
+# Languages whose engine reads more than the default script of the language.
+_READ_SCRIPTS = {"ja": ("Hira", "Kana"), "sr": ("Cyrl", "Latn")}
 
 
 class Orthography2IPAPhonemizer(BasePhonemizer):
@@ -107,3 +115,17 @@ class Orthography2IPAPhonemizer(BasePhonemizer):
     def phonemize_string(self, text: str, lang: str) -> str:
         resolved = self.get_lang(lang)
         return self._engine(resolved, lang).transcribe(text)
+
+    def unread(self, text: str, lang: str) -> Tuple[UnreadRun, ...]:
+        """The digit runs and the runs of letters in another script, which the engine drops.
+
+        With a ``normalize`` hook the hook owns the digits, so none is reported.
+        Letters of another script are reported only for a language with a known script.
+        """
+        runs = [] if "normalize" in self.hooks(lang) else [
+            UnreadRun(m.group(), m.start(), m.end(), "backend") for m in _DIGITS.finditer(text)]
+        script = lang_to_script(lang)
+        if script is not None and not (script == "Latn" and text.isascii()):
+            scripts = _READ_SCRIPTS.get(lang.replace("_", "-").split("-")[0].lower(), (script,))
+            runs += letter_runs_outside(text, scripts)
+        return tuple(sorted(runs, key=lambda run: run.start))
