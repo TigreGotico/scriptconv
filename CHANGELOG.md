@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.0.4a211](https://github.com/TigreGotico/scriptconv/tree/0.0.4a211) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a210...0.0.4a211)
+
+**Merged pull requests:**
+
+- feat: a version for each Phonemizer value, and tests for the consumer surface and the revision promise [\#551](https://github.com/TigreGotico/scriptconv/pull/551) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- feat: the frontend returns the unread runs of each chunk [\#549](https://github.com/TigreGotico/scriptconv/pull/549) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a210](https://github.com/TigreGotico/scriptconv/tree/0.0.4a210) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a209...0.0.4a210)
@@ -339,7 +348,6 @@
 **Merged pull requests:**
 
 - fix\(frontend\): keep a word break at a run of dashes [\#444](https://github.com/TigreGotico/scriptconv/pull/444) ([JarbasAl](https://github.com/JarbasAl))
-- fix\(en\): read g2pen NLTK data from disk without downloading [\#439](https://github.com/TigreGotico/scriptconv/pull/439) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.0.4a163](https://github.com/TigreGotico/scriptconv/tree/0.0.4a163) (2026-11-25)
 
@@ -368,10 +376,6 @@
 ## [0.0.4a160](https://github.com/TigreGotico/scriptconv/tree/0.0.4a160) (2026-11-24)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a159...0.0.4a160)
-
-**Merged pull requests:**
-
-- fix\(notation\): read tied and non-syllabic diphthongs in ipa\_to\_arpa [\#437](https://github.com/TigreGotico/scriptconv/pull/437) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a159](https://github.com/TigreGotico/scriptconv/tree/0.0.4a159) (2026-11-24)
 
