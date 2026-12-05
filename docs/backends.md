@@ -156,7 +156,8 @@ These models and data download on first use:
 | the kolokwa-g2p ONNX model and its tables, from `TigreGotico/kolokwa-g2p-onnx` at a pinned revision, each pinned to a sha256 | the `kolokwa` backend | `KolokwaPhonemizer.__init__` in `lir.py` | the Hugging Face cache |
 | a DeepPhonemizer checkpoint named in `DeepPhonemizer.MODELS` | the `deepphonemizer` backend | `DeepPhonemizer.__init__` in `en.py` | `~/.local/share/deepphonemizer` |
 
-The default Arabic diacritizer, `rawi-ensemble`, and the INT8 text2tashkeel
+The default Arabic diacritizer, `rawi-ensemble`, named by
+`scriptconv.diacritics.DEFAULT_DIACRITIZER_MODEL`, and the INT8 text2tashkeel
 models ship in the text2tashkeel wheel, so `diacritize(text, "ar")` downloads
 nothing.
 

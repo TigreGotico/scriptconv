@@ -2,7 +2,7 @@
 import pytest
 
 from scriptconv.frontend import FrontendConfig, TextFrontend
-from scriptconv.phonemizers import GraphemePhonemizer, Phonemizer
+from scriptconv.phonemizers import GraphemePhonemizer, Phonemizer, UnicodeCodepointPhonemizer
 
 TEXT = "Ab-c (d); e"
 
@@ -34,3 +34,21 @@ def test_keep_punctuation_is_part_of_the_frontend_revision():
     plain = TextFrontend(FrontendConfig("en-US", Phonemizer.GRAPHEMES)).identity()
     kept = TextFrontend(FrontendConfig("en-US", Phonemizer.GRAPHEMES, keep_punctuation=True)).identity()
     assert kept.revision == plain.revision + ";keep_punctuation"
+
+
+@pytest.mark.parametrize("form, codepoints", [("NFC", ["0xe9"]), ("NFD", ["0x65", "0x301"])])
+def test_the_unicode_form_changes_the_symbols_and_not_the_revision(form, codepoints):
+    default = UnicodeCodepointPhonemizer()
+    changed = UnicodeCodepointPhonemizer(form=form)
+    assert changed.identity("en").revision == default.identity("en").revision
+    assert [hex(ord(c)) for c in changed.phonemize_string("é", "en")] == codepoints
+
+
+@pytest.mark.parametrize("register, symbols", [("pausal", "kiˈtaːb ˈmadrasa"), ("full", "kiˈtaːbun mudˈrisata")])
+def test_the_arbtok_register_changes_the_symbols_and_not_the_revision(register, symbols):
+    arbtok = pytest.importorskip("scriptconv.phonemizers.ar", reason="arbtok is not installed")
+    pytest.importorskip("arbtok", reason="arbtok is not installed")
+    default = arbtok.ArbtokPhonemizer(register="pausal")
+    changed = arbtok.ArbtokPhonemizer(register=register)
+    assert changed.identity("ar").revision == default.identity("ar").revision
+    assert changed.phonemize_string("كتاب مدرسة", "ar") == symbols

@@ -205,7 +205,7 @@ _DIACRITIZER_PACKAGES = {
     "pt": ("bifonia", "pt"),
 }
 
-_DEFAULT_DIACRITIZER_MODEL = "rawi-ensemble"
+DEFAULT_DIACRITIZER_MODEL = "rawi-ensemble"
 
 _PHONIKUD_CACHE: dict = {}   # resolved model path/string -> Phonikud instance
 _TASHKEEL_CACHE: dict = {}  # (model name, waqf) -> text2tashkeel Diacritizer
@@ -372,7 +372,7 @@ def _nakdimon(text: str) -> str:
 
 def _tashkeel(model: Optional[str] = None, waqf: bool = False):
     """The cached text2tashkeel Diacritizer; ``waqf=True`` gives the pausal form, without case and mood endings."""
-    model = model or _DEFAULT_DIACRITIZER_MODEL
+    model = model or DEFAULT_DIACRITIZER_MODEL
     key = (model, waqf)
     if key not in _TASHKEEL_CACHE:
         try:

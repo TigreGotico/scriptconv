@@ -1,6 +1,7 @@
 """Every scriptconv name that phoonnx imports exists, and the runtime ones return the values phoonnx reads."""
 import importlib
 import importlib.util
+import warnings
 
 import pytest
 
@@ -8,7 +9,7 @@ from scriptconv.frontend import Chunk, FrontendConfig, Stages, TextFrontend
 from scriptconv.graph import DEFAULT_GRAPH, ConversionGraph, Edge
 from scriptconv.phonemizers import Alphabet, Phonemizer, get_phonemizer
 from scriptconv.phonemizers._moved import MOVED
-from scriptconv.phonemizers.base import (GraphemePhonemizer, PhonemizedChunks,
+from scriptconv.phonemizers.base import (BasePhonemizer, GraphemePhonemizer, PhonemizedChunks,
                                          PhonemizerIdentity, Segment,
                                          UnicodeCodepointPhonemizer)
 from scriptconv.phonemizers.registry import PHONEMIZER_REGISTRY, get_phonemizer_class
@@ -17,8 +18,8 @@ from scriptconv.scripts import normalize_script_tag
 # The (module, name) pairs that phoonnx imports from scriptconv: library code and tests, plus the
 # attributes it reads through a module alias.
 CONSUMER_IMPORTS = [
+    ("scriptconv.diacritics", "DEFAULT_DIACRITIZER_MODEL"),
     ("scriptconv.diacritics", "DIACRITIZED"),
-    ("scriptconv.diacritics", "_DEFAULT_DIACRITIZER_MODEL"),
     ("scriptconv.diacritics", "diacritize"),
     ("scriptconv.frontend", "Chunk"),
     ("scriptconv.frontend", "FrontendConfig"),
@@ -38,21 +39,31 @@ CONSUMER_IMPORTS = [
     ("scriptconv.phonemizers", "en"),
     ("scriptconv.phonemizers", "get_phonemizer"),
     ("scriptconv.phonemizers", "shami"),
+    ("scriptconv.phonemizers.ar", "Alphabet"),
     ("scriptconv.phonemizers.ar", "ArbtokPhonemizer"),
+    ("scriptconv.phonemizers.ar", "BasePhonemizer"),
     ("scriptconv.phonemizers.base", "BasePhonemizer"),
     ("scriptconv.phonemizers.base", "GraphemePhonemizer"),
     ("scriptconv.phonemizers.base", "PhonemizedChunks"),
     ("scriptconv.phonemizers.base", "PhonemizerIdentity"),
     ("scriptconv.phonemizers.base", "UnicodeCodepointPhonemizer"),
     ("scriptconv.phonemizers.dizione", "DizionePhonemizer"),
+    ("scriptconv.phonemizers.en", "Alphabet"),
+    ("scriptconv.phonemizers.en", "BasePhonemizer"),
     ("scriptconv.phonemizers.en", "DeepPhonemizer"),
     ("scriptconv.phonemizers.en", "G2PEnPhonemizer"),
     ("scriptconv.phonemizers.en", "OpenPhonemizer"),
     ("scriptconv.phonemizers.en", "arpa_to_ipa_lookup"),
     ("scriptconv.phonemizers.enums", "Alphabet"),
     ("scriptconv.phonemizers.enums", "Phonemizer"),
+    ("scriptconv.phonemizers.eu", "Alphabet"),
+    ("scriptconv.phonemizers.eu", "BasePhonemizer"),
     ("scriptconv.phonemizers.eu", "EuskaphonePhonemizer"),
     ("scriptconv.phonemizers.f5tts", "F5TTSPinyinPhonemizer"),
+    ("scriptconv.phonemizers.he", "Alphabet"),
+    ("scriptconv.phonemizers.he", "BasePhonemizer"),
+    ("scriptconv.phonemizers.ja", "Alphabet"),
+    ("scriptconv.phonemizers.ja", "BasePhonemizer"),
     ("scriptconv.phonemizers.mul", "ByT5Phonemizer"),
     ("scriptconv.phonemizers.mul", "CharsiuPhonemizer"),
     ("scriptconv.phonemizers.mul", "EpitranPhonemizer"),
@@ -60,32 +71,49 @@ CONSUMER_IMPORTS = [
     ("scriptconv.phonemizers.mul", "GoruutPhonemizer"),
     ("scriptconv.phonemizers.mul", "GruutPhonemizer"),
     ("scriptconv.phonemizers.mul", "_GRUUT"),
+    ("scriptconv.phonemizers.mwl", "Alphabet"),
+    ("scriptconv.phonemizers.mwl", "BasePhonemizer"),
     ("scriptconv.phonemizers.mwl", "DIALECTS"),
     ("scriptconv.phonemizers.mwl", "MirandesePhonemizer"),
+    ("scriptconv.phonemizers.o2ipa", "Alphabet"),
+    ("scriptconv.phonemizers.o2ipa", "BasePhonemizer"),
     ("scriptconv.phonemizers.o2ipa", "Orthography2IPAPhonemizer"),
+    ("scriptconv.phonemizers.pt", "Alphabet"),
     ("scriptconv.phonemizers.pt", "BarranquenhoPhonemizer"),
+    ("scriptconv.phonemizers.pt", "BasePhonemizer"),
     ("scriptconv.phonemizers.registry", "PHONEMIZER_REGISTRY"),
     ("scriptconv.phonemizers.registry", "get_phonemizer_class"),
+    ("scriptconv.phonemizers.shami", "Alphabet"),
+    ("scriptconv.phonemizers.shami", "BasePhonemizer"),
     ("scriptconv.phonemizers.shami", "SYMBOL_TO_ID"),
     ("scriptconv.phonemizers.shami", "ShamiPhonemizer"),
     ("scriptconv.phonemizers.shami", "TextFrontend"),
     ("scriptconv.phonemizers.shami", "sentence_tokenize"),
+    ("scriptconv.phonemizers.zh", "Alphabet"),
+    ("scriptconv.phonemizers.zh", "BasePhonemizer"),
     ("scriptconv.scripts", "normalize_script_tag"),
 ]
+
+
+SHARED_TYPES = {"Alphabet": Alphabet, "BasePhonemizer": BasePhonemizer}
 
 
 @pytest.mark.parametrize("module, name", CONSUMER_IMPORTS)
 def test_a_name_that_the_consumer_imports_exists(module, name):
     module_object = importlib.import_module(module)
-    try:
-        found = hasattr(module_object, name)
-    except ImportError:
-        # a deprecated name that moved to a sister package, which is not installed
-        assert name in MOVED[module]
+    if name in MOVED.get(module, {}):
+        # a deprecated name that the sister package now holds
+        if importlib.util.find_spec(MOVED[module][name][0].partition(".")[0]) is None:
+            pytest.skip(f"{name} comes from {MOVED[module][name][0]}, which is not installed")
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", DeprecationWarning)
+            found = getattr(module_object, name)
+        assert found.__module__ == MOVED[module][name][0]
         return
-    if not found:
-        found = importlib.util.find_spec(f"{module}.{name}") is not None
-    assert found, f"{module}.{name} is gone"
+    found = (getattr(module_object, name) if hasattr(module_object, name)
+             else importlib.import_module(f"{module}.{name}"))
+    if name in SHARED_TYPES:
+        assert found is SHARED_TYPES[name]
 
 
 def test_the_list_is_sorted():
@@ -106,7 +134,7 @@ def test_the_frontend_phonemizes_to_chunks(frontend):
 def test_the_chunk_size_cuts_the_text(frontend):
     assert frontend.phonemize("a b. c", Stages(chunk=Chunk.SENTENCE)) == [["a", " ", "b", " ", "c"]]
     assert frontend.phonemize("a b. c", Stages(chunk="none")) == [["a", " ", "b", " ", "c"]]
-    with pytest.raises(ValueError, match="'chunk' is not one of|is not one of"):
+    with pytest.raises(ValueError, match="is not one of"):
         Stages(chunk="word")
 
 
@@ -145,3 +173,24 @@ def test_the_graph_routes_between_representations():
 
 def test_a_script_tag_is_normalised():
     assert normalize_script_tag("latn") == "Latn"
+
+
+def test_the_diacritics_names():
+    from scriptconv.diacritics import DEFAULT_DIACRITIZER_MODEL, DIACRITIZED, diacritize
+    assert DIACRITIZED == "text-diacritized"
+    assert DEFAULT_DIACRITIZER_MODEL == "rawi-ensemble"
+    assert diacritize("Hello wörld", "en") == "Hello wörld"
+
+
+def test_the_notation_converters():
+    from scriptconv.notation import arabic_to_buckwalter, arpa_to_ipa, buckwalter_to_arabic
+    assert arpa_to_ipa("HH AH0 L OW1") == "həloʊ"
+    assert arabic_to_buckwalter("كتاب") == "ktAb"
+    assert buckwalter_to_arabic("ktAb") == "كتاب"
+    assert buckwalter_to_arabic(arabic_to_buckwalter("مدرسة")) == "مدرسة"
+
+
+def test_the_shami_symbol_table():
+    from scriptconv.phonemizers.shami import SYMBOL_TO_ID
+    assert type(SYMBOL_TO_ID) is dict
+    assert (SYMBOL_TO_ID["<pad>"], SYMBOL_TO_ID["<bos>"]) == (0, 1)
