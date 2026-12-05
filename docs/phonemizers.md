@@ -127,6 +127,13 @@ hyphens or dashes immediately between two letters or digits also give one
 space. A dash run followed by punctuation or a combining mark does not give
 that space.
 
+When punctuation is removed, each of `/ ( ) [ ] …`, the double quotes and a run
+of two or more `.` between two letters with no space gives one space, as
+`either/or` gives `either or`. A single `.` gives a space only from a
+lower-case to an upper-case letter: `end.Start` gives `end Start`, and `e.g`
+gives `eg`. Between two digits, or at the start or end of the text, a mark
+changes nothing.
+
 A `,`, `;`, `،` or `؛` between two letters ends a clause: `yes,no` gives the
 same phonemes as `yes, no`, through `phonemize`, `phonemize_to_list` and
 `TextFrontend`, with punctuation kept or removed. In Greek the `;` is the
