@@ -206,6 +206,7 @@ _DIACRITIZER_PACKAGES = {
 }
 
 DEFAULT_DIACRITIZER_MODEL = "rawi-ensemble"
+_DEFAULT_DIACRITIZER_MODEL = DEFAULT_DIACRITIZER_MODEL  # phoonnx reads this name until it moves to the public one
 
 _PHONIKUD_CACHE: dict = {}   # resolved model path/string -> Phonikud instance
 _TASHKEEL_CACHE: dict = {}  # (model name, waqf) -> text2tashkeel Diacritizer

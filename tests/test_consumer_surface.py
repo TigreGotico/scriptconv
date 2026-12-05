@@ -20,6 +20,7 @@ from scriptconv.scripts import normalize_script_tag
 CONSUMER_IMPORTS = [
     ("scriptconv.diacritics", "DEFAULT_DIACRITIZER_MODEL"),
     ("scriptconv.diacritics", "DIACRITIZED"),
+    ("scriptconv.diacritics", "_DEFAULT_DIACRITIZER_MODEL"),
     ("scriptconv.diacritics", "diacritize"),
     ("scriptconv.frontend", "Chunk"),
     ("scriptconv.frontend", "FrontendConfig"),
@@ -176,9 +177,9 @@ def test_a_script_tag_is_normalised():
 
 
 def test_the_diacritics_names():
-    from scriptconv.diacritics import DEFAULT_DIACRITIZER_MODEL, DIACRITIZED, diacritize
+    from scriptconv.diacritics import DEFAULT_DIACRITIZER_MODEL, DIACRITIZED, _DEFAULT_DIACRITIZER_MODEL, diacritize
     assert DIACRITIZED == "text-diacritized"
-    assert DEFAULT_DIACRITIZER_MODEL == "rawi-ensemble"
+    assert DEFAULT_DIACRITIZER_MODEL == _DEFAULT_DIACRITIZER_MODEL == "rawi-ensemble"
     assert diacritize("Hello wörld", "en") == "Hello wörld"
 
 
