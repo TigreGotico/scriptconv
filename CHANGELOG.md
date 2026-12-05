@@ -1,8 +1,22 @@
 # Changelog
 
+## [0.0.4a213](https://github.com/TigreGotico/scriptconv/tree/0.0.4a213) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a212...0.0.4a213)
+
+**Merged pull requests:**
+
+- test: assert values in place of structure [\#558](https://github.com/TigreGotico/scriptconv/pull/558) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: bound the reader cache of TextFrontend, and a strict xfail for each open defect [\#554](https://github.com/TigreGotico/scriptconv/pull/554) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- refactor: one language attribute and one lazy import for the backends [\#553](https://github.com/TigreGotico/scriptconv/pull/553) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a212](https://github.com/TigreGotico/scriptconv/tree/0.0.4a212) (2026-12-05)
 
-[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a210...0.0.4a212)
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a211...0.0.4a212)
+
+## [0.0.4a211](https://github.com/TigreGotico/scriptconv/tree/0.0.4a211) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a210...0.0.4a211)
 
 **Merged pull requests:**
 
@@ -322,8 +336,6 @@
 **Merged pull requests:**
 
 - fix\(diacritics\): name the missing overlay marks [\#449](https://github.com/TigreGotico/scriptconv/pull/449) ([JarbasAl](https://github.com/JarbasAl))
-- fix\(phonemizers\): treat ell and gre as Greek for ; [\#448](https://github.com/TigreGotico/scriptconv/pull/448) ([JarbasAl](https://github.com/JarbasAl))
-- fix\(notation\): read tied and non-syllabic əʊ as OW [\#447](https://github.com/TigreGotico/scriptconv/pull/447) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.0.4a167](https://github.com/TigreGotico/scriptconv/tree/0.0.4a167) (2026-11-25)
 
@@ -337,17 +349,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a164...0.0.4a165)
 
-**Merged pull requests:**
-
-- perf\(frontend\): read only the end before a block [\#446](https://github.com/TigreGotico/scriptconv/pull/446) ([JarbasAl](https://github.com/JarbasAl))
-
 ## [0.0.4a164](https://github.com/TigreGotico/scriptconv/tree/0.0.4a164) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a163...0.0.4a164)
-
-**Merged pull requests:**
-
-- fix\(frontend\): keep a word break at a run of dashes [\#444](https://github.com/TigreGotico/scriptconv/pull/444) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.0.4a163](https://github.com/TigreGotico/scriptconv/tree/0.0.4a163) (2026-11-25)
 
