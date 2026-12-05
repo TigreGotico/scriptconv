@@ -701,9 +701,9 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
         ("sim,não"). Two or more hyphens or dashes between words
         read as one dash and give one space; they never join the words.
 
-        Between two letters with no space, each of ``/ ( ) [ ] …`` and the
-        double quotes, and a run of two or more ``.``, gives one space. So
-        does a single ``.`` from a lower-case to an upper-case letter
+        Between two letters with no space, a run of ``/ ( ) [ ] …``, double
+        quotes and ``.`` gives one space ('said("yes")and'). A single ``.``
+        gives one only from a lower-case to an upper-case letter
         ("end.Start"); between other letters it is removed ("e.g" gives "eg").
         """
         out = []
@@ -722,16 +722,13 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
             if c in _JOINED_CLAUSE_MARKS and _between_letters(text, i):
                 out.append(" ")
                 continue
-            if c in _WORD_BREAK_MARKS and _between_letters(text, i):
-                out.append(" ")
-                continue
-            if c == ".":
+            if c == "." or c in _WORD_BREAK_MARKS:
                 end = i + 1
-                while end < len(chars) and chars[end] == ".":
+                while end < len(chars) and (chars[end] == "." or chars[end] in _WORD_BREAK_MARKS):
                     end += 1
                 before = chars[_base_before(text, i)]
                 if i > 0 and end < len(chars) and before.isalpha() and chars[end].isalpha() \
-                        and (end - i > 1 or (before.islower() and chars[end].isupper())):
+                        and (end - i > 1 or c != "." or (before.islower() and chars[end].isupper())):
                     out.append(" ")
                     skip = end
                     continue

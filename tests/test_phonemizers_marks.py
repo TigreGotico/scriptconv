@@ -60,6 +60,14 @@ def test_a_mark_glued_between_two_letters_is_one_space(mark):
     ("wait\u2026what", "wait what"),
     ("wait...what", "wait what"),
     ("na\u0301/no", "na\u0301 no"),
+    ('said("yes")and', "said yes and"),
+    ("a)/b", "a b"),
+    ("a\u2026(b", "a b"),
+    ("a([b])c", "a b c"),
+    ("(a)(b)", "a b"),
+    ("a\u00ab\u00bbb", "a b"),
+    ('end."Start', "end Start"),
+    ("a./b", "a b"),
 ])
 def test_glued_marks_in_words(text, expected):
     assert BasePhonemizer.remove_punctuation(text) == expected
