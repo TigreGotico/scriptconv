@@ -558,7 +558,7 @@ _STRESS_VOWELS = {
 }
 
 
-@functools.lru_cache(maxsize=None)
+@functools.lru_cache(maxsize=256)
 def _stress_vowels(lang: str) -> frozenset:
     """The vowel letters that carry a stress mark in *lang*, or none for a language stressonnx does not mark.
 
