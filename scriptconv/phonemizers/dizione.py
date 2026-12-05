@@ -44,6 +44,8 @@ from scriptconv.phonemizers._thirdparty.dizione.symbols import (
     tokenize,
 )
 from scriptconv.phonemizers.base import (
+    UnreadRun,
+    letter_runs_outside,
     _PARAGRAPH_BREAK,
     _SEPARATING_MARKS,
     CLAUSE_PUNCTUATION,
@@ -310,6 +312,10 @@ class DizionePhonemizer(BasePhonemizer):
         """
         self.get_lang(lang)
         yield from self._clauses(text, self.tokens_mode)
+
+    def unread(self, text: str, lang: str) -> Tuple[UnreadRun, ...]:
+        """The runs of letters outside the Latin script, which dizione drops. It reads digits."""
+        return () if text.isascii() else tuple(letter_runs_outside(text, ("Latn",)))
 
     def word_break(self) -> Segment:
         """``<sp>`` with its id with ``tokens=True``, else a space."""
