@@ -24,7 +24,7 @@ from unittest.mock import patch
 import numpy as np
 import pytest
 
-from scriptconv import diacritics
+from scriptconv import diacritics, downloads
 from scriptconv.diacritics import diacritize, strip_diacritics
 from scriptconv.phonemizers import ModelUnavailableError
 from scriptconv.phonemizers._thirdparty.nakdimon import Nakdimon, remove_niqqud
@@ -149,7 +149,7 @@ def _offline(url):
 
 def test_offline_with_no_cache_raises_model_unavailable(tmp_path, monkeypatch):
     cache = _fresh_cache(tmp_path, monkeypatch)
-    monkeypatch.setattr(diacritics.urllib.request, "urlopen", _offline)
+    monkeypatch.setattr(downloads.urllib.request, "urlopen", _offline)
     with pytest.raises(ModelUnavailableError, match="Nakdimon"):
         diacritize("שלום", "he", diacritizer_model="nakdimon")
     assert list(cache.iterdir()) == []
@@ -157,7 +157,7 @@ def test_offline_with_no_cache_raises_model_unavailable(tmp_path, monkeypatch):
 
 def test_a_download_with_another_sha256_is_discarded(tmp_path, monkeypatch):
     cache = _fresh_cache(tmp_path, monkeypatch)
-    monkeypatch.setattr(diacritics.urllib.request, "urlopen", lambda url: BytesIO(b"not the model"))
+    monkeypatch.setattr(downloads.urllib.request, "urlopen", lambda url: BytesIO(b"not the model"))
     with pytest.raises(ModelUnavailableError, match="sha256"):
         diacritize("שלום", "he", diacritizer_model="nakdimon")
     assert list(cache.iterdir()) == []
@@ -171,7 +171,7 @@ def test_a_cached_model_that_fails_its_check_offline_raises_model_unavailable(
     content = {"garbage": b"not a model", "truncated": model_bytes[:len(model_bytes) // 2],
                "other model": OTHER_MODEL}[cached]
     (cache / PINNED_NAME).write_bytes(content)
-    monkeypatch.setattr(diacritics.urllib.request, "urlopen", _offline)
+    monkeypatch.setattr(downloads.urllib.request, "urlopen", _offline)
     with pytest.raises(ModelUnavailableError, match=PINNED_NAME) as error:
         diacritize("שלום", "he", diacritizer_model="nakdimon")
     assert "sha256" in str(error.value) and "network is unreachable" in str(error.value)
@@ -183,7 +183,7 @@ def test_a_cached_model_that_fails_its_check_is_downloaded_again(tmp_path, monke
     cache.mkdir(parents=True)
     (cache / PINNED_NAME).write_bytes(b"not a model")
     urls = []
-    monkeypatch.setattr(diacritics.urllib.request, "urlopen",
+    monkeypatch.setattr(downloads.urllib.request, "urlopen",
                         lambda url: urls.append(url) or BytesIO(model_bytes))
     assert diacritize("הך", "he", diacritizer_model="nakdimon") == "ה\u05b7ך\u05bc\u05b0"
     assert len(urls) == 1
@@ -197,7 +197,7 @@ class _DroppedResponse(BytesIO):
 
 def test_a_dropped_download_raises_model_unavailable(tmp_path, monkeypatch):
     cache = _fresh_cache(tmp_path, monkeypatch)
-    monkeypatch.setattr(diacritics.urllib.request, "urlopen", lambda url: _DroppedResponse())
+    monkeypatch.setattr(downloads.urllib.request, "urlopen", lambda url: _DroppedResponse())
     with pytest.raises(ModelUnavailableError, match="IncompleteRead"):
         diacritize("שלום", "he", diacritizer_model="nakdimon")
     assert list(cache.iterdir()) == []

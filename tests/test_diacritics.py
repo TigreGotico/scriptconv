@@ -3,9 +3,12 @@
 No optional backend is required — strip_diacritics/_overlay_marks
 never load a phonemizer model.
 """
+import hashlib
 import os
 
 import pytest
+
+from scriptconv.phonemizers.base import ModelUnavailableError
 
 from scriptconv.diacritics import (
     strip_diacritics,
@@ -104,7 +107,7 @@ def test_overlay_marks_none_for_native_orthography():
 
 class TestHebrewDiacritizerAutoProvisions:
     def test_no_model_given_auto_provisions(self, monkeypatch):
-        from scriptconv import diacritics
+        from scriptconv import diacritics, downloads
 
         monkeypatch.setitem(diacritics._PHONIKUD_CACHE, "/sentinel/path.onnx", object())
         monkeypatch.setattr(diacritics, "_default_phonikud_model",
@@ -113,7 +116,7 @@ class TestHebrewDiacritizerAutoProvisions:
         assert result is diacritics._PHONIKUD_CACHE["/sentinel/path.onnx"]
 
     def test_explicit_path_bypasses_provisioner(self, monkeypatch):
-        from scriptconv import diacritics
+        from scriptconv import diacritics, downloads
 
         calls = []
         monkeypatch.setattr(diacritics, "_default_phonikud_model",
@@ -137,7 +140,7 @@ class TestHebrewDiacritizerAutoProvisions:
 
 class TestPhonikudModelResolver:
     def test_callable_resolver_invoked_lazily(self, monkeypatch):
-        from scriptconv import diacritics
+        from scriptconv import diacritics, downloads
 
         calls = []
 
@@ -164,7 +167,7 @@ class TestPhonikudModelResolver:
 
 class TestDefaultPhonikudModelProvisioning:
     def test_downloads_to_cache_dir_and_returns_path(self, monkeypatch, tmp_path):
-        from scriptconv import diacritics
+        from scriptconv import diacritics, downloads
 
         monkeypatch.setenv("SCRIPTCONV_CACHE", str(tmp_path))
         calls = []
@@ -186,7 +189,8 @@ class TestDefaultPhonikudModelProvisioning:
             calls.append(("urlopen", url))
             return FakeResponse()
 
-        monkeypatch.setattr(diacritics.urllib.request, "urlopen", fake_urlopen)
+        monkeypatch.setattr(downloads.urllib.request, "urlopen", fake_urlopen)
+        monkeypatch.setattr(diacritics, "_PHONIKUD_SHA256", hashlib.sha256(b"dummy-onnx-bytes").hexdigest())
 
         path = diacritics._default_phonikud_model()
         assert path == str(tmp_path / "scriptconv" / "phonikud" / "phonikud-1.0.int8.onnx")
@@ -199,7 +203,7 @@ class TestDefaultPhonikudModelProvisioning:
         assert urlopen_calls_before == urlopen_calls_after == 1
 
     def test_multi_chunk_download_writes_every_byte(self, monkeypatch, tmp_path):
-        from scriptconv import diacritics
+        from scriptconv import diacritics, downloads
 
         first = b"a" * (1024 * 1024)
         second = b"last byte"
@@ -219,22 +223,23 @@ class TestDefaultPhonikudModelProvisioning:
             def read(self, n):
                 return next(self.parts, b"")
 
-        monkeypatch.setattr(diacritics.urllib.request, "urlopen", lambda url: FakeResponse())
+        monkeypatch.setattr(downloads.urllib.request, "urlopen", lambda url: FakeResponse())
+        monkeypatch.setattr(diacritics, "_PHONIKUD_SHA256", hashlib.sha256(payload).hexdigest())
         path = diacritics._default_phonikud_model()
         with open(path, "rb") as f:
             assert f.read() == payload
 
     def test_failed_download_leaves_no_partial_file(self, monkeypatch, tmp_path):
-        from scriptconv import diacritics
+        from scriptconv import diacritics, downloads
 
         monkeypatch.setenv("SCRIPTCONV_CACHE", str(tmp_path))
 
         def failing_urlopen(url):
             raise OSError("network unavailable")
 
-        monkeypatch.setattr(diacritics.urllib.request, "urlopen", failing_urlopen)
+        monkeypatch.setattr(downloads.urllib.request, "urlopen", failing_urlopen)
 
-        with pytest.raises(OSError):
+        with pytest.raises(ModelUnavailableError):
             diacritics._default_phonikud_model()
 
         dest = tmp_path / "scriptconv" / "phonikud" / "phonikud-1.0.int8.onnx"
@@ -414,7 +419,7 @@ class TestFamilyAgreesWithStressonnxResolution:
     model inference: ``_stress`` itself is monkeypatched)."""
 
     def test_regional_tag_routes_to_stress_and_calls_through_with_raw_tag(self, monkeypatch):
-        from scriptconv import diacritics
+        from scriptconv import diacritics, downloads
         calls = []
         monkeypatch.setattr(diacritics, "_stress",
                              lambda text, lang, model=None: calls.append((text, lang)) or "STRESSED")
@@ -423,7 +428,7 @@ class TestFamilyAgreesWithStressonnxResolution:
         assert calls == [("замок", "ru-RU")]
 
     def test_bare_az_does_not_route_to_stress(self, monkeypatch):
-        from scriptconv import diacritics
+        from scriptconv import diacritics, downloads
         monkeypatch.setattr(diacritics, "_stress",
                              lambda text, lang, model=None: (_ for _ in ()).throw(
                                  AssertionError("stress backend must not be called for bare 'az'")))
@@ -434,7 +439,7 @@ class TestFamilyAgreesWithStressonnxResolution:
         assert out == "salam"
 
     def test_bare_uz_does_not_route_to_stress(self, monkeypatch):
-        from scriptconv import diacritics
+        from scriptconv import diacritics, downloads
         monkeypatch.setattr(diacritics, "_stress",
                              lambda text, lang, model=None: (_ for _ in ()).throw(
                                  AssertionError("stress backend must not be called for bare 'uz'")))
@@ -442,7 +447,7 @@ class TestFamilyAgreesWithStressonnxResolution:
         assert out == "salom"
 
     def test_script_qualified_az_routes_to_stress(self, monkeypatch):
-        from scriptconv import diacritics
+        from scriptconv import diacritics, downloads
         calls = []
         monkeypatch.setattr(diacritics, "_stress",
                              lambda text, lang, model=None: calls.append((text, lang)) or "STRESSED")
@@ -451,7 +456,7 @@ class TestFamilyAgreesWithStressonnxResolution:
         assert calls == [("salam", "az-Latn")]
 
     def test_ru_latn_does_not_crash_and_is_not_claimed_by_stress(self, monkeypatch):
-        from scriptconv import diacritics
+        from scriptconv import diacritics, downloads
         monkeypatch.setattr(diacritics, "_stress",
                              lambda text, lang, model=None: (_ for _ in ()).throw(
                                  AssertionError("stress backend must not be called for 'ru-Latn'")))
@@ -490,27 +495,27 @@ class TestStressFamilyRoutingWithoutStressonnxInstalled:
         monkeypatch.setitem(sys.modules, "stressonnx.errors", None)
 
     def test_bare_az_not_claimed_without_extra(self, monkeypatch):
-        from scriptconv import diacritics
+        from scriptconv import diacritics, downloads
         self._hide_stressonnx(monkeypatch)
         assert diacritics._is_stress_lang("az") is False
         assert diacritics.diacritize("salam", "az") == "salam"
 
     def test_bare_uz_not_claimed_without_extra(self, monkeypatch):
-        from scriptconv import diacritics
+        from scriptconv import diacritics, downloads
         self._hide_stressonnx(monkeypatch)
         assert diacritics._is_stress_lang("uz") is False
 
     def test_script_qualified_az_claimed_without_extra(self, monkeypatch):
-        from scriptconv import diacritics
+        from scriptconv import diacritics, downloads
         self._hide_stressonnx(monkeypatch)
         assert diacritics._is_stress_lang("az-Latn") is True
 
     def test_ru_latn_not_claimed_without_extra(self, monkeypatch):
-        from scriptconv import diacritics
+        from scriptconv import diacritics, downloads
         self._hide_stressonnx(monkeypatch)
         assert diacritics._is_stress_lang("ru-Latn") is False
 
     def test_regional_ru_claimed_without_extra(self, monkeypatch):
-        from scriptconv import diacritics
+        from scriptconv import diacritics, downloads
         self._hide_stressonnx(monkeypatch)
         assert diacritics._is_stress_lang("ru-RU") is True
