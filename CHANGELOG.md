@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a220](https://github.com/TigreGotico/scriptconv/tree/0.0.4a220) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a219...0.0.4a220)
+
+**Merged pull requests:**
+
+- test: the Levantine number reading of the Shami frontend waits on text2spoken\#1109 [\#571](https://github.com/TigreGotico/scriptconv/pull/571) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a219](https://github.com/TigreGotico/scriptconv/tree/0.0.4a219) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a218...0.0.4a219)
