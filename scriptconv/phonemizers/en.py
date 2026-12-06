@@ -1,4 +1,5 @@
 """English phonemizers: DeepPhonemizer, OpenPhonemizer and g2p_en."""
+from scriptconv.downloads import fetch
 from scriptconv.notation import _ARPA_TO_IPA as arpa_to_ipa_lookup
 from scriptconv.phonemizers.base import BasePhonemizer, ModelUnavailableError, require_engine
 from scriptconv.phonemizers.enums import Alphabet
@@ -17,10 +18,12 @@ class DeepPhonemizer(BasePhonemizer):
     """https://github.com/spring-media/DeepPhonemizer"""
 
     engine_distribution = "deep-phonemizer"
+    _BASE_URL = "https://public-asai-dl-models.s3.eu-central-1.amazonaws.com/DeepPhonemizer/"
+    # sha256 of each file; None until a copy can be hashed (the host serves 403).
     MODELS = {
-        "latin_ipa_forward.pt": "https://public-asai-dl-models.s3.eu-central-1.amazonaws.com/DeepPhonemizer/latin_ipa_forward.pt",
-        "en_us_cmudict_ipa_forward.pt": "https://public-asai-dl-models.s3.eu-central-1.amazonaws.com/DeepPhonemizer/en_us_cmudict_ipa_forward.pt",
-        "en_us_cmudict_forward.pt": "https://public-asai-dl-models.s3.eu-central-1.amazonaws.com/DeepPhonemizer/en_us_cmudict_forward.pt"
+        "latin_ipa_forward.pt": None,
+        "en_us_cmudict_ipa_forward.pt": None,
+        "en_us_cmudict_forward.pt": None,
     }
 
     SUPPORTED_LANGS = ['de', 'en_us']
@@ -49,23 +52,9 @@ class DeepPhonemizer(BasePhonemizer):
             super().__init__(Alphabet.ARPA)
 
         if not os.path.isfile(model):
-            if model in self.MODELS:
-                url = self.MODELS[model]
-                cache_dir = os.path.expanduser("~/.local/share/deepphonemizer")
-                os.makedirs(cache_dir, exist_ok=True)
-                model_path = os.path.join(cache_dir, model)
-                if not os.path.isfile(model_path):
-                    import requests
-                    print(f"Downloading {model} from {url}...")
-                    with requests.get(url, stream=True) as r:
-                        r.raise_for_status()
-                        with open(model_path, 'wb') as f:
-                            for chunk in r.iter_content(chunk_size=8192):
-                                f.write(chunk)
-                    print(f"Saved model to {model_path}")
-                model = model_path
-            else:
+            if model not in self.MODELS:
                 raise ValueError("invalid model")
+            model = str(fetch(self._BASE_URL + model, self.MODELS[model], f"deepphonemizer/{model}"))
 
         self.phonemizer = Phonemizer.from_checkpoint(model)
 
