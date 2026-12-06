@@ -1,6 +1,6 @@
 """English phonemizers: DeepPhonemizer, OpenPhonemizer and g2p_en."""
 from scriptconv.notation import _ARPA_TO_IPA as arpa_to_ipa_lookup
-from scriptconv.phonemizers.base import BasePhonemizer, ModelUnavailableError, require_engine
+from scriptconv.phonemizers.base import BasePhonemizer, ModelUnavailableError, _check_alphabet, require_engine
 from scriptconv.phonemizers.enums import Alphabet
 
 
@@ -113,7 +113,7 @@ class G2PEnPhonemizer(BasePhonemizer):
     SUPPORTED_LANGS = ["en"]
 
     def __init__(self, alphabet=Alphabet.IPA):
-        assert alphabet in [Alphabet.IPA, Alphabet.ARPA]
+        _check_alphabet(self, alphabet, [Alphabet.IPA, Alphabet.ARPA])
         nltk = require_engine("nltk", "G2PEn", "en-phonemizers", package="g2p_en")
         perceptron = require_engine("nltk.tag.perceptron", "G2PEn", "en-phonemizers", package="g2p_en")
         # g2p_en checks the zip form of these two resources at import and calls
