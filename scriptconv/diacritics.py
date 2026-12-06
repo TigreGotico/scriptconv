@@ -60,18 +60,14 @@ Georgian letter of that kind:
 """
 import functools
 import hashlib
-import http.client
 import logging
-import os
 import re
-import tempfile
 import threading
 import unicodedata
-import urllib.error
-import urllib.request
 from pathlib import Path
 from typing import Optional
 
+from scriptconv.downloads import ModelDownloadError, cache_dir, fetch
 from scriptconv.graph import Edge
 from scriptconv.phonemizers.base import (
     STRESS_MARK, BasePhonemizer, ModelUnavailableError, _primary_subtag,
@@ -234,35 +230,15 @@ def _cached(cache: dict, lock, key, load):
     return model
 
 
-# A small public model, so scriptconv downloads it on first use.
-_PHONIKUD_URL = "https://huggingface.co/thewh1teagle/phonikud-onnx/resolve/main/phonikud-1.0.int8.onnx"
+# A public model at a fixed revision of its repository.
+_PHONIKUD_URL = ("https://huggingface.co/thewh1teagle/phonikud-onnx/resolve/"
+                 "b806189fe1fc0085b1012b7560ffb5e8ecfd72a2/phonikud-1.0.int8.onnx")
+_PHONIKUD_SHA256 = "113afb58d3140502aa1e7691cdc6b240b56cf97e5852fc870e1a7fb5a400dd62"
 
 
 def _default_phonikud_model() -> str:
-    """The path of the default phonikud model, downloaded on first use.
-
-    The cache is ``<base>/scriptconv/phonikud``, with ``<base>`` from
-    ``$SCRIPTCONV_CACHE``, else ``$XDG_CACHE_HOME``, else ``~/.cache``. The
-    download goes to a temporary file that replaces the destination only when
-    complete.
-    """
-    base = os.environ.get("SCRIPTCONV_CACHE") or os.environ.get(
-        "XDG_CACHE_HOME", os.path.expanduser("~/.cache"))
-    cache_dir = Path(base) / "scriptconv" / "phonikud"
-    dest = cache_dir / "phonikud-1.0.int8.onnx"
-    if not dest.is_file():
-        cache_dir.mkdir(parents=True, exist_ok=True)
-        fd, tmp_path = tempfile.mkstemp(dir=str(cache_dir), prefix=".phonikud-", suffix=".tmp")
-        try:
-            with os.fdopen(fd, "wb") as tmp_f, urllib.request.urlopen(_PHONIKUD_URL) as resp:
-                while chunk := resp.read(1024 * 1024):
-                    tmp_f.write(chunk)
-            os.replace(tmp_path, dest)
-        except BaseException:
-            if os.path.exists(tmp_path):
-                os.remove(tmp_path)
-            raise
-    return str(dest)
+    """The path of the default phonikud model, downloaded on first use."""
+    return str(fetch(_PHONIKUD_URL, _PHONIKUD_SHA256, "phonikud/phonikud-1.0.int8.onnx"))
 
 
 def _phonikud(phonikud_model=None):
@@ -295,42 +271,8 @@ _NAKDIMON_CACHE: dict = {}  # model path -> Nakdimon
 
 
 def _nakdimon_path() -> Path:
-    """The cache path of the Nakdimon model: ``<base>/scriptconv/nakdimon``, ``<base>`` as for phonikud."""
-    base = os.environ.get("SCRIPTCONV_CACHE") or os.environ.get(
-        "XDG_CACHE_HOME", os.path.expanduser("~/.cache"))
-    return Path(base) / "scriptconv" / "nakdimon" / f"Nakdimon-{_NAKDIMON_SHA256[:12]}.onnx"
-
-
-def _download_nakdimon(dest: Path, reason: str) -> None:
-    """Download the Nakdimon model to *dest* and check its sha256.
-
-    The download goes to a temporary file that replaces *dest* only when its
-    sha256 is the pinned one, so no partial or wrong file stays.
-
-    Raises:
-        ModelUnavailableError: If the download fails or gives other bytes.
-            The message names *dest* and holds *reason*.
-    """
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp_path = tempfile.mkstemp(dir=str(dest.parent), prefix=".nakdimon-", suffix=".tmp")
-    try:
-        digest = hashlib.sha256()
-        with os.fdopen(fd, "wb") as tmp_f, urllib.request.urlopen(_NAKDIMON_URL) as resp:
-            while chunk := resp.read(1024 * 1024):
-                digest.update(chunk)
-                tmp_f.write(chunk)
-        if digest.hexdigest() != _NAKDIMON_SHA256:
-            raise ModelUnavailableError(
-                f"the Nakdimon model {dest} {reason}, and the download from {_NAKDIMON_URL} "
-                f"has sha256 {digest.hexdigest()}, not {_NAKDIMON_SHA256}")
-        os.replace(tmp_path, dest)
-    except (urllib.error.URLError, http.client.HTTPException, OSError) as e:
-        raise ModelUnavailableError(
-            f"the Nakdimon model {dest} {reason}, and it cannot be downloaded from "
-            f"{_NAKDIMON_URL}: {e!r}") from e
-    finally:
-        if os.path.exists(tmp_path):
-            os.remove(tmp_path)
+    """The cache path of the Nakdimon model."""
+    return cache_dir() / "nakdimon" / f"Nakdimon-{_NAKDIMON_SHA256[:12]}.onnx"
 
 
 def _load_nakdimon(path: Path):
@@ -369,7 +311,10 @@ def _fetch_nakdimon(dest: Path):
             reason = f"fails its check ({e!r}) and was removed"
             LOG.warning("the Nakdimon model %s %s; downloading it again", dest, reason)
             dest.unlink()
-    _download_nakdimon(dest, reason)
+    try:
+        fetch(_NAKDIMON_URL, _NAKDIMON_SHA256, f"nakdimon/{dest.name}")
+    except ModelDownloadError as e:
+        raise ModelDownloadError(f"the Nakdimon model {dest} {reason}, and {e}") from e
     try:
         return _load_nakdimon(dest)
     except Exception as e:
