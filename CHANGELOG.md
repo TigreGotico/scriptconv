@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a221](https://github.com/TigreGotico/scriptconv/tree/0.0.4a221) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a220...0.0.4a221)
+
+**Merged pull requests:**
+
+- fix: one safe downloader for every model [\#569](https://github.com/TigreGotico/scriptconv/pull/569) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a220](https://github.com/TigreGotico/scriptconv/tree/0.0.4a220) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a219...0.0.4a220)
