@@ -21,11 +21,10 @@ from scriptconv.phonemizers.base import BasePhonemizer, UnsupportedLanguageError
 ProviderSpec = str
 
 
-def make_session(model_path, providers=None, use_cuda=False):
+def make_session(model_path, providers=None):
     import onnxruntime
     if providers is None:
-        providers = ["CUDAExecutionProvider", "CPUExecutionProvider"] if use_cuda \
-            else ["CPUExecutionProvider"]
+        providers = ["CPUExecutionProvider"]
     return onnxruntime.InferenceSession(model_path, providers=list(providers))
 
 
@@ -59,8 +58,7 @@ class ByT5Phonemizer(BasePhonemizer):
     SUPPORTED_LANGS = BYT5_LANGS
 
     def __init__(self, model: Optional[str] = None, tokenizer_config: Optional[str] = None,
-                 providers: Optional[Sequence[ProviderSpec]] = None,
-                 use_cuda=bool(os.environ.get("CUDA", False))):
+                 providers: Optional[Sequence[ProviderSpec]] = None):
         """
         Args:
             model: path to a local ONNX model file. scriptconv never downloads
@@ -68,7 +66,6 @@ class ByT5Phonemizer(BasePhonemizer):
             tokenizer_config: path to a local ``tokenizer_config.json``
                 (see TOKENIZER_CONFIG_URL).
             providers: ordered ONNX Runtime execution providers.
-            use_cuda: deprecated alias for ``providers=["CUDAExecutionProvider"]``.
 
         Raises:
             ValueError: If either path is not a file.
@@ -86,7 +83,7 @@ class ByT5Phonemizer(BasePhonemizer):
         self.onnx_model_path = model
         self.tokenizer_config = tokenizer_config
 
-        self.session = make_session(self.onnx_model_path, providers=providers, use_cuda=use_cuda)
+        self.session = make_session(self.onnx_model_path, providers=providers)
         with open(self.tokenizer_config, "r") as f:
             self.tokens: Dict[str, int] = json.load(f).get("added_tokens_decoder", {})
 
@@ -161,10 +158,9 @@ class CharsiuPhonemizer(ByT5Phonemizer):
                   "fra-qu": "fr-CA", "arm-w": "hyw"}
 
     def __init__(self, model: Optional[str] = None, tokenizer_config: Optional[str] = None,
-                 providers: Optional[Sequence[ProviderSpec]] = None,
-                 use_cuda=bool(os.environ.get("CUDA", False))):
+                 providers: Optional[Sequence[ProviderSpec]] = None):
         model = model or "Jarbas/charsiu_g2p_multilingual_byT5_tiny_16_layers_100_onnx"
-        super().__init__(model, tokenizer_config, providers, use_cuda)
+        super().__init__(model, tokenizer_config, providers)
 
     @classmethod
     def get_lang(cls, target_lang: str) -> str:

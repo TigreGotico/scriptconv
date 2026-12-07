@@ -62,6 +62,7 @@ import functools
 import hashlib
 import logging
 import re
+import threading
 import unicodedata
 from pathlib import Path
 from typing import Optional
@@ -204,8 +205,30 @@ _DIACRITIZER_PACKAGES = {
 DEFAULT_DIACRITIZER_MODEL = "rawi-ensemble"
 _DEFAULT_DIACRITIZER_MODEL = DEFAULT_DIACRITIZER_MODEL  # phoonnx reads this name until it moves to the public one
 
+_MAX_MODELS = 8
+
 _PHONIKUD_CACHE: dict = {}   # resolved model path/string -> Phonikud instance
 _TASHKEEL_CACHE: dict = {}  # (model name, waqf) -> text2tashkeel Diacritizer
+_PHONIKUD_LOCK = threading.Lock()
+_TASHKEEL_LOCK = threading.Lock()
+_NAKDIMON_LOCK = threading.Lock()
+
+
+def _cached(cache: dict, lock, key, load):
+    """The model of *key* in *cache*; ``load()`` makes it on a miss, outside *lock*.
+
+    When two calls race, the first insert wins. The cache keeps ``_MAX_MODELS`` models, oldest out first.
+    """
+    with lock:
+        if key in cache:
+            return cache[key]
+    model = load()
+    with lock:
+        model = cache.setdefault(key, model)
+        if len(cache) > _MAX_MODELS:
+            del cache[next(iter(cache))]
+    return model
+
 
 # A public model at a fixed revision of its repository.
 _PHONIKUD_URL = ("https://huggingface.co/thewh1teagle/phonikud-onnx/resolve/"
@@ -223,15 +246,17 @@ def _phonikud(phonikud_model=None):
     model = phonikud_model() if callable(phonikud_model) else phonikud_model
     if not model:
         model = _default_phonikud_model()
-    if model not in _PHONIKUD_CACHE:
-        try:
-            from phonikud_onnx import Phonikud
-        except ImportError:
-            raise ImportError(
-                "Hebrew diacritization needs phonikud-onnx — install "
-                "with `pip install scriptconv[he]`") from None
-        _PHONIKUD_CACHE[model] = Phonikud(model)
-    return _PHONIKUD_CACHE[model]
+    return _cached(_PHONIKUD_CACHE, _PHONIKUD_LOCK, model, lambda: _load_phonikud(model))
+
+
+def _load_phonikud(model: str):
+    try:
+        from phonikud_onnx import Phonikud
+    except ImportError:
+        raise ImportError(
+            "Hebrew diacritization needs phonikud-onnx — install "
+            "with `pip install scriptconv[he]`") from None
+    return Phonikud(model)
 
 
 #: The ``diacritizer_model`` value that selects Nakdimon for Hebrew.
@@ -273,14 +298,15 @@ def _nakdimon_model():
             file and the cause.
     """
     dest = _nakdimon_path()
-    key = str(dest)
-    if key in _NAKDIMON_CACHE:
-        return _NAKDIMON_CACHE[key]
+    return _cached(_NAKDIMON_CACHE, _NAKDIMON_LOCK, str(dest), lambda: _fetch_nakdimon(dest))
+
+
+def _fetch_nakdimon(dest: Path):
+    """The Nakdimon model at *dest*, downloaded when it is absent or fails its check."""
     reason = "is not cached"
     if dest.is_file():
         try:
-            _NAKDIMON_CACHE[key] = _load_nakdimon(dest)
-            return _NAKDIMON_CACHE[key]
+            return _load_nakdimon(dest)
         except Exception as e:
             reason = f"fails its check ({e!r}) and was removed"
             LOG.warning("the Nakdimon model %s %s; downloading it again", dest, reason)
@@ -290,10 +316,9 @@ def _nakdimon_model():
     except ModelDownloadError as e:
         raise ModelDownloadError(f"the Nakdimon model {dest} {reason}, and {e}") from e
     try:
-        _NAKDIMON_CACHE[key] = _load_nakdimon(dest)
+        return _load_nakdimon(dest)
     except Exception as e:
         raise ModelUnavailableError(f"the Nakdimon model {dest} does not load: {e!r}") from e
-    return _NAKDIMON_CACHE[key]
 
 
 def _nakdimon(text: str) -> str:
@@ -320,21 +345,23 @@ def _tashkeel(model: Optional[str] = None, waqf: bool = False):
     """The cached text2tashkeel Diacritizer; ``waqf=True`` gives the pausal form, without case and mood endings."""
     model = model or DEFAULT_DIACRITIZER_MODEL
     key = (model, waqf)
-    if key not in _TASHKEEL_CACHE:
-        try:
-            from text2tashkeel import Diacritizer
-        except ImportError as e:
-            raise ImportError(
-                "Arabic diacritization requires the text2tashkeel package: "
-                "pip install scriptconv[tashkeel]  (or pip install text2tashkeel)"
-            ) from e
-        # A phonemizer reads the glottal stop from the hamza letter, so the model restores it.
-        # A model with no constrained decoder refuses the flag, and loads without it.
-        try:
-            _TASHKEEL_CACHE[key] = Diacritizer(model, waqf=waqf, allow_restoration=True)
-        except ValueError:
-            _TASHKEEL_CACHE[key] = Diacritizer(model, waqf=waqf)
-    return _TASHKEEL_CACHE[key]
+    return _cached(_TASHKEEL_CACHE, _TASHKEEL_LOCK, key, lambda: _load_tashkeel(model, waqf))
+
+
+def _load_tashkeel(model: str, waqf: bool):
+    try:
+        from text2tashkeel import Diacritizer
+    except ImportError as e:
+        raise ImportError(
+            "Arabic diacritization requires the text2tashkeel package: "
+            "pip install scriptconv[tashkeel]  (or pip install text2tashkeel)"
+        ) from e
+    # A phonemizer reads the glottal stop from the hamza letter, so the model restores it.
+    # A model with no constrained decoder refuses the flag, and loads without it.
+    try:
+        return Diacritizer(model, waqf=waqf, allow_restoration=True)
+    except ValueError:
+        return Diacritizer(model, waqf=waqf)
 
 
 def _stress(text: str, lang: str, model: Optional[str] = None) -> str:
