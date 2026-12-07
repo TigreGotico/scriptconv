@@ -67,8 +67,6 @@ def test_no_shami_module_reads_numbers():
     assert not [name for name, source in sources.items() if "num2words" in source or "def verbalize" in source]
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="text2spoken#1109: the colloquial register reads Modern Standard Arabic number words")
 def test_an_arabic_run_reads_in_levantine_under_the_tag_ar(shami):
     """phoonnx calls the frontend with the voice tag "ar"; the numbers still read in Levantine."""
     frontend = TextFrontend(FrontendConfig("ar", normalizer=spoken_normalizer()), shami)
