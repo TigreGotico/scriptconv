@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a222](https://github.com/TigreGotico/scriptconv/tree/0.0.4a222) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a221...0.0.4a222)
+
+**Merged pull requests:**
+
+- fix!: typed alphabet error, no use\_cuda, bounded model caches [\#570](https://github.com/TigreGotico/scriptconv/pull/570) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a221](https://github.com/TigreGotico/scriptconv/tree/0.0.4a221) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a220...0.0.4a221)
