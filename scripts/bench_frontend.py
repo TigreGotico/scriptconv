@@ -137,7 +137,7 @@ def sync(result: dict, check: bool) -> int:
     text = PAGE.read_text(encoding="utf-8")
     found = tables(result)
     alt = found.pop("alt")
-    text = re.sub(r'alt="[^"]*" src="img/frontend-length.svg"', f'alt="{alt}" src="img/frontend-length.svg"', text)
+    text = re.sub(r'!\[[^\]]*\]\(img/frontend-length\.png\)', lambda _: f'![{alt}](img/frontend-length.png)', text)
     for key, table in found.items():
         start, end = f"<!-- bench:{key}:start -->\n", f"<!-- bench:{key}:end -->"
         if text.count(start) != 1 or text.count(end) != 1:

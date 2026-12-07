@@ -4,8 +4,8 @@
     python scripts/docs_figures.py --check   # exit 1 when a figure or the diagram is out of date
 
 Each ``docs/img/plot_<name>.py`` writes ``<name>.json``, the values it draws,
-then ``<name>.svg`` and ``<name>-dark.svg``. ``--check`` runs them in data-only
-mode and fails when a JSON file changes; it needs no matplotlib, because the SVG
+then ``<name>.png``. ``--check`` runs them in data-only
+mode and fails when a JSON file changes; it needs no matplotlib, because the PNG
 bytes move between matplotlib versions. The Mermaid block of
 ``docs/graph.md`` must list exactly the edges of ``DEFAULT_GRAPH`` with the
 diacritics and phonemizers edges.

@@ -42,7 +42,7 @@ installed (`.github/workflows/build-tests.yml`).
   member, in enum order, and each member is named on one `docs/backends-*.md`
   page. `python scripts/backend_table.py --write` writes the rows, and
   `tests/test_backend_table.py` fails on a stale table.
-- `docs/img/*.svg` and the Mermaid diagram of `docs/graph.md` come from the registry,
+- `docs/img/*.png` and the Mermaid diagram of `docs/graph.md` come from the registry,
   the graph, `scripts/time_owner_backends.txt` and `benchmarks/results/frontend.json`.
   `scripts/docs_figures.py --check` fails otherwise.
 - The python examples of each page with an agent hint give the results that
@@ -65,7 +65,7 @@ installed (`.github/workflows/build-tests.yml`).
 pytest tests/
 python scripts/check_extra_licences.py
 python scripts/backend_table.py --check
-python scripts/docs_figures.py --check          # the SVG figures and the graph diagram
+python scripts/docs_figures.py --check          # the PNG figures and the graph diagram
 python scripts/bench_frontend.py --check        # the timing tables of docs/performance.md
 python scripts/check_doc_page.py docs/stack.md   # once for each changed page
 ```

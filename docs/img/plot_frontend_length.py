@@ -1,4 +1,4 @@
-"""docs/img/frontend-length.svg: the process time of phonemize_flat against the length of the text.
+"""docs/img/frontend-length.png: the process time of phonemize_flat against the length of the text.
 
     python docs/img/plot_frontend_length.py
 
