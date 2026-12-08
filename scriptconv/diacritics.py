@@ -165,11 +165,11 @@ def _is_stress_lang(lang: str) -> bool:
     ``stress`` extra, :func:`_is_stress_lang_fallback` gives the same answer.
     """
     try:
-        from stressonnx import ALL_LANGS, UnsupportedLanguageError, resolve_lang
+        from stressonnx import UnsupportedLanguageError, resolve_lang
     except ImportError:
         return _is_stress_lang_fallback(lang)
     try:
-        resolve_lang(lang, ALL_LANGS)
+        resolve_lang(lang)
     except UnsupportedLanguageError:
         return False
     return True
