@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a223](https://github.com/TigreGotico/scriptconv/tree/0.0.4a223) (2026-12-08)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a222...0.0.4a223)
+
+**Merged pull requests:**
+
+- fix\(diacritics\): call the one-argument resolve\_lang of stressonnx 0.0.3a90 [\#576](https://github.com/TigreGotico/scriptconv/pull/576) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a222](https://github.com/TigreGotico/scriptconv/tree/0.0.4a222) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a221...0.0.4a222)
