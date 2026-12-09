@@ -41,6 +41,35 @@ class TugaphonePhonemizer(BasePhonemizer):
         lang = self.get_lang(lang)
         return self.tuga.phonemize_sentence(text, lang, contact=self.contact)
 
+    def continues_sentence(self, before: str, after: str, lang: str) -> bool:
+        """True where the full stop of an abbreviation is not a sentence end to tugaphone.
+
+        tugaphone expands an abbreviation by the words around it: ``apto. 31``
+        reads "apartamento 31", and ``apto.`` alone stays as written. The cut
+        is undone in three cases: tugaphone reads other words when the two
+        sentences are one text; a lower-case word follows an abbreviation
+        that tugaphone expands (``depto. de vendas``); a number follows such
+        an abbreviation in lower case, or alone in its sentence (``pág. 12``).
+        A capital after an expanded abbreviation starts a sentence
+        (``Ltda. Fechou ontem.``).
+        """
+        from tugaphone.text_normalization import expand_abbreviations
+        if not before.rstrip().endswith("."):
+            return False
+        lang = self.get_lang(lang)
+        written = before.split()
+        read_before = expand_abbreviations(before, lang).split()
+        read_after = expand_abbreviations(after, lang).split()
+        whole = expand_abbreviations(f"{before} {after}", lang).split()
+        # read as one text, tugaphone drops the stop of an abbreviation that it expands
+        no_stop = read_before[:-1] + [read_before[-1].rstrip(".")]
+        if whole not in (read_before + read_after, no_stop + read_after):
+            return True
+        if no_stop[-1] == written[-1].rstrip("."):
+            return False
+        first = after.lstrip(" \t\n\"'“«(")[:1]
+        return first.islower() or first.isdigit() and (written[-1].islower() or len(written) == 1)
+
     def _engine_revision(self, lang: str) -> str:
         """``tugaphone.revision(lang)``: tugaphone names the distributions that give its phonemes."""
         import tugaphone

@@ -49,6 +49,23 @@ With `text2spoken` as the hook, `Prof. Smith arrived.` reads as
 hook. Step 5 stays lazy, so a long text starts to speak before its last
 sentence is read.
 
+A backend that owns `normalize` reads the text with its own rules, so the
+split sees the text as written. Such a backend names the cuts that are not
+sentence ends in `continues_sentence(before, after, lang)`, and
+`split_sentences(text, lang)` gives the sentences without those cuts.
+`tugaphone` reads an abbreviation with the words around it, so its backend
+keeps these texts as one sentence:
+
+| Text | Reads as |
+| :--- | :--- |
+| `Moro no apto. 31.` | "Moro no apartamento trinta e um." |
+| `Veja a pág. 12 do manual.` | "Veja a página doze do manual." |
+| `O depto. de vendas fica no bl. B.` | "O departamento de vendas fica no bloco B." |
+
+The cut stays in `Chegou cedo. 31 pessoas vieram.`, because `cedo` is not an
+abbreviation, and in `A empresa Ltda. Fechou ontem.`, because a capital after
+an abbreviation starts a sentence.
+
 Each stage, the hook, casing and the diacritizer, reads its text without the
 whitespace at the edges, and the frontend puts that whitespace back around
 the result. So a diacritizer that marks the last letter of `عندي ` before a

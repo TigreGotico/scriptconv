@@ -35,7 +35,8 @@ frontend cannot cut it for that backend:
   :attr:`FrontendConfig.whole_text_limit` characters, the frontend first cuts
   the text at its paragraph breaks.
 - Any other owner of ``normalize`` gets the text cut into sentences as
-  written.
+  written, by its own ``split_sentences``: the backend undoes a cut inside
+  one of its readings, as tugaphone does after ``apto.`` in ``apto. 31``.
 
 A backend that owns ``normalize`` gets no casing. Casing would change the
 text before the backend normalises it, and ``15H30`` in capitals is no longer
@@ -1089,7 +1090,7 @@ class TextFrontend:
         # where the last sentence that gave pieces ends in the text
         end: Optional[int] = None
         cursor = 0
-        for sentences in _paragraph_sentences(text):
+        for sentences in self._sentences(text, stages):
             for number, sentence in enumerate(sentences, 1):
                 start = text.find(sentence, cursor)
                 cursor = start + len(sentence)
@@ -1103,6 +1104,11 @@ class TextFrontend:
                         piece.spaced = end is None or bool(_WHITESPACE.search(text, end, word))
                         end = cursor
                     yield piece
+
+    def _sentences(self, text: str, stages: Stages) -> List[List[str]]:
+        """The sentences of each paragraph of *text*, as the backend cuts them (``split_sentences``)."""
+        lang = self._backend_lang(stages.lang)
+        return [self.backend.split_sentences(paragraph, lang) for paragraph in _paragraphs(text) if paragraph.strip()]
 
     def _sentence_pieces(self, sentence: str, stages: Stages, clauses: bool, tokens: bool,
                          ends_paragraph: bool) -> Iterator[_Piece]:
