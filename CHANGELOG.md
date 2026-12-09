@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a224](https://github.com/TigreGotico/scriptconv/tree/0.0.4a224) (2026-12-09)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a223...0.0.4a224)
+
+**Merged pull requests:**
+
+- fix\(pt\): no sentence cut after an abbreviation that tugaphone reads with the next word [\#579](https://github.com/TigreGotico/scriptconv/pull/579) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a223](https://github.com/TigreGotico/scriptconv/tree/0.0.4a223) (2026-12-08)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a222...0.0.4a223)
