@@ -112,3 +112,59 @@ class TestTugaphoneOwnsNormalize(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestAbbreviationKeepsItsSentence(unittest.TestCase):
+    """The sentence split does not cut after an abbreviation that tugaphone reads with the next word."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.frontend = TextFrontend(FrontendConfig(lang="pt-BR", phonemizer="tugaphone"))
+        cls.pho = cls.frontend.backend
+
+    def flat(self, text):
+        from scriptconv.frontend import Stages
+        return "".join(self.frontend.phonemize_flat(text, Stages(lang="pt-BR")))
+
+    def test_abbreviation_and_number_are_one_sentence(self):
+        for text in ("Moro no apto. 31.",
+                     "Ligue para o tel. 3333-4444 agora.",
+                     "Veja a pág. 12 do manual.",
+                     "O depto. de vendas fica no bl. B.",
+                     "Fica no bl. 3, apto. 42."):
+            self.assertEqual(self.pho.split_sentences(text, "pt-BR"), [text])
+
+    def test_abbreviation_reads_as_the_full_word(self):
+        pairs = {"Moro no apto. 31.": "Moro no apartamento 31.",
+                 "Veja a pág. 12 do manual.": "Veja a página 12 do manual.",
+                 "O depto. de vendas fica no bl. B.": "O departamento de vendas fica no bloco B.",
+                 "Ligue para o tel. 3333-4444 agora.": "Ligue para o telefone 3333-4444 agora."}
+        for text, spoken in pairs.items():
+            self.assertEqual(self.flat(text), self.flat(spoken), text)
+
+    def test_a_sentence_end_stays_a_cut(self):
+        cuts = {"Chegou cedo. 31 pessoas vieram.": ["Chegou cedo.", "31 pessoas vieram."],
+                "O Sr. Silva chegou. Ele mora na Av. Paulista, n.º 100.":
+                    ["O Sr. Silva chegou.", "Ele mora na Av. Paulista, n.º 100."],
+                "Custa R$ 1.299,90. Em 10x de R$ 129,99.": ["Custa R$ 1.299,90.", "Em 10x de R$ 129,99."],
+                "Fica no bl. 3, apto. 42. Ligue antes.": ["Fica no bl. 3, apto. 42.", "Ligue antes."],
+                "Que dia! 31 pessoas vieram.": ["Que dia!", "31 pessoas vieram."]}
+        for text, sentences in cuts.items():
+            self.assertEqual(self.pho.split_sentences(text, "pt-BR"), sentences)
+
+    def test_joined_sentence_keeps_the_text_between(self):
+        self.assertEqual(self.pho.split_sentences("Moro no apto.  31. Fim.", "pt-BR"), ["Moro no apto.  31.", "Fim."])
+
+    def test_pt_pt_reads_the_same_cut(self):
+        self.assertEqual(self.pho.split_sentences("Veja a pág. 12 do manual.", "pt-PT"), ["Veja a pág. 12 do manual."])
+
+
+class TestOtherBackendsKeepTheSplit(unittest.TestCase):
+
+    def test_default_split_is_quebra_frases(self):
+        from quebra_frases import sentence_tokenize
+        from scriptconv.phonemizers.base import BasePhonemizer
+        text = "Moro no apto. 31. Chegou cedo. o resto vem depois."
+        self.assertFalse(BasePhonemizer.continues_sentence(mock.Mock(), "Moro no apto.", "31.", "pt-BR"))
+        self.assertEqual(BasePhonemizer.split_sentences(mock.Mock(continues_sentence=lambda *a: False), text, "pt"),
+                         sentence_tokenize(text))

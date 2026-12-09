@@ -539,6 +539,40 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
         else:
             yield from (phonemes for phonemes, _, _ in self._bare_sentences(text, lang))
 
+    def continues_sentence(self, before: str, after: str, lang: str) -> bool:
+        """Whether the sentence split cut *before* from *after* inside one reading of this backend.
+
+        A backend that owns ``normalize`` overrides it for the full stops that
+        its own rules read as part of a word, as after an abbreviation.
+        :class:`~scriptconv.frontend.TextFrontend` then gives both sentences to
+        the backend as one text.
+        """
+        return False
+
+    def split_sentences(self, text: str, lang: str) -> List[str]:
+        """*text* split into sentences by quebra-frases, with no cut where :meth:`continues_sentence` reads on.
+
+        Raises:
+            ImportError: If the ``phonemizers`` extra is not installed.
+        """
+        try:
+            from quebra_frases import sentence_tokenize
+        except ImportError:
+            raise ImportError(
+                "sentence chunking needs quebra-frases — install with "
+                "`pip install scriptconv[phonemizers]`") from None
+        sentences: List[str] = []
+        first = cursor = 0
+        for sentence in sentence_tokenize(text):
+            start = text.find(sentence, cursor)
+            cursor = start + len(sentence)
+            if sentences and self.continues_sentence(sentences[-1], sentence, lang):
+                sentences[-1] = text[first:cursor]
+            else:
+                first = start
+                sentences.append(sentence)
+        return sentences
+
     def phonemize_segments(self, text: str, lang: str) -> Iterator[Segment]:
         """The segments of *text* in reading order.
 
@@ -591,7 +625,7 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
         # where the sentence's first word with phonemes starts, and where the last sentence with phonemes ends
         word: Optional[int] = None
         end = cursor = 0
-        for chunk, punct, eos in self.chunk_text(text):
+        for chunk, punct, eos in self.chunk_text(text, sentences=self.split_sentences(text, lang) if text else None):
             found = cursor
             if chunk:
                 found = text.find(chunk, cursor)
@@ -634,14 +668,8 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
         it ends in an appended symbol, and whether the text writes whitespace
         between it and the last sentence that gave phonemes.
         """
-        try:
-            from quebra_frases import sentence_tokenize
-        except ImportError:
-            raise ImportError(
-                "sentence chunking needs quebra-frases — install with "
-                "`pip install scriptconv[phonemizers]`") from None
         end = cursor = 0
-        for sentence in sentence_tokenize(text):
+        for sentence in self.split_sentences(text, lang):
             start = text.find(sentence, cursor)
             cursor = start + len(sentence)
             phonemes: List[str] = []
@@ -865,8 +893,9 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
         return "".join(out).strip()
 
     @staticmethod
-    def chunk_text(text: str, delimiters: Optional[List[str]] = None) -> TextChunks:
-        """Split *text* into sentences, and each sentence at *delimiters*.
+    def chunk_text(text: str, delimiters: Optional[List[str]] = None,
+                   sentences: Optional[Sequence[str]] = None) -> TextChunks:
+        """Split *text* into sentences, or take its *sentences* as given, and split each sentence at *delimiters*.
 
         *delimiters* defaults to ``[":", ";", "...", "|"]``. ``:`` cuts only
         before whitespace or the end; ``;`` also cuts between two letters, as
@@ -879,17 +908,19 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
         if not text:
             return [('', '', True)]
 
-        try:
-            from quebra_frases import sentence_tokenize
-        except ImportError:
-            raise ImportError(
-                "sentence chunking needs quebra-frases — install with "
-                "`pip install scriptconv[phonemizers]`") from None
+        if sentences is None:
+            try:
+                from quebra_frases import sentence_tokenize
+            except ImportError:
+                raise ImportError(
+                    "sentence chunking needs quebra-frases — install with "
+                    "`pip install scriptconv[phonemizers]`") from None
+            sentences = sentence_tokenize(text)
 
         delimiters = tuple(delimiters or (":", ";", "...", "|"))
         splitter = _chunk_splitter(delimiters)
         results: TextChunks = []
-        for sentence in sentence_tokenize(text):
+        for sentence in sentences:
             default_punc = sentence[-1] if sentence and sentence[-1] in string.punctuation else "."
             parts = []
             start = 0
