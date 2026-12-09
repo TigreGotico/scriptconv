@@ -148,9 +148,26 @@ class TestAbbreviationKeepsItsSentence(unittest.TestCase):
                     ["O Sr. Silva chegou.", "Ele mora na Av. Paulista, n.º 100."],
                 "Custa R$ 1.299,90. Em 10x de R$ 129,99.": ["Custa R$ 1.299,90.", "Em 10x de R$ 129,99."],
                 "Fica no bl. 3, apto. 42. Ligue antes.": ["Fica no bl. 3, apto. 42.", "Ligue antes."],
-                "Que dia! 31 pessoas vieram.": ["Que dia!", "31 pessoas vieram."]}
+                "Que dia! 31 pessoas vieram.": ["Que dia!", "31 pessoas vieram."],
+                # an abbreviation that tugaphone expands, at the end of its sentence
+                "A empresa Ltda. Fechou ontem.": ["A empresa Ltda.", "Fechou ontem."],
+                "Trabalho na Natura Ltda. Ela é boa.": ["Trabalho na Natura Ltda.", "Ela é boa."],
+                "A firma é Ltda. 2020 foi um bom ano.": ["A firma é Ltda.", "2020 foi um bom ano."],
+                # a lower-case word after a word that is no abbreviation
+                "Vi um gato. iPhone novo saiu. Fim.": ["Vi um gato.", "iPhone novo saiu.", "Fim."],
+                "O capítulo acaba aqui. e então começa outro.": ["O capítulo acaba aqui.", "e então começa outro."]}
         for text, sentences in cuts.items():
             self.assertEqual(self.pho.split_sentences(text, "pt-BR"), sentences)
+
+    def test_sentence_end_after_an_abbreviation_keeps_its_stop(self):
+        from scriptconv.frontend import Stages
+        frontend = TextFrontend(FrontendConfig(lang="pt-BR", phonemizer="tugaphone"))
+        frontend.backend.keep_punctuation = True
+        for text in ("A empresa Ltda. Fechou ontem.", "Vi um gato. iPhone novo saiu."):
+            phonemes = "".join(frontend.phonemize_flat(text, Stages(lang="pt-BR")))
+            self.assertEqual(phonemes.count("."), 2, text)
+        phonemes = "".join(frontend.phonemize_flat("Moro no apto. 31.", Stages(lang="pt-BR")))
+        self.assertEqual(phonemes.count("."), 1)
 
     def test_joined_sentence_keeps_the_text_between(self):
         self.assertEqual(self.pho.split_sentences("Moro no apto.  31. Fim.", "pt-BR"), ["Moro no apto.  31.", "Fim."])

@@ -63,7 +63,8 @@ keeps these texts as one sentence:
 | `O depto. de vendas fica no bl. B.` | "O departamento de vendas fica no bloco B." |
 
 The cut stays in `Chegou cedo. 31 pessoas vieram.`, because `cedo` is not an
-abbreviation.
+abbreviation, and in `A empresa Ltda. Fechou ontem.`, because a capital after
+an abbreviation starts a sentence.
 
 Each stage, the hook, casing and the diacritizer, reads its text without the
 whitespace at the edges, and the frontend puts that whitespace back around
