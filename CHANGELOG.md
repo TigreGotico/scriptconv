@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a225](https://github.com/TigreGotico/scriptconv/tree/0.0.4a225) (2026-12-10)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a224...0.0.4a225)
+
+**Merged pull requests:**
+
+- docs: figures as one white PNG each [\#575](https://github.com/TigreGotico/scriptconv/pull/575) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a224](https://github.com/TigreGotico/scriptconv/tree/0.0.4a224) (2026-12-09)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a223...0.0.4a224)
@@ -378,10 +386,6 @@
 ## [0.0.4a174](https://github.com/TigreGotico/scriptconv/tree/0.0.4a174) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a173...0.0.4a174)
-
-**Merged pull requests:**
-
-- fix\(deps\): floor orthography2ipa at 7.126.2a2 [\#469](https://github.com/TigreGotico/scriptconv/pull/469) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a173](https://github.com/TigreGotico/scriptconv/tree/0.0.4a173) (2026-11-25)
 
