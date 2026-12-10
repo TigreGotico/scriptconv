@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a227](https://github.com/TigreGotico/scriptconv/tree/0.0.4a227) (2026-12-10)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a226...0.0.4a227)
+
+**Merged pull requests:**
+
+- refactor!: drop the \_DEFAULT\_DIACRITIZER\_MODEL alias [\#586](https://github.com/TigreGotico/scriptconv/pull/586) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a226](https://github.com/TigreGotico/scriptconv/tree/0.0.4a226) (2026-12-10)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a225...0.0.4a226)
@@ -370,10 +378,6 @@
 ## [0.0.4a177](https://github.com/TigreGotico/scriptconv/tree/0.0.4a177) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a176...0.0.4a177)
-
-**Merged pull requests:**
-
-- test: keep the stress tables standalone of stressonnx internals [\#474](https://github.com/TigreGotico/scriptconv/pull/474) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a176](https://github.com/TigreGotico/scriptconv/tree/0.0.4a176) (2026-11-25)
 
