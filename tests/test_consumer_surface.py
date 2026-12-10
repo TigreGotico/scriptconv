@@ -19,7 +19,6 @@ from scriptconv.version import VERSION_STR
 CONSUMER_IMPORTS = [
     ("scriptconv.diacritics", "DEFAULT_DIACRITIZER_MODEL"),
     ("scriptconv.diacritics", "DIACRITIZED"),
-    ("scriptconv.diacritics", "_DEFAULT_DIACRITIZER_MODEL"),
     ("scriptconv.diacritics", "diacritize"),
     ("scriptconv.frontend", "Chunk"),
     ("scriptconv.frontend", "FrontendConfig"),
@@ -30,7 +29,6 @@ CONSUMER_IMPORTS = [
     ("scriptconv.graph", "ConversionGraph"),
     ("scriptconv.graph", "DEFAULT_GRAPH"),
     ("scriptconv.graph", "Edge"),
-    ("scriptconv.notation", "_ARPA_TO_IPA"),
     ("scriptconv.notation", "arabic_to_buckwalter"),
     ("scriptconv.notation", "arpa_to_ipa"),
     ("scriptconv.notation", "buckwalter_to_arabic"),
@@ -69,7 +67,6 @@ CONSUMER_IMPORTS = [
     ("scriptconv.phonemizers.mul", "EpitranPhonemizer"),
     ("scriptconv.phonemizers.mul", "GoruutPhonemizer"),
     ("scriptconv.phonemizers.mul", "GruutPhonemizer"),
-    ("scriptconv.phonemizers.mul", "_GRUUT"),
     ("scriptconv.phonemizers.mwl", "Alphabet"),
     ("scriptconv.phonemizers.mwl", "BasePhonemizer"),
     ("scriptconv.phonemizers.mwl", "DIALECTS"),
@@ -166,9 +163,9 @@ def test_a_script_tag_is_normalised():
 
 
 def test_the_diacritics_names():
-    from scriptconv.diacritics import DEFAULT_DIACRITIZER_MODEL, DIACRITIZED, _DEFAULT_DIACRITIZER_MODEL, diacritize
+    from scriptconv.diacritics import DEFAULT_DIACRITIZER_MODEL, DIACRITIZED, diacritize
     assert DIACRITIZED == "text-diacritized"
-    assert DEFAULT_DIACRITIZER_MODEL == _DEFAULT_DIACRITIZER_MODEL == "rawi-ensemble"
+    assert DEFAULT_DIACRITIZER_MODEL == "rawi-ensemble"
     assert diacritize("Hello wörld", "en") == "Hello wörld"
 
 

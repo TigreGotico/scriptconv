@@ -203,7 +203,6 @@ _DIACRITIZER_PACKAGES = {
 }
 
 DEFAULT_DIACRITIZER_MODEL = "rawi-ensemble"
-_DEFAULT_DIACRITIZER_MODEL = DEFAULT_DIACRITIZER_MODEL  # phoonnx reads this name until it moves to the public one
 
 _MAX_MODELS = 8
 
