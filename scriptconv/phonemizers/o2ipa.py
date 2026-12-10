@@ -30,6 +30,9 @@ LOG = logging.getLogger(__name__)
 _KNOWN_SPECS: set[str] = set()
 
 _DIGITS = re.compile(r"\d+")
+# The Mirandese Convenção Ortográfica (1999, PDF p.21) writes an elision with the
+# apostrophe (m'agasalhou, l'alma); texts also use these look-alikes for it.
+_MWL_APOSTROPHES = str.maketrans({"\u00b4": "'", "\u2019": "'", "\u2018": "'"})
 
 
 class Orthography2IPAPhonemizer(BasePhonemizer):
@@ -107,6 +110,8 @@ class Orthography2IPAPhonemizer(BasePhonemizer):
 
     def phonemize_string(self, text: str, lang: str) -> str:
         resolved = self.get_lang(lang)
+        if resolved == "mwl":
+            text = text.translate(_MWL_APOSTROPHES)
         return self._engine(resolved, lang).transcribe(text)
 
     def unread(self, text: str, lang: str) -> Tuple[UnreadRun, ...]:
