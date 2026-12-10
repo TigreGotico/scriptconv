@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a226](https://github.com/TigreGotico/scriptconv/tree/0.0.4a226) (2026-12-10)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a225...0.0.4a226)
+
+**Merged pull requests:**
+
+- fix\(o2ipa\): give the Mirandese engine the plain apostrophe [\#583](https://github.com/TigreGotico/scriptconv/pull/583) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a225](https://github.com/TigreGotico/scriptconv/tree/0.0.4a225) (2026-12-10)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a224...0.0.4a225)
@@ -371,17 +379,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a175...0.0.4a176)
 
-**Merged pull requests:**
-
-- refactor: identity revision is a version string [\#472](https://github.com/TigreGotico/scriptconv/pull/472) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.4a175](https://github.com/TigreGotico/scriptconv/tree/0.0.4a175) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a174...0.0.4a175)
-
-**Merged pull requests:**
-
-- docs: complete pages, figures and navigation [\#471](https://github.com/TigreGotico/scriptconv/pull/471) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a174](https://github.com/TigreGotico/scriptconv/tree/0.0.4a174) (2026-11-25)
 
