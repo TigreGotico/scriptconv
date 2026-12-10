@@ -14,8 +14,8 @@ def test_the_figure_data_matches_a_fresh_build():
     assert done.returncode == 0, done.stdout + done.stderr
 
 
-def _alt(page, svg):
-    return re.search(rf'<img alt="([^"]*)" src="img/{svg}">', (ROOT / "docs" / page).read_text(encoding="utf-8"))[1]
+def _alt(page, png):
+    return re.search(rf'!\[([^\]]*)\]\(img/{re.escape(png)}\)', (ROOT / "docs" / page).read_text(encoding="utf-8"))[1]
 
 
 def _backends_by_extra():
@@ -32,12 +32,12 @@ def _backends_by_extra():
 
 def test_the_index_alt_text_quotes_the_figure_data():
     total, extras, split, _ = _backends_by_extra()
-    assert _alt("index.md", "backends-by-extra.svg") == f"{total} phonemizer backends in {extras} extras: {split}"
+    assert _alt("index.md", "backends-by-extra.png") == f"{total} phonemizer backends in {extras} extras: {split}"
 
 
 def test_the_backends_alt_text_quotes_the_figure_data():
     total, extras, split, largest = _backends_by_extra()
-    assert _alt("backends.md", "backends-by-extra.svg") == (
+    assert _alt("backends.md", "backends-by-extra.png") == (
         f"{total} backends in {extras} extras: {split} The largest extras are {largest}.")
 
 
@@ -46,7 +46,7 @@ def test_the_performance_alt_text_quotes_the_figure_data():
     ms = {name: f"{round(first[name]):,} and {round(second[name]):,}" for name in first}
     fastest, *middle, slowest = sorted(first, key=first.get)
     rest = sorted(middle)
-    assert _alt("performance.md", "owner-backend-timing.svg") == (
+    assert _alt("performance.md", "owner-backend-timing.png") == (
         f"Milliseconds to read 10,000 characters, run 1 and run 2: {fastest} {ms[fastest]}, the fastest; "
         f"{slowest} {ms[slowest]}, the slowest. {', '.join(f'{name} {ms[name]}' for name in rest[:-1])}, "
         f"{rest[-1]} {ms[rest[-1]]}.")

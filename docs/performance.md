@@ -65,10 +65,7 @@ sentence by sentence and costs about the same for each character. dizione reads
 the whole text, and its cost for each character rises with the length, which is
 why the frontend cuts a long text (see [the whole-text limit](#the-whole-text-limit)).
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="img/frontend-length-dark.svg">
-  <img alt="Process time to phonemize 10,000 characters of English prose: graphemes 38 ms, dizione 160 ms. Each curve rises with the length." src="img/frontend-length.svg">
-</picture>
+![Process time to phonemize 10,000 characters of English prose: graphemes 38 ms, dizione 160 ms. Each curve rises with the length.](img/frontend-length.png)
 
 `img/plot_frontend_length.py` makes this figure from `benchmarks/results/frontend.json`.
 
@@ -110,10 +107,7 @@ prose with each backend that reads text with its own rules, in five runs,
 and reports the median. The figure shows the medians of two runs of the
 script.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="img/owner-backend-timing-dark.svg">
-  <img alt="Milliseconds to read 10,000 characters, run 1 and run 2: shami 87 and 76, the fastest; arbtok 9,399 and 8,001, the slowest. dizione 297 and 179, euskaphone 406 and 426, tugaphone 637 and 674." src="img/owner-backend-timing.svg">
-</picture>
+![Milliseconds to read 10,000 characters, run 1 and run 2: shami 87 and 76, the fastest; arbtok 9,399 and 8,001, the slowest. dizione 297 and 179, euskaphone 406 and 426, tugaphone 637 and 674.](img/owner-backend-timing.png)
 
 `img/plot_owner_backend_timing.py` makes this figure from `scripts/time_owner_backends.txt`.
 

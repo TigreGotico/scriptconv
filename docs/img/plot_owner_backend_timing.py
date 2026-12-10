@@ -1,4 +1,4 @@
-"""docs/img/owner-backend-timing.svg: the time of five backends to phonemize 10,000 characters.
+"""docs/img/owner-backend-timing.png: the time of five backends to phonemize 10,000 characters.
 
     python docs/img/plot_owner_backend_timing.py
 

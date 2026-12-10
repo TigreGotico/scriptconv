@@ -1,4 +1,4 @@
-"""docs/img/backends-by-extra.svg: the phonemizer backends of each extra, by the package that holds them.
+"""docs/img/backends-by-extra.png: the phonemizer backends of each extra, by the package that holds them.
 
     python docs/img/plot_backends_by_extra.py
 
