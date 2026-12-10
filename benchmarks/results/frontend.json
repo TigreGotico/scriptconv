@@ -1,0 +1,69 @@
+{
+ "runs": 5,
+ "python": "3.14.6",
+ "cpus": 16,
+ "load1": 29.0,
+ "first_call": {
+  "graphemes": {
+   "first_ms": 74.556,
+   "warm_ms": 0.017
+  },
+  "dizione": {
+   "first_ms": 955.658,
+   "warm_ms": 0.336
+  }
+ },
+ "length": {
+  "graphemes": [
+   {
+    "target": 100,
+    "chars": 82,
+    "ms": 0.508
+   },
+   {
+    "target": 1000,
+    "chars": 972,
+    "ms": 3.509
+   },
+   {
+    "target": 5000,
+    "chars": 4987,
+    "ms": 20.73
+   },
+   {
+    "target": 10000,
+    "chars": 10000,
+    "ms": 37.72
+   }
+  ],
+  "dizione": [
+   {
+    "target": 100,
+    "chars": 82,
+    "ms": 0.87
+   },
+   {
+    "target": 1000,
+    "chars": 972,
+    "ms": 8.386
+   },
+   {
+    "target": 5000,
+    "chars": 4987,
+    "ms": 61.184
+   },
+   {
+    "target": 10000,
+    "chars": 10000,
+    "ms": 159.814
+   }
+  ]
+ },
+ "lazy": {
+  "backend": "graphemes",
+  "chars": 10000,
+  "lists": 349,
+  "first_ms": 3.573,
+  "last_ms": 28.824
+ }
+}
