@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: the stage order of TextFrontend and the library that runs each stage
-source: scriptconv/frontend.py (module docstring, `TextFrontend._text_pieces`), `diacritize` in scriptconv/diacritics.py
+source: scriptconv/frontend.py (module docstring, `TextFrontend._text_pieces`, `TextFrontend.identity`), `diacritize` in scriptconv/diacritics.py
 generated: no
 verify: python scripts/check_doc_page.py docs/stack.md
 see: docs/frontend.md, docs/backends.md
@@ -103,6 +103,15 @@ then skips them. tugaphone owns `normalize` and `diacritize`, arbtok owns
 `diacritize`, and dizione and euskaphone own `normalize`. A backend that owns
 `normalize` gets the text as written, so the caller's hook does not run for
 it.
+
+The `revision` of `TextFrontend.identity()` follows the same rule. When the
+backend owns `normalize`, the frontend adds no text2spoken block, and the
+frontend revision equals the backend revision. The tugaphone revision for
+`pt-PT` names text2spoken and its libraries itself. When the backend leaves
+`normalize` to the frontend, as orthography2ipa does for `en-US`, the frontend
+adds one `;name==version` for each name in `text2spoken.distributions(lang)`.
+Thus the parts and their order depend on the backend. Compare the whole
+`revision` string, or use `differs_from`. Do not parse the string.
 
 ---
 [← Prev](install.md) · [Home](index.md) · [Next →](scripts.md)

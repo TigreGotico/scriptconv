@@ -833,6 +833,12 @@ class TextFrontend:
         default model. It is ``None``, so a ``version`` difference shows, when
         scriptconv cannot vouch for a stage: another normaliser, a casing, a
         diacritizer model, or a diacritizer that is not installed.
+
+        A backend that owns ``normalize`` (tugaphone for ``pt``) gets no
+        text2spoken block from the frontend: its own revision covers the
+        normaliser that it runs, and the frontend revision equals the backend
+        revision. Thus the parts and their order depend on the backend.
+        Compare the whole string; never parse it.
         """
         stages = self._resolve(None)
         identity = dataclasses.replace(self.backend.identity(self._backend_lang(stages.lang)),
