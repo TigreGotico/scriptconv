@@ -24,6 +24,7 @@ class MirandesePhonemizer(BasePhonemizer):
     revision_distributions = Orthography2IPAPhonemizer.revision_distributions
 
     SUPPORTED_LANGS = list(DIALECTS)
+    clause_mark_langs = frozenset(DIALECTS)
 
     def __init__(self):
         super().__init__(Alphabet.IPA)

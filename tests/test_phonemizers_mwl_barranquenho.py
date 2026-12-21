@@ -66,17 +66,17 @@ def test_the_registry_builds_both_backends():
     assert type(get_phonemizer(Phonemizer.BARRANQUENHO)) is BarranquenhoPhonemizer
 
 
-@pytest.mark.parametrize("phonemizer, lang, spec, backend", [
-    (MirandesePhonemizer, "mwl-x-sendim", "mwl-x-sendim", "mwl_phonemizer"),
-    (BarranquenhoPhonemizer, "ext-PT-x-barrancos", "ext-PT-x-barranco", "barranquenho"),
+@pytest.mark.parametrize("phonemizer, lang, spec, backend, clause_mark", [
+    (MirandesePhonemizer, "mwl-x-sendim", "mwl-x-sendim", "mwl_phonemizer", ";clause_mark"),
+    (BarranquenhoPhonemizer, "ext-PT-x-barrancos", "ext-PT-x-barranco", "barranquenho", ""),
 ])
-def test_identity_names_the_orthography2ipa_engine(phonemizer, lang, spec, backend):
+def test_identity_names_the_orthography2ipa_engine(phonemizer, lang, spec, backend, clause_mark):
     identity = phonemizer().identity(lang)
     engine = Orthography2IPAPhonemizer().identity(spec)
     assert (identity.distribution, identity.version) == (engine.distribution, engine.version)
     assert (identity.backend, identity.lang) == (backend, lang)
     assert identity.revision == engine.revision == "scriptconv=={};orthography2ipa=={};o2i-lexicons=={}".format(
-        *map(metadata.version, ("scriptconv", "orthography2ipa", "o2i-lexicons")))
+        *map(metadata.version, ("scriptconv", "orthography2ipa", "o2i-lexicons"))) + clause_mark
 
 
 def test_no_extra_installs_an_archived_package():

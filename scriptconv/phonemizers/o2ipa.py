@@ -52,6 +52,9 @@ class Orthography2IPAPhonemizer(BasePhonemizer):
 
     accepted_hooks = frozenset({"normalize", "diacritize"})
 
+    # The Mirandese specs get the clause mark, for a rule that reads a question.
+    clause_mark_langs = frozenset({"mwl", "mwl-x-sendim", "mwl-x-ifanes"})
+
     def with_hooks(self, source):
         backend = super().with_hooks(source)
         backend._cache = {}
