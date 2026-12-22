@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a229](https://github.com/TigreGotico/scriptconv/tree/0.0.4a229) (2026-12-22)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a228...0.0.4a229)
+
+**Merged pull requests:**
+
+- fix\(phonemizers\): give the clause mark to backends that declare clause\_mark\_langs [\#590](https://github.com/TigreGotico/scriptconv/pull/590) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a228](https://github.com/TigreGotico/scriptconv/tree/0.0.4a228) (2026-12-22)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a227...0.0.4a228)
@@ -377,10 +385,6 @@
 ## [0.0.4a178](https://github.com/TigreGotico/scriptconv/tree/0.0.4a178) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a177...0.0.4a178)
-
-**Merged pull requests:**
-
-- refactor: import resolve\_lang from the stressonnx public API [\#477](https://github.com/TigreGotico/scriptconv/pull/477) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a177](https://github.com/TigreGotico/scriptconv/tree/0.0.4a177) (2026-11-25)
 
