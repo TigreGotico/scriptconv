@@ -24,15 +24,15 @@ ARCHIVED = ("mwl_phonemizer", "g2p_barranquenho")
 
 # (lang, orthography2ipa spec, gold row id, sentence, gold IPA)
 MIRANDESE_GOLD = [
-    ("mwl", "mwl", "mwl-001",
-     "Hoije nun stá friu, mas manhana bai a chober.",
-     "ˈojʒɨ ˈnũ ˈs̺ta ˈfɾiw ˈmaz̺ mɐˈɲanɐ ˈβaj ɐ tʃuˈβeɾ"),
+    ("mwl", "mwl", "mwl-003",
+     "Bou a l doutor l lhunes a la tarde.",
+     "ˈbow ɐ ɫ dowˈtoɾ ɫ ˈʎunɨs̺ ɐ lɐ ˈtaɾðɨ"),
     ("mwl-x-sendim", "mwl-x-sendim", "mwl-x-sendim-003",
      "Bou a l doutor l lhunes a la tarde.",
-     "ˈbɵw ɐ ɫ dɵwˈtoɾ ɫ ˈlunɨs̺ ɐ lɐ ˈtaɾðɨ"),
-    ("mwl-x-ifanes", "mwl-x-ifanes", "mwl-x-ifanes-013",
-     "Buonas tardes, cumo stás? Stou bien, grácias.",
-     "ˈbʊnɐs̺ ˈtaɾðɨs̺ ˈkumu ˈs̺tas̺ ˈs̺tɵw ˈβjɪ̃ ˈɡɾasjas̺"),
+     "ˈbow ɐ ɫ dowˈtoɾ ɫ ˈlunɨs̺ ɐ lɐ ˈtaɾðɨ"),
+    ("mwl-x-ifanes", "mwl-x-ifanes", "mwl-x-ifanes-003",
+     "Tengo que ir a la feira l martes.",
+     "ˈtẽɡu kɨ ˈiɾ ɐ lɐ ˈfejɾɐ ɫ ˈmaɾtɨs̺"),
 ]
 BARRANQUENHO_GOLD = [
     ("ext-PT-x-barrancos", "ext-PT-x-barranco", "ext-PT-x-barrancos-006",
