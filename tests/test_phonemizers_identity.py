@@ -283,6 +283,10 @@ class TestFrontendRevision:
         pt = TextFrontend(FrontendConfig("pt-PT", normalizer=spoken_normalizer()), TugaphonePhonemizer())
         assert pt.identity().revision == TugaphonePhonemizer().identity("pt-PT").revision
         assert pt.identity().revision.count(";text2spoken==") == 1
+        kept = TextFrontend(FrontendConfig("pt-PT", normalizer=spoken_normalizer(), keep_punctuation=True),
+                            TugaphonePhonemizer())
+        assert kept.identity().revision == (TugaphonePhonemizer().identity("pt-PT").revision
+                                            + ";keep_punctuation")
         # orthography2ipa leaves normalize to the frontend: the block follows the backend revision.
         en = TextFrontend(FrontendConfig("en-US", normalizer=spoken_normalizer()), Orthography2IPAPhonemizer())
         assert en.identity().revision == (Orthography2IPAPhonemizer().identity("en-US").revision

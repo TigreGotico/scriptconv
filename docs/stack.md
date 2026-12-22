@@ -105,9 +105,10 @@ then skips them. tugaphone owns `normalize` and `diacritize`, arbtok owns
 it.
 
 The `revision` of `TextFrontend.identity()` follows the same rule. When the
-backend owns `normalize`, the frontend adds no text2spoken block, and the
-frontend revision equals the backend revision. The tugaphone revision for
-`pt-PT` names text2spoken and its libraries itself. When the backend leaves
+backend owns `normalize`, the frontend adds no text2spoken block. The
+tugaphone revision for `pt-PT` names text2spoken and its libraries itself,
+and the frontend revision equals it, plus `;keep_punctuation` when the
+frontend keeps punctuation. When the backend leaves
 `normalize` to the frontend, as orthography2ipa does for `en-US`, the frontend
 adds one `;name==version` for each name in `text2spoken.distributions(lang)`.
 Thus the parts and their order depend on the backend. Compare the whole

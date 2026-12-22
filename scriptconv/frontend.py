@@ -836,8 +836,9 @@ class TextFrontend:
 
         A backend that owns ``normalize`` (tugaphone for ``pt``) gets no
         text2spoken block from the frontend: its own revision covers the
-        normaliser that it runs, and the frontend revision equals the backend
-        revision. Thus the parts and their order depend on the backend.
+        normaliser that it runs. For ``pt`` with tugaphone the frontend revision
+        is the backend revision, plus ``;keep_punctuation`` when the frontend
+        keeps punctuation. Thus the parts and their order depend on the backend.
         Compare the whole string; never parse it.
         """
         stages = self._resolve(None)
