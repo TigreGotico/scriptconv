@@ -91,7 +91,12 @@ of `tugaphone.revision(lect)`, so the string is `scriptconv==X;` and that value.
 A data distribution that is not installed stays out of the string. An engine
 that is not installed raises `ImportError`.
 
-The `revision` is made of version strings only. It never hashes code. It
+When the backend reads the clause mark in the language (`clause_mark_langs`,
+see [phonemizers.md](phonemizers.md#the-contract)), the string ends in
+`;clause_mark`. The backend then gets text that the earlier string did not
+give it, so a voice that stored the earlier string sees the change.
+
+Apart from `;clause_mark`, the `revision` is made of version strings. It never hashes code. It
 hashes user data in two cases, both in `dizione`, and each adds a part, in
 this order:
 

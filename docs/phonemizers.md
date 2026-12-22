@@ -102,6 +102,16 @@ are `normalize` and `diacritize`. Tugaphone owns `normalize` and `diacritize`,
 euskaphone owns `normalize`, and Arbtok owns `diacritize`. A
 stage that a backend runs only with an optional dependency is not owned.
 
+**A backend can read the clause mark.** The class attribute
+`clause_mark_langs` names the languages in which a rule of the backend reads
+the mark that ends a clause, such as a question that changes the stress. In
+such a language, the backend gets each chunk without punctuation, then the
+mark that ends it: `Cumo te chamas?` reaches the backend as `Cumo te chamas?`,
+with `keep_punctuation` on or off. An ellipsis is no clause mark. Any other
+backend gets the chunk without punctuation. `reads_clause_mark(lang)` gives
+the answer. The Mirandese backend and orthography2ipa declare `mwl`,
+`mwl-x-sendim` and `mwl-x-ifanes`.
+
 **A backend declares its languages and alphabets.** The class attribute
 `SUPPORTED_LANGS` lists the language tags that the backend reads. `get_lang`
 matches a tag against the list, and raises `UnsupportedLanguageError` when no

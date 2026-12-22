@@ -210,6 +210,7 @@ len(Alphabet)   # 24
 | `match_lang(target, valid_langs)` | The closest supported language, or an error |
 | `keep_punctuation`, `strict` | Flags that the frontend sets on the instance |
 | `owned_stages`, `reads_whole_text`, `engine_distribution` | Class attributes that tell the frontend what the backend runs itself |
+| `clause_mark_langs`, `reads_clause_mark(lang)` | The languages in which the backend gets the mark that ends each clause |
 
 `match_lang` raises `MissingLanguageError` when the target is `None`, `""` or
 `"und"`, and `UnsupportedLanguageError` when no supported language is close.

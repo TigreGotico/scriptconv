@@ -462,6 +462,16 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
     is removed from the text before the backend reads it.
     """
 
+    clause_mark_langs: ClassVar[frozenset[str]] = frozenset()
+    """Languages in which this backend reads the mark that ends a clause (``, . ? ! : ;``).
+
+    In a declared language, a backend that does not read the punctuation of
+    the text gets each chunk without punctuation, then the mark that ends it,
+    as :data:`CLAUSE_PUNCTUATION` writes it. So ``Cumo te chamas?`` reaches the
+    backend with its ``?``. The revision of :meth:`identity` then ends in
+    ``;clause_mark``.
+    """
+
     def __init_subclass__(cls, **kwargs):
         super().__init_subclass__(**kwargs)
         for name in _TEXT_METHODS:
@@ -505,6 +515,10 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
     def reads_stress_mark(self, lang: str) -> bool:
         """True when this backend reads the stress mark in *lang*, as :attr:`stress_mark_langs` declares."""
         return _declared(self.stress_mark_langs, lang)
+
+    def reads_clause_mark(self, lang: str) -> bool:
+        """True when this backend reads the clause mark in *lang*, as :attr:`clause_mark_langs` declares."""
+        return _declared(self.clause_mark_langs, lang)
 
     def phonemize_to_list(self, text: str, lang: str) -> List[str]:
         """Phonemes of *text* as one flat list, without the ``normalizer`` hook.
@@ -630,8 +644,11 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
             if chunk:
                 found = text.find(chunk, cursor)
                 cursor = found + len(chunk)
-            read = (chunk.strip() if self._reads_punctuation(lang)
-                    else self.remove_punctuation(chunk))
+            if self._reads_punctuation(lang):
+                read = chunk.strip()
+            else:
+                mark = split_clauses(chunk)[-1][1] if eos else _clause_mark(punct)
+                read = self._without_punctuation(chunk, mark, lang)
             # drop the (lang) flags that espeak-ng writes around words of another language
             phoneme_str = _LANG_FLAGS.sub("", _clause_breaks_as_spaces(self.phonemize_string(read, lang)))
             if phoneme_str and word is None:
@@ -651,6 +668,11 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
     def _reads_punctuation(self, lang: str) -> bool:
         """True when the backend normalises *lang* itself or runs a hook, so it reads the punctuation."""
         return "normalize" in self.owned_stages or bool(self.hooks(lang))
+
+    def _without_punctuation(self, clause: str, mark: Optional[str], lang: str) -> str:
+        """*clause* without punctuation, then *mark* when the backend reads the clause mark in *lang*."""
+        text = self.remove_punctuation(clause)
+        return text + mark if text and mark and self.reads_clause_mark(lang) else text
 
     def _keeps_punctuation(self) -> bool:
         cls = type(self)
@@ -676,7 +698,7 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
             ends_in_token = False
             for clause, mark in split_clauses(sentence):
                 clause = (clause.strip() if self._reads_punctuation(lang)
-                          else self.remove_punctuation(clause))
+                          else self._without_punctuation(clause, mark, lang))
                 if not clause:
                     continue
                 phoneme_str = _LANG_FLAGS.sub("", self.phonemize_string(clause, lang))
@@ -783,8 +805,9 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
         sister package that holds the backend (scriptconv-copyleft or
         scriptconv-nonfree), then ``;`` and :meth:`_engine_revision`: the
         engine distribution and :attr:`revision_distributions`, or the value
-        that the engine itself gives. A data distribution that is not
-        installed stays out of the string.
+        that the engine itself gives, then ``;clause_mark`` when the backend
+        reads the clause mark in the language (:attr:`clause_mark_langs`). A
+        data distribution that is not installed stays out of the string.
 
         Raises:
             ImportError: If the engine is not installed.
@@ -802,6 +825,8 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
             parts.append(f"{sister}=={metadata.version(sister)}")
         if engine := self._engine_revision(resolved):
             parts.append(engine)
+        if self.reads_clause_mark(resolved):
+            parts.append("clause_mark")
         revision = ";".join(parts)
         return PhonemizerIdentity(backend, distribution, version, resolved, revision)
 

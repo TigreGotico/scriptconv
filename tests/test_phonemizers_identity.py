@@ -201,7 +201,8 @@ class TestRevision:
         expected = f"scriptconv=={metadata.version('scriptconv')}" + installed("orthography2ipa", "o2i-lexicons")
         assert Orthography2IPAPhonemizer().identity("pt-PT").revision == expected
         assert get_phonemizer(Phonemizer.BARRANQUENHO).identity("ext-PT-x-barrancos").revision == expected
-        assert get_phonemizer(Phonemizer.MIRANDESE).identity("mwl").revision == expected
+        # the Mirandese backend reads the clause mark, so its revision says so
+        assert get_phonemizer(Phonemizer.MIRANDESE).identity("mwl").revision == expected + ";clause_mark"
 
     def test_tugaphone_takes_the_revision_that_tugaphone_gives(self):
         assert TugaphonePhonemizer().identity("pt-PT").revision == (
