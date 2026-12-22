@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a230](https://github.com/TigreGotico/scriptconv/tree/0.0.4a230) (2026-12-22)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a229...0.0.4a230)
+
+**Merged pull requests:**
+
+- docs\(frontend\): identity\(\).revision follows who normalises [\#588](https://github.com/TigreGotico/scriptconv/pull/588) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a229](https://github.com/TigreGotico/scriptconv/tree/0.0.4a229) (2026-12-22)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a228...0.0.4a229)
@@ -373,10 +381,6 @@
 ## [0.0.4a180](https://github.com/TigreGotico/scriptconv/tree/0.0.4a180) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a179...0.0.4a180)
-
-**Merged pull requests:**
-
-- docs: plots through the shared plot style, and the index head [\#479](https://github.com/TigreGotico/scriptconv/pull/479) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a179](https://github.com/TigreGotico/scriptconv/tree/0.0.4a179) (2026-11-25)
 
