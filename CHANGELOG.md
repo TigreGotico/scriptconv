@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a228](https://github.com/TigreGotico/scriptconv/tree/0.0.4a228) (2026-12-22)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a227...0.0.4a228)
+
+**Merged pull requests:**
+
+- test: keep dev green on a fresh prerelease resolve [\#589](https://github.com/TigreGotico/scriptconv/pull/589) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a227](https://github.com/TigreGotico/scriptconv/tree/0.0.4a227) (2026-12-10)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a226...0.0.4a227)
@@ -373,7 +381,6 @@
 **Merged pull requests:**
 
 - refactor: import resolve\_lang from the stressonnx public API [\#477](https://github.com/TigreGotico/scriptconv/pull/477) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- docs: move the README model, tour, extras and licences into docs [\#475](https://github.com/TigreGotico/scriptconv/pull/475) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a177](https://github.com/TigreGotico/scriptconv/tree/0.0.4a177) (2026-11-25)
 
