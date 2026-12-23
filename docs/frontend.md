@@ -88,9 +88,7 @@ English run reads its numbers in English. Another hook gets no map.
 
 For Dutch text, in every region, the frontend also turns on the `LETTERS` form
 of `spoken_normalizer()`. A run of capital letters that is not a word then reads
-by the names of its letters. A backend whose engine spells by itself, such as
-espeak, sets `spells_initialisms = True` and keeps the capitals. The other
-backends read:
+by the names of its letters:
 
 | Written | Text for the backend |
 | :--- | :--- |

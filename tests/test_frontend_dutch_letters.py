@@ -50,14 +50,6 @@ def test_the_say_as_reads_with_the_letter_names():
     assert frontend("nl-NL").say_as("NS", "characters") == "en es"
 
 
-def test_an_engine_that_spells_by_itself_gets_the_capitals():
-    class Speller(GraphemePhonemizer):
-        spells_initialisms = True
-
-    text = "Ik reis met NS en KLM."
-    assert TextFrontend(FrontendConfig("nl-NL", normalizer=spoken_normalizer()), Speller(Alphabet.IPA)).prepare(text) == text
-
-
 def test_another_hook_gets_no_params():
     text = "Ik reis met NS."
     assert frontend("nl-NL", normalizer=partial(normalize)).prepare(text) == text
