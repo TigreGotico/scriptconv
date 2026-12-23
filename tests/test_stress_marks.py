@@ -59,6 +59,11 @@ class DeclaresRussian(Recorder):
 
 
 class TestRemoval(unittest.TestCase):
+    def test_syllabic_r_carries_stress_only_in_macedonian(self):
+        self.assertEqual(replace_stress_mark(f"цр{ACUTE}ква", "mk"), "црква")
+        self.assertEqual(replace_stress_mark(f"ПР{ACUTE}СТ", "mk-MK", "[", "]"), "П[Р]СТ")
+        self.assertEqual(replace_stress_mark(f"р{ACUTE}", "ru"), f"р{ACUTE}")
+
     def test_undeclared_language_loses_the_mark_on_every_path(self):
         marked, plain = f"за{ACUTE}мок стои{ACUTE}т", "замок стоит"
         backend = Recorder()
