@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a231](https://github.com/TigreGotico/scriptconv/tree/0.0.4a231) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a230...0.0.4a231)
+
+**Merged pull requests:**
+
+- ci: start fewer workflow runs for a pull request [\#596](https://github.com/TigreGotico/scriptconv/pull/596) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a230](https://github.com/TigreGotico/scriptconv/tree/0.0.4a230) (2026-12-22)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a229...0.0.4a230)
