@@ -32,8 +32,8 @@ def test_a_sentence_in_capitals_keeps_its_words():
 def test_each_chunk_size_reads_the_same_letters(chunk):
     text = "De VRT en de NMBS, zegt men. DE TREIN RIJDT NIET."
     read = "".join(p for part in frontend("nl-BE").phonemize(text, Stages(chunk=chunk)) for p in part)
-    assert read.replace(" ", "").startswith("Deveeerteeendeenembeees")
-    assert read.replace(" ", "").rstrip(".").endswith("DETREINRIJDTNIET")
+    assert read.replace(" ", "").startswith("deveeerteeendeenembeees")
+    assert read.replace(" ", "").rstrip(".").endswith("detreinrijdtniet")
 
 
 def test_the_language_of_the_call_decides():
@@ -48,6 +48,14 @@ def test_other_languages_keep_the_capitals(lang):
 
 def test_the_say_as_reads_with_the_letter_names():
     assert frontend("nl-NL").say_as("NS", "characters") == "en es"
+
+
+def test_an_engine_that_spells_by_itself_gets_the_capitals():
+    class Speller(GraphemePhonemizer):
+        spells_initialisms = True
+
+    text = "Ik reis met NS en KLM."
+    assert TextFrontend(FrontendConfig("nl-NL", normalizer=spoken_normalizer()), Speller(Alphabet.IPA)).prepare(text) == text
 
 
 def test_another_hook_gets_no_params():

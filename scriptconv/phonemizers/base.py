@@ -438,6 +438,12 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
     so each run of a mapped script reads in its own language.
     """
 
+    spells_initialisms: ClassVar[bool] = False
+    """The engine reads a run of capitals that is no word, such as ``KLM``, by its letter names.
+
+    :class:`~scriptconv.frontend.TextFrontend` then does not write the letter names for it.
+    """
+
     reads_whole_text: ClassVar[bool] = False
     """The backend reads the whole text and reports its own sentence and clause
     marks through :meth:`phonemize_segments`.

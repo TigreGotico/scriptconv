@@ -786,11 +786,12 @@ class TextFrontend:
         """``params`` for :func:`spoken_normalizer` on text in *lang*. Another hook takes no params.
 
         They hold the backend's :attr:`~scriptconv.phonemizers.base.BasePhonemizer.script_languages`,
-        and for Dutch the form that reads a run of capital letters by the names of the letters.
+        and for Dutch the form that reads a run of capital letters by the names of the letters,
+        unless the engine spells by itself.
         """
         from linguatag import standardize_lang
-        dutch = standardize_lang(lang).split("-")[0] == "nl"
-        if not self.backend.script_languages and not dutch:
+        letters = standardize_lang(lang).split("-")[0] == "nl" and not self.backend.spells_initialisms
+        if not self.backend.script_languages and not letters:
             return {}
         try:
             from text2spoken import Form, FrozenMap, NormalizationParams, normalize
@@ -799,7 +800,7 @@ class TextFrontend:
         if self.config.normalizer is not normalize:
             return {}
         params = NormalizationParams(script_languages=FrozenMap(self.backend.script_languages))
-        return {"params": params.plus(Form.LETTERS) if dutch else params}
+        return {"params": params.plus(Form.LETTERS) if letters else params}
 
     def say_as(self, text: str, interpret_as: str, format: Optional[str] = None,
                detail: Optional[str] = None, lang: Optional[str] = None) -> str:

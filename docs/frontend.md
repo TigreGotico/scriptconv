@@ -88,13 +88,15 @@ English run reads its numbers in English. Another hook gets no map.
 
 For Dutch text, in every region, the frontend also turns on the `LETTERS` form
 of `spoken_normalizer()`. A run of capital letters that is not a word then reads
-by the names of its letters:
+by the names of its letters. A backend whose engine spells by itself, such as
+espeak, sets `spells_initialisms = True` and keeps the capitals. The other
+backends read:
 
-| Written | Read by the backend |
+| Written | Text for the backend |
 | :--- | :--- |
 | `Ik reis met NS en KLM.` | "Ik reis met en es en kaa el em." |
 
-The language of the call decides, so `Stages(lang="nl")` turns the form on and
+The language of the call decides, so `Stages(lang="nl")` turns the form on, and
 an English chunk in a Dutch voice reads without it. To keep the capitals, pass
 your own hook, for example `functools.partial(text2spoken.normalize)`.
 
