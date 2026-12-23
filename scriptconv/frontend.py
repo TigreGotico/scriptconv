@@ -782,19 +782,24 @@ class TextFrontend:
                                 + part[start + len(core):])
         return "".join(parts)
 
-    @functools.cached_property
-    def _normalizer_params(self) -> dict:
-        """``params`` for :func:`spoken_normalizer` with the backend's
-        :attr:`~scriptconv.phonemizers.base.BasePhonemizer.script_languages`. Another hook takes no params."""
-        if not self.backend.script_languages:
+    def _normalizer_params(self, lang: str) -> dict:
+        """``params`` for :func:`spoken_normalizer` on text in *lang*. Another hook takes no params.
+
+        They hold the backend's :attr:`~scriptconv.phonemizers.base.BasePhonemizer.script_languages`,
+        and for Dutch the form that reads a run of capital letters by the names of the letters.
+        """
+        from linguatag import standardize_lang
+        dutch = standardize_lang(lang).split("-")[0] == "nl"
+        if not self.backend.script_languages and not dutch:
             return {}
         try:
-            from text2spoken import FrozenMap, NormalizationParams, normalize
+            from text2spoken import Form, FrozenMap, NormalizationParams, normalize
         except ImportError:
             return {}
         if self.config.normalizer is not normalize:
             return {}
-        return {"params": NormalizationParams(script_languages=FrozenMap(self.backend.script_languages))}
+        params = NormalizationParams(script_languages=FrozenMap(self.backend.script_languages))
+        return {"params": params.plus(Form.LETTERS) if dutch else params}
 
     def say_as(self, text: str, interpret_as: str, format: Optional[str] = None,
                detail: Optional[str] = None, lang: Optional[str] = None) -> str:
@@ -820,7 +825,7 @@ class TextFrontend:
             return text
         return self._stage("normalize", stages, self.config.normalizer, text, stages.lang,
                            say_as=SayAs(interpret_as=interpret_as, format=format, detail=detail),
-                           **self._normalizer_params)
+                           **self._normalizer_params(stages.lang))
 
     def identity(self) -> PhonemizerIdentity:
         """What phonemizes this frontend's language, with :data:`FRONTEND_VERSION`.
@@ -1382,7 +1387,7 @@ class TextFrontend:
             return text
         if stages.normalize and self.config.normalizer is not None:
             text = self._stage("normalize", stages, self.config.normalizer, text, stages.lang,
-                               **self._normalizer_params)
+                               **self._normalizer_params(stages.lang))
         if stages.casing is not None:
             text = self._stage("casing", stages, stages.casing, text)
         return text
@@ -1455,7 +1460,7 @@ class TextFrontend:
         runs = self._reader(stages).unread(text, self._backend_lang(stages.lang))
         if stages.normalize and self._normalizer_unread is not None and _UNREAD_CANDIDATE.search(text):
             found = tuple(UnreadRun(run.text, run.start, run.end, "normalizer")
-                          for run in self._normalizer_unread(text, stages.lang, **self._normalizer_params))
+                          for run in self._normalizer_unread(text, stages.lang, **self._normalizer_params(stages.lang)))
             runs = tuple(sorted(found + tuple(run for run in runs if not any(
                 run.start < other.end and other.start < run.end for other in found)),
                 key=lambda run: run.start))
