@@ -9,8 +9,8 @@ PyPI JSON API of that exact version: ``license_expression``, else the
 
 scriptconv-copyleft and scriptconv-nonfree are the declared homes of the
 restricted wrappers, so they and what only they pull are left out of the
-resolution. Two names are allowed by ruling, with the reason in the README:
-``distance`` and ``num2words``.
+resolution. The names in ``WHITELIST`` are allowed by ruling; docs/install.md
+lists them.
 
 The script needs ``uv`` on ``PATH`` and network access to PyPI. CI runs it on
 every pull request (``.github/workflows/extra_licences.yml``).
@@ -30,8 +30,9 @@ ROOT = Path(__file__).resolve().parent.parent
 PYTHONS = ("3.11", "3.13")
 SISTERS = {"scriptconv-copyleft", "scriptconv-nonfree"}
 
-#: Allowed by ruling; see the Licensing section of the README.
-WHITELIST = {"distance", "num2words"}
+#: Allowed by ruling; see docs/install.md. ``bifonia`` and ``o2i-lexicons`` are
+#: our own packages, and their owner permits commercial use of them.
+WHITELIST = {"distance", "num2words", "bifonia", "o2i-lexicons"}
 
 #: Restricted by ruling, whatever their metadata says.
 DENIED = {

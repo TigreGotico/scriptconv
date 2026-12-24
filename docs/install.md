@@ -84,8 +84,9 @@ scriptconv-nonfree. To use only arbtok, the Arabic default, install
 Two dependencies under the LGPL or the GPL stay in the extras of this
 package: `distance` and `num2words`. g2p_en declares `distance` and never
 imports it. gruut, misaki, openphonemizer and phonikud call num2words for
-numbers. `scripts/check_extra_licences.py` resolves every extra and fails on
-any other copyleft or non-commercial distribution.
+numbers. The check also allows our own `bifonia` and `o2i-lexicons`, which are
+fine for commercial use. `scripts/check_extra_licences.py` resolves every extra
+and fails on any other copyleft or non-commercial distribution.
 `tests/test_wheel_licences.py` fails when the wheel holds a file under a
 licence other than Apache-2.0 or MIT.
 
