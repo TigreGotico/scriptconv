@@ -47,10 +47,10 @@ installed (`.github/workflows/build-tests.yml`).
   `scripts/docs_figures.py --check` fails otherwise.
 - The python examples of each page with an agent hint give the results that
   the page shows. `tests/test_doc_pages.py` fails otherwise.
-- No extra installs a copyleft or non-commercial distribution, except the two
+- No extra installs a copyleft or non-commercial distribution, except those
   that `scripts/check_extra_licences.py` lists. Such a wrapper goes to
   scriptconv-copyleft or scriptconv-nonfree. `tests/test_wheel_licences.py`
-  checks the wheel. See the Licensing section of [README.md](README.md).
+  checks the wheel. See [docs/install.md](docs/install.md).
 - scriptconv does not normalise text. Normalisation is the caller's hook. See
   [docs/stack.md](docs/stack.md).
 - ByT5, Charsiu and phonetisaurus never download a model. See
