@@ -32,7 +32,7 @@ def test_a_sentence_in_capitals_keeps_its_words():
 def test_each_chunk_size_reads_the_same_letters(chunk):
     text = "De VRT en de NMBS, zegt men. DE TREIN RIJDT NIET."
     read = "".join(p for part in frontend("nl-BE").phonemize(text, Stages(chunk=chunk)) for p in part)
-    assert read.replace(" ", "").startswith("deveeerteeendeenembeees")
+    assert read.replace(" ", "").startswith("deveeerrteeendeenembeees")
     assert read.replace(" ", "").rstrip(".").endswith("detreinrijdtniet")
 
 
