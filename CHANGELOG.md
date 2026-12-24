@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a232](https://github.com/TigreGotico/scriptconv/tree/0.0.4a232) (2026-12-24)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a231...0.0.4a232)
+
+**Merged pull requests:**
+
+- ci: allow bifonia and o2i-lexicons in the licence check of the extras [\#599](https://github.com/TigreGotico/scriptconv/pull/599) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a231](https://github.com/TigreGotico/scriptconv/tree/0.0.4a231) (2026-12-23)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a230...0.0.4a231)
@@ -377,10 +385,6 @@
 ## [0.0.4a182](https://github.com/TigreGotico/scriptconv/tree/0.0.4a182) (2026-11-26)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a181...0.0.4a182)
-
-**Merged pull requests:**
-
-- build: the figure check compares plotted data, not SVG bytes [\#484](https://github.com/TigreGotico/scriptconv/pull/484) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a181](https://github.com/TigreGotico/scriptconv/tree/0.0.4a181) (2026-11-25)
 
