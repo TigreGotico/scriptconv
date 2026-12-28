@@ -5,13 +5,15 @@ For undiacritized Arabic use ``ArbtokPhonemizer``, and for the Basque dialects
 
 With ``packaged_lexicons=True`` (the default) the engine of each language holds
 the packaged lexicon (``o2i-lexicons``) for that language, when a package
-serves it: the exceptions, and the patches when the package ships them. No
-other orthography2ipa engine in the process sees that lexicon. With
+serves it: the exceptions, and the patches when the package ships them. A
+regional spec inherits the lexicon that orthography2ipa names for it. The engine
+also holds the packaged fragments, which give the stress of stems. No other
+orthography2ipa engine in the process sees them. With
 ``packaged_lexicons=False`` the engine runs on the rules alone.
 """
 import logging
 import re
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Tuple
 
 from scriptconv.phonemizers.base import (
     BasePhonemizer,
@@ -60,14 +62,21 @@ class Orthography2IPAPhonemizer(BasePhonemizer):
         backend._cache = {}
         return backend
 
-    def _lexicon_patches(self, resolved_lang: str) -> Optional[bool]:
-        """The ``patches`` flag of the packaged lexicon that the engine of
-        *resolved_lang* holds, or ``None`` when the engine holds no lexicon."""
+    def _packaged(self, resolved_lang: str) -> Tuple[Dict[str, str], tuple]:
+        """The packaged lexicon and fragments of *resolved_lang*, each empty when no package serves it."""
         import orthography2ipa
-        if (not self.packaged_lexicons
-                or resolved_lang not in orthography2ipa.packaged_lexicon_sources()):
-            return None
-        return resolved_lang in orthography2ipa.packaged_lexicon_sources(patches=True)
+        if not self.packaged_lexicons:
+            return {}, ()
+        try:
+            fragments = orthography2ipa.packaged_fragments(resolved_lang)
+        except LookupError:
+            fragments = ()
+        for patches in (True, False):
+            try:
+                return orthography2ipa.packaged_lexicon(resolved_lang, patches=patches), fragments
+            except LookupError:
+                continue
+        return {}, fragments
 
     def _engine(self, resolved_lang: str, lang: str, hooks=None):
         """The G2P engine of *resolved_lang* with the *hooks* (those of *lang* by default), built on first use."""
@@ -76,12 +85,11 @@ class Orthography2IPAPhonemizer(BasePhonemizer):
         key = (resolved_lang, lang) if hooks else (resolved_lang, None)
         if key not in self._cache:
             import orthography2ipa
-            patches = self._lexicon_patches(resolved_lang)
-            lexicon = ({} if patches is None
-                       else orthography2ipa.packaged_lexicon(resolved_lang, patches=patches))
+            lexicon, fragments = self._packaged(resolved_lang)
             self._cache[key] = orthography2ipa.G2P(
                 resolved_lang, pipeline=orthography2ipa.Pipeline(
-                    lexicon=lexicon, expand=hooks.get("normalize"), mark=hooks.get("diacritize")))
+                    lexicon=lexicon, fragments=fragments,
+                    expand=hooks.get("normalize"), mark=hooks.get("diacritize")))
         return self._cache[key]
 
     @classmethod

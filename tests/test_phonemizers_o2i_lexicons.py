@@ -1,8 +1,8 @@
 """The orthography2ipa phonemizer gives its own engine the packaged o2i-lexicons.
 
 The expected IPA is read from the o2i-lexicons data files, not from engine
-output. The en-GB entries carry no stress mark, so the output is compared with
-its stress marks removed. ⟨aldeburgh⟩ is an en-GB exception and ⟨cringes⟩ an
+output. Some en-GB entries carry no stress mark, so each reading is compared with
+its stress marks removed. ⟨aldeburgh⟩ is an en-GB exception and ⟨carene⟩ an
 en-GB patch.
 """
 import subprocess
@@ -17,7 +17,7 @@ from scriptconv.phonemizers.o2ipa import Orthography2IPAPhonemizer
 
 STRESS = str.maketrans("", "", "ˈˌ")
 EXCEPTION = "aldeburgh"
-PATCH = "cringes"
+PATCH = "carene"
 
 
 def entry(path, word: str) -> str:
@@ -38,19 +38,33 @@ class TestPackagedLexicons(unittest.TestCase):
     def test_default_uses_the_packaged_exceptions(self):
         expected = entry(o2i_lexicons.tsv_path("en-GB"), EXCEPTION)
         out = Orthography2IPAPhonemizer().phonemize_string(EXCEPTION, "en-GB")
-        self.assertEqual(out.translate(STRESS), expected)
-        self.assertNotEqual(rules("en-GB", EXCEPTION).translate(STRESS), expected)
+        self.assertEqual(out.translate(STRESS), expected.translate(STRESS))
+        self.assertNotEqual(rules("en-GB", EXCEPTION).translate(STRESS), expected.translate(STRESS))
 
     def test_default_uses_the_packaged_patches(self):
         expected = entry(o2i_lexicons.patch_tsv_path("en-GB"), PATCH)
         out = Orthography2IPAPhonemizer().phonemize_string(PATCH, "en-GB")
-        self.assertEqual(out.translate(STRESS), expected)
-        self.assertNotEqual(rules("en-GB", PATCH).translate(STRESS), expected)
+        self.assertEqual(out.translate(STRESS), expected.translate(STRESS))
+        self.assertNotEqual(rules("en-GB", PATCH).translate(STRESS), expected.translate(STRESS))
 
     def test_bare_english_tag_uses_the_packaged_lexicon(self):
         expected = entry(o2i_lexicons.tsv_path("en-GB"), EXCEPTION)
         out = Orthography2IPAPhonemizer().phonemize_string(EXCEPTION, "en")
-        self.assertEqual(out.translate(STRESS), expected)
+        self.assertEqual(out.translate(STRESS), expected.translate(STRESS))
+
+    def test_a_regional_tag_inherits_the_national_lexicon(self):
+        # The spec pt-PT-x-coimbra has the lexicon_base pt-PT and no row of its own for this word.
+        expected = entry(o2i_lexicons.tsv_path("pt-PT"), "croissant")
+        self.assertNotEqual(rules("pt-PT-x-coimbra", "croissant"), expected)
+        self.assertEqual(Orthography2IPAPhonemizer().phonemize_string("croissant", "pt-PT-x-coimbra"), expected)
+
+    def test_the_engine_holds_the_packaged_fragments(self):
+        for code in ("nl-NL", "it-IT", "en-GB", "pt-PT"):
+            with self.subTest(code=code):
+                fragments = Orthography2IPAPhonemizer()._engine(code, code).pipeline.fragments
+                self.assertEqual(tuple(fragments), orthography2ipa.packaged_fragments(code))
+        self.assertEqual(tuple(Orthography2IPAPhonemizer(packaged_lexicons=False)._engine("nl-NL", "nl-NL")
+                               .pipeline.fragments), ())
 
     def test_off_uses_the_rules_only(self):
         off = Orthography2IPAPhonemizer(packaged_lexicons=False)
