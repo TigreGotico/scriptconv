@@ -35,9 +35,9 @@ MIRANDESE_GOLD = [
      "ˈtẽɡu kɨ ˈiɾ ɐ lɐ ˈfejɾɐ ɫ ˈmaɾtɨs̺"),
 ]
 BARRANQUENHO_GOLD = [
-    ("ext-PT-x-barrancos", "ext-PT-x-barranco", "ext-PT-x-barrancos-006",
-     "A sopa de tomate ehtava mehmu boa.",
-     "ɐ ˈsopɐ dɨ tuˈmat ehˈtabɐ ˈmɛhmu ˈboɐ"),
+    ("ext-PT-x-barrancos", "ext-PT-x-barranco", "ext-PT-x-barrancos-007",
+     "Onde é que fica a casa da tua abó?",
+     "ˈõdɨ ˈɛ kɨ ˈfikɐ ɐ ˈkazɐ dɐ ˈtuɐ ɐˈbɔ"),
 ]
 
 
