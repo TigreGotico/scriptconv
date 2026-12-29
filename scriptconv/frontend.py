@@ -12,6 +12,9 @@
    size.
 5. For each sentence or clause, lazily: diacritize, then run the backend.
    The backend cuts a sentence into clauses and appends the clause symbols.
+   With :attr:`FrontendConfig.corrections`, the frontend respells the text
+   for the engine just before the backend, and corrects the phonemes just
+   after.
 6. Group the sentences into chunks of the size :class:`Chunk` names, and
    join them by the rule of
    :func:`~scriptconv.phonemizers.base.join_sentences`.
@@ -94,7 +97,8 @@ from scriptconv.phonemizers.base import (
 from scriptconv.phonemizers.enums import Alphabet, Phonemizer
 from scriptconv.phonemizers.registry import get_phonemizer, phonemizer_for_lang
 
-__all__ = ["Chunk", "Stages", "FrontendConfig", "TextFrontend", "spoken_normalizer",
+__all__ = ["Chunk", "Stages", "FrontendConfig", "Corrections", "TextFrontend", "spoken_normalizer",
+           "espeak_corrections",
            "FRONTEND_VERSION", "WHOLE_TEXT_LIMIT"]
 
 LOG = logging.getLogger(__name__)
@@ -161,6 +165,50 @@ def spoken_normalizer() -> Callable[[str, str], str]:
             "the spoken-form normaliser needs text2spoken — install with "
             "`pip install scriptconv[normalize]`") from e
     return normalize
+
+
+@dataclasses.dataclass(frozen=True)
+class Corrections:
+    """Corrections of what one engine misreads, around a backend that stays as its upstream is.
+
+    An engine can misread a word, a homograph or a liaison. The backend gives
+    the phonemes of the engine, as a voice learned them. So the corrections
+    are a step of the frontend, and a caller that sets none gets the engine's
+    own output. They must keep to the phoneme inventory of the engine.
+    """
+
+    respell: Optional[Callable[[str, str], str]] = None
+    """A ``(text, voice) -> str`` function. It spells the text so that the
+    engine reads it right. Only the engine sees the result:
+    :attr:`~scriptconv.phonemizers.base.Segment.text` keeps the text as staged.
+    *voice* is the name that the backend gives to the language."""
+    correct: Optional[Callable[[str, str, str], str]] = None
+    """A ``(text, phonemes, voice) -> str`` function, for what no spelling can
+    fix, such as a stress. *text* is the respelled text, and *phonemes* the
+    joined symbols of one segment, with its clause symbols. It must return one
+    character per symbol. A segment with side streams, or with a symbol of
+    several characters, is not corrected."""
+    revision: Optional[str] = None
+    """What :meth:`TextFrontend.identity` names, such as ``package==1.0``.
+    ``None`` makes the revision of the frontend ``None``."""
+
+
+def espeak_corrections() -> Corrections:
+    """The corrections for the espeak backend, for :attr:`FrontendConfig.corrections`.
+
+    They come from ``scriptconv-copyleft``, because their word lists have a
+    copyleft licence.
+
+    Raises:
+        ImportError: If ``scriptconv-copyleft`` is not installed, or is a version without them.
+    """
+    try:
+        from scriptconv_copyleft import espeak_corrections as corrections
+    except ImportError as e:
+        raise ImportError("the espeak corrections need scriptconv-copyleft — install with "
+                          "`pip install scriptconv-copyleft`") from e
+    return Corrections(corrections.respell, corrections.correct,
+                       f"scriptconv-copyleft-corrections=={metadata.version('scriptconv-copyleft')}")
 
 
 class Chunk(str, enum.Enum):
@@ -234,6 +282,14 @@ class FrontendConfig:
     stages: Stages = Stages()
     normalizer: Optional[Callable[[str, str], str]] = None
     """A ``(text, lang) -> str`` hook. ``None`` means no normalisation."""
+    corrections: Optional[Corrections] = None
+    """The :class:`Corrections` of what the backend's engine misreads.
+    ``None`` means the engine's own phonemes. A backend that sets
+    ``reads_whole_text`` takes none.
+
+    Raises:
+        ValueError: If the backend sets ``reads_whole_text``.
+    """
     phonemizer_lang: Optional[str] = None
     """The language the backend reads when it differs from :attr:`lang`, the
     text language: a voice trained with the espeak voice ``lfn`` for Twi text.
@@ -647,6 +703,8 @@ class TextFrontend:
             backend = copy.copy(backend)
             backend.keep_punctuation = config.keep_punctuation
             backend.strict = config.strict
+        if config.corrections is not None and backend.reads_whole_text:
+            raise ValueError(f"{type(backend).__name__} reads whole text, so the frontend cannot correct it")
         self.config = config
         self.backend = backend
         self._space = backend.word_break()
@@ -830,9 +888,10 @@ class TextFrontend:
         for each name in ``text2spoken.distributions(lang)``, text2spoken first,
         when the normaliser is :func:`spoken_normalizer` and normalisation is
         on, then ``;<diacritizer>==V`` when the frontend diacritizes with the
-        default model. It is ``None``, so a ``version`` difference shows, when
+        default model, then ``;<revision>`` of the corrections. It is ``None``, so a ``version`` difference shows, when
         scriptconv cannot vouch for a stage: another normaliser, a casing, a
-        diacritizer model, or a diacritizer that is not installed.
+        diacritizer model, a diacritizer that is not installed, or corrections
+        with no revision.
 
         A backend that owns ``normalize`` (tugaphone for ``pt``) gets no
         text2spoken block from the frontend: its own revision covers the
@@ -872,6 +931,10 @@ class TextFrontend:
                 revision += f";{distribution}=={metadata.version(distribution)}"
             except metadata.PackageNotFoundError:
                 return None
+        if self.config.corrections is not None:
+            if self.config.corrections.revision is None:
+                return None
+            revision += f";{self.config.corrections.revision}"
         return revision
 
     def register(self, graph: ConversionGraph) -> None:
@@ -1134,7 +1197,7 @@ class TextFrontend:
             # keeps the spaces it reads.
             part = self._diacritize(part, stages).lstrip()
             unread = self._unread(part, stages)
-            segments = self._reader(stages).phonemize_segments(part, self._backend_lang(stages.lang))
+            segments = self._corrected_segments(part, stages)
             read = [piece for piece in map(_Piece.of, segments) if piece.phonemes]
             self._check_read(part, [p for piece in read for p in piece.phonemes], stages)
             if not read:
@@ -1166,6 +1229,25 @@ class TextFrontend:
             first.unread += _shifted(carried_runs, len(first.text) + 1)
             first.text = f"{first.text} {carried}"
         yield from held
+
+    def _corrected_segments(self, text: str, stages: Stages) -> Iterator[Segment]:
+        """The backend's segments of *text*, with :attr:`FrontendConfig.corrections` before and after the engine."""
+        lang = self._backend_lang(stages.lang)
+        corrections = self.config.corrections
+        if corrections is None:
+            yield from self._reader(stages).phonemize_segments(text, lang)
+            return
+        voice = self.backend.get_lang(lang)
+        if corrections.respell is not None:
+            text = self._stage("respell", stages, corrections.respell, text, voice)
+        for segment in self._reader(stages).phonemize_segments(text, lang):
+            if (corrections.correct is not None and not segment.streams
+                    and all(len(symbol) == 1 for symbol in segment.phonemes)):
+                read = "".join(segment.phonemes)
+                phonemes = self._stage("correct", stages, lambda read: corrections.correct(text, read, voice), read)
+                if phonemes != read:
+                    segment = dataclasses.replace(segment, phonemes=tuple(phonemes))
+            yield segment
 
     def _whole_text_read(self, text: str, stages: Stages, clauses: bool) -> Iterator[_Piece]:
         """Steps 2 to 5 for a ``reads_whole_text`` backend, one piece per sentence, or per segment with *clauses*.

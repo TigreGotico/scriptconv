@@ -26,8 +26,8 @@ uv pip install --prerelease=allow "scriptconv[normalize,pt]"
 shows the order of the stages.
 
 ```python
-from scriptconv.frontend import (FRONTEND_VERSION, WHOLE_TEXT_LIMIT, Chunk, FrontendConfig, Stages,
-                                 TextFrontend, spoken_normalizer)
+from scriptconv.frontend import (FRONTEND_VERSION, WHOLE_TEXT_LIMIT, Chunk, Corrections, FrontendConfig,
+                                 Stages, TextFrontend, espeak_corrections, spoken_normalizer)
 from scriptconv.phonemizers import Alphabet, Phonemizer
 
 frontend = TextFrontend(FrontendConfig("en", Phonemizer.GRAPHEMES, Alphabet.GRAPHEMES))
@@ -83,6 +83,7 @@ class FrontendConfig:
     model: Optional[str] = None
     stages: Stages = Stages()
     normalizer: Optional[Callable[[str, str], str]] = None
+    corrections: Optional[Corrections] = None
     phonemizer_lang: Optional[str] = None
     keep_punctuation: bool = False
     strict: bool = False
@@ -96,6 +97,18 @@ class FrontendConfig:
 [chunk.value for chunk in Chunk]   # ['sentence', 'clause', 'paragraph', 'none']
 Stages(chunk="clause").chunk.value   # 'clause'
 Stages(chunk="word")               # ValueError: chunk 'word' is not one of 'sentence', 'clause', 'paragraph', 'none'
+```
+
+`Corrections` holds what [Corrections](frontend.md#corrections) describes, and
+`espeak_corrections()` returns those of the espeak backend. It raises
+`ImportError` when `scriptconv-copyleft` is missing.
+
+```python
+@dataclass(frozen=True)
+class Corrections:
+    respell: Optional[Callable[[str, str], str]] = None
+    correct: Optional[Callable[[str, str, str], str]] = None
+    revision: Optional[str] = None
 ```
 
 `spoken_normalizer()` returns `text2spoken.normalize`, the hook for
