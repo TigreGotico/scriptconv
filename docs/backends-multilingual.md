@@ -72,6 +72,41 @@ files are not there. scriptconv never downloads them: the caller downloads
 and caches the files, and the class constants name where the published models
 are.
 
+## orthography2ipa and word readings
+
+`Orthography2IPAPhonemizer` reads a word readings file when `model=` gives
+its path. The file holds the readings of one voice: the words that the voice
+was trained on. The language of the file then reads with the file, and with no
+packaged lexicon and no packaged fragments. Each other language reads as it
+does without the file.
+
+```python
+import json
+import tempfile
+from pathlib import Path
+
+from scriptconv.phonemizers import Phonemizer, get_phonemizer
+
+path = Path(tempfile.mkdtemp()) / "pronunciation.json"
+path.write_text(json.dumps({"language": "nl-NL", "lexicon": {"fiets": "ˈfiːts"}}), encoding="utf-8")
+backend = get_phonemizer(Phonemizer.ORTHOGRAPHY2IPA, model=str(path))
+backend.phonemize_string("fiets", "nl-NL")  # 'ˈfiːts'
+```
+
+The file is a JSON object with these keys:
+
+| Key | Value | Use |
+|---|---|---|
+| `language` | a language tag | The language that reads with the file. This key is necessary. |
+| `stress` | field names of the stress spec, each with its value | Each field replaces the field of the language spec. |
+| `exceptions` | word to IPA | The entries go before the word exceptions of the language spec. |
+| `lexicon` | word to IPA | The word list of the engine. |
+
+A word that is in no list reads by the rules of the language.
+
+The `revision` of the language of the file holds `;o2i-readings==` and a hash of the
+entries of the file, and it does not name `o2i-lexicons`. See [identity](identity.md).
+
 ## goruut and stress marks
 
 `GoruutPhonemizer` removes the stress marks of the `STRESS_LANGS` languages,

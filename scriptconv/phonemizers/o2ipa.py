@@ -10,10 +10,22 @@ regional spec inherits the lexicon that orthography2ipa names for it. The engine
 also holds the packaged fragments, which give the stress and the sounds of
 stems. No other orthography2ipa engine in the process sees them. With
 ``packaged_lexicons=False`` the engine runs on the rules alone.
+
+``model`` is the path of a word readings file: the readings of one voice or one
+speaker. Its language reads with the stress settings and the words of the file,
+and with no packaged data. The file is a JSON object::
+
+    language    the language the readings are for
+    stress      fields of the stress spec of the language to replace
+    exceptions  {word: ipa}, read before the word list of the spec
+    lexicon     {word: ipa}, the words of the engine
 """
+import dataclasses
+import hashlib
+import json
 import logging
 import re
-from typing import Dict, List, Tuple
+from typing import Dict, List, Optional, Tuple
 
 from scriptconv.phonemizers.base import (
     BasePhonemizer,
@@ -47,9 +59,15 @@ class Orthography2IPAPhonemizer(BasePhonemizer):
     engine_distribution = "orthography2ipa"
     revision_distributions = ("o2i-lexicons",)
 
-    def __init__(self, packaged_lexicons: bool = True):
+    def __init__(self, packaged_lexicons: bool = True, model: Optional[str] = None):
         super().__init__(alphabet=Alphabet.IPA)
         self.packaged_lexicons = packaged_lexicons
+        self.readings: Optional[dict] = None
+        if model:
+            with open(model, encoding="utf-8") as readings:
+                self.readings = json.load(readings)
+            if "language" not in self.readings:
+                raise ValueError(f"{model}: a word readings file needs the key 'language'")
         self._cache: Dict[tuple, object] = {}
 
     accepted_hooks = frozenset({"normalize", "diacritize"})
@@ -78,6 +96,39 @@ class Orthography2IPAPhonemizer(BasePhonemizer):
                 continue
         return {}, fragments
 
+    def _reads_with_file(self, resolved_lang: str) -> bool:
+        """Whether *resolved_lang* is the language of the readings file."""
+        import orthography2ipa
+        return bool(self.readings) and orthography2ipa.resolve(self.readings["language"]) == resolved_lang
+
+    def _revision_distributions(self, lang: str) -> Tuple[str, ...]:
+        return () if self._reads_with_file(lang) else self.revision_distributions
+
+    def _engine_revision(self, lang: str) -> str:
+        """The engine revision, with ``;o2i-readings==`` and a hash of the entries of the readings
+        file for the language of that file. The hash does not cover the path or the layout of the file."""
+        revision = super()._engine_revision(lang)
+        if not self._reads_with_file(lang):
+            return revision
+        entries = json.dumps(self.readings, sort_keys=True, ensure_ascii=False).encode("utf-8")
+        return f"{revision};o2i-readings=={hashlib.sha256(entries).hexdigest()[:12]}"
+
+    def _spec_with_readings(self, resolved_lang: str):
+        """The spec of *resolved_lang* with the exceptions and the stress fields of the readings file."""
+        import orthography2ipa
+        spec = orthography2ipa.get(resolved_lang)
+        changes = {}
+        if self.readings.get("exceptions"):
+            changes["word_exceptions"] = {**(spec.word_exceptions or {}), **self.readings["exceptions"]}
+        if self.readings.get("stress"):
+            fields = {}
+            for name, value in self.readings["stress"].items():
+                old = getattr(spec.stress, name)
+                # JSON has only lists; the spec holds tuples and sets
+                fields[name] = type(old)(value) if isinstance(old, (tuple, set, frozenset)) else value
+            changes["stress"] = dataclasses.replace(spec.stress, **fields)
+        return dataclasses.replace(spec, **changes)
+
     def _engine(self, resolved_lang: str, lang: str, hooks=None):
         """The G2P engine of *resolved_lang* with the *hooks* (those of *lang* by default), built on first use."""
         if hooks is None:
@@ -85,11 +136,16 @@ class Orthography2IPAPhonemizer(BasePhonemizer):
         key = (resolved_lang, lang) if hooks else (resolved_lang, None)
         if key not in self._cache:
             import orthography2ipa
-            lexicon, fragments = self._packaged(resolved_lang)
-            self._cache[key] = orthography2ipa.G2P(
-                resolved_lang, pipeline=orthography2ipa.Pipeline(
-                    lexicon=lexicon, fragments=fragments,
-                    expand=hooks.get("normalize"), mark=hooks.get("diacritize")))
+            stages = {"expand": hooks.get("normalize"), "mark": hooks.get("diacritize")}
+            if self._reads_with_file(resolved_lang):
+                self._cache[key] = orthography2ipa.G2P(
+                    resolved_lang, spec=self._spec_with_readings(resolved_lang),
+                    pipeline=orthography2ipa.Pipeline(lexicon=self.readings.get("lexicon") or {}, **stages))
+            else:
+                lexicon, fragments = self._packaged(resolved_lang)
+                self._cache[key] = orthography2ipa.G2P(
+                    resolved_lang, pipeline=orthography2ipa.Pipeline(
+                        lexicon=lexicon, fragments=fragments, **stages))
         return self._cache[key]
 
     @classmethod

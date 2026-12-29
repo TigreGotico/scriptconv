@@ -96,9 +96,9 @@ see [phonemizers.md](phonemizers.md#the-contract)), the string ends in
 `;clause_mark`. The backend then gets text that the earlier string did not
 give it, so a voice that stored the earlier string sees the change.
 
-Apart from `;clause_mark`, the `revision` is made of version strings. It never hashes code. It
-hashes user data in two cases, both in `dizione`, and each adds a part, in
-this order:
+Apart from `;clause_mark` and the parts that hash user data, the `revision` is made of
+version strings. It never hashes code. It hashes user data in three cases. Two are in
+`dizione`, and each adds a part, in this order:
 
 - `data_dir=` names a directory other than the shipped one: the string gets
   `;dizione-data==` and the first 12 hexadecimal digits of the sha256 over the
@@ -107,6 +107,12 @@ this order:
   `DIZIONE_OVERRIDES`: the string gets `;dizione-overrides==` and the first 12
   hexadecimal digits of the sha256 of the override entries. The same entries
   give the same value from a mapping or from a file at any path.
+
+The third case is the word readings file of `orthography2ipa`. For the language of
+the file, the string gets `;o2i-readings==` and the first 12 hexadecimal digits of the
+sha256 of the entries of the file, and it does not name `o2i-lexicons`. The same
+entries give the same value from a file at any path. See
+[word readings](backends-multilingual.md#orthography2ipa-and-word-readings).
 
 ```python
 from scriptconv.phonemizers.dizione import DizionePhonemizer
@@ -145,6 +151,7 @@ that needs the same symbols later stores the settings with the `revision`.
 | `register` of `ArbtokPhonemizer` | The Arabic register: `pausal` or `full` | no |
 | `data_dir` of `DizionePhonemizer` | The data that the engine reads | yes, as a hash |
 | `overrides` of `DizionePhonemizer` | The pronunciation entries that win over the engine | yes, as a hash |
+| `model` of `Orthography2IPAPhonemizer` | The word readings file of one language | yes, as `;o2i-readings==` and a hash of the entries, for that language |
 | `keep_punctuation` of `TextFrontend` | Whether punctuation stays in the symbols | yes, as `;keep_punctuation` |
 
 ```python
@@ -169,7 +176,7 @@ from scriptconv.phonemizers import UnicodeCodepointPhonemizer
 A backend can hold other settings outside the `revision`. A caller stores
 every constructor argument that it sets, with the `revision`.
 
-The three settings marked "yes" add their own part to the `revision`, so they
+The four settings marked "yes" add their own part to the `revision`, so they
 need no separate record. The `espeak` backend puts the version of the espeak-ng binary
 in the `revision`. An engine that is not a Python distribution and reports no
 version to the backend is outside the `revision`.
@@ -180,8 +187,8 @@ A release of any listed distribution changes the `revision`, and
 `differs_from` reports it first. A release of scriptconv changes it too, also
 when the phonemes of the backend stay the same. A constructor argument or a
 setting on the instance, such as a character rule, does not change it, except
-the data directory and the overrides of `dizione`, which add a part to the
-string. A backend class
+the data directory and the overrides of `dizione` and the word readings file
+of `orthography2ipa`, which add a part to the string. A backend class
 that subclasses `BasePhonemizer` directly, outside scriptconv and its sister
 packages, reports `scriptconv==X`.
 
