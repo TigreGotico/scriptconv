@@ -69,6 +69,17 @@ _DASH_RUN = _HYPHENS | _DASHES
 # the first clause-ending mark of the run through the end of the run.
 _CLAUSE_BREAK = re.compile(
     r"(?<![^\w\s])(?=[^\w\s]*+\s)[^\w\s]*?((?:\.\.|\u2026|[,:;!?|\u060c\u061b\u061f])[^\w\s]*+)")
+# The marks besides those of _CLAUSE_BREAK where a speaker pauses: a dash or bullet with whitespace on both sides, an
+# em dash or a doubled hyphen anywhere, and a round or square bracket at the edge of a word. A bracket or hyphen inside
+# a word ("ami(e)s", "porte-monnaie") and an en dash between two words ("Lisboa–Porto") are none, and neither is a
+# dash between two digits, which is a range or a minus. The lookbehinds have one character and the runs are possessive,
+# so the search takes linear time.
+_PHRASE_BREAK = re.compile(
+    r"(?<=\s)[\-\u2010-\u2015\u2022\u2023\u25aa\u25e6]++(?=\s)"
+    r"|(?:[\u2014\u2015]|(?<!-)--)[\-\u2014\u2015]*+"
+    r"|(?<=\s)[(\[](?=\S)"
+    r"|(?<=\S)[)\]](?=\s)")
+_OPENING_OR_CLOSING_BRACKETS = frozenset("()[]")
 # Starts only where a run of marks starts, so a long run is read once.
 _TRAILING_PUNCTUATION = re.compile(r"(?<![^\w\s])[^\w\s]++\s*+$")
 # A run of letters and digits, which ``remove_punctuation`` keeps, or one other character.
@@ -158,6 +169,87 @@ def clause_breaks(sentence: str) -> List[Tuple[int, int]]:
     joined = [(match.start(), match.end()) for match in _JOINED_CLAUSE_MARK.finditer(sentence)
               if _between_letters(sentence, match.start())]
     return sorted(spans + joined) if joined else spans
+
+
+def _has_word(text: str) -> bool:
+    return any(char.isalnum() for char in text)
+
+
+def _phrase_spans(sentence: str) -> List[Tuple[int, int]]:
+    """The spans of :data:`_PHRASE_BREAK` in *sentence* that are breaks: not between two digits."""
+    spans = []
+    for match in _PHRASE_BREAK.finditer(sentence):
+        start, end = match.span()
+        if sentence[start] not in _OPENING_OR_CLOSING_BRACKETS:
+            before, after = sentence[max(start - 8, 0):start].rstrip()[-1:], sentence[end:end + 8].lstrip()[:1]
+            if before.isdigit() and after.isdigit():
+                continue
+        spans.append((start, end))
+    return spans
+
+
+def phrase_breaks(sentence: str) -> Tuple[List[Tuple[int, int]], int]:
+    """The spans of the breaks between two phrases of *sentence*, and where the marks after its last word start.
+
+    The breaks are those of :func:`clause_breaks` and the dashes, bullets and
+    brackets of :data:`_PHRASE_BREAK`. Marks with no word between them are one
+    break, as ``) —`` or the ``… ?`` of French spacing.
+    """
+    clauses = clause_breaks(sentence)
+    # a break of clause_breaks holds the whole run of marks, so a phrase mark inside it is part of that break
+    inside = {index for start, end in clauses for index in range(start, end)}
+    spans: List[Tuple[int, int]] = []
+    for start, end in sorted(clauses + [span for span in _phrase_spans(sentence) if span[0] not in inside]):
+        if spans and not _has_word(sentence[spans[-1][1]:start]):
+            spans[-1] = (spans[-1][0], end)
+        else:
+            spans.append((start, end))
+    if spans and not _has_word(sentence[spans[-1][1]:]):
+        return spans[:-1], spans[-1][0]
+    trailing = _TRAILING_PUNCTUATION.search(sentence)
+    return spans, trailing.start() if trailing else len(sentence)
+
+
+def _phrase_mark(marks: str, final: bool) -> Optional[str]:
+    """The symbol that a voice reads for the run *marks* after a phrase, *final* after the last one of a sentence.
+
+    A ``?`` or ``!`` wins, then a written clause mark. An ellipsis or a dash
+    reads as ``;``, as espeak-ng and Piper read a dash, and a bracket as
+    ``,``. After the last phrase, an ellipsis ends the sentence with ``.``,
+    and a dash or bracket gives no symbol.
+    """
+    symbols = [CLAUSE_PUNCTUATION[char] for char in marks if char in CLAUSE_PUNCTUATION]
+    for symbol in symbols:
+        if symbol in ("?", "!"):
+            return symbol
+    ellipsis = ".." in marks or "\u2026" in marks
+    if final:
+        return "." if ellipsis else next(iter(symbols), None)
+    for symbol in symbols:
+        if symbol in _PAUSE_PUNCTUATION:
+            return symbol
+    if ellipsis or any(char in _DASH_RUN or char in "\u2022\u2023\u25aa\u25e6" for char in marks):
+        return ";"
+    if any(char in _OPENING_OR_CLOSING_BRACKETS for char in marks):
+        return ","
+    return next(iter(symbols), None)
+
+
+def split_phrases(sentence: str) -> List[Tuple[str, Optional[str]]]:
+    """Split one sentence into ``(phrase, mark)`` pairs at each place where a speaker pauses.
+
+    As :func:`split_clauses`, with a break also at a dash, a bullet and a
+    bracket, and with a symbol for each of them and for an ellipsis
+    (:func:`_phrase_mark`). The phrase text keeps the marks inside it.
+    """
+    breaks, tail = phrase_breaks(sentence)
+    phrases: List[Tuple[str, Optional[str]]] = []
+    start = 0
+    for begin, end in breaks:
+        phrases.append((sentence[start:begin], _phrase_mark(sentence[begin:end], final=False)))
+        start = end
+    phrases.append((sentence[start:], _phrase_mark(sentence[tail:], final=True)))
+    return phrases
 
 
 def _clause_mark(punctuation: str) -> Optional[str]:
@@ -472,6 +564,23 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
     ``;clause_mark``.
     """
 
+    marks_phrases: ClassVar[bool] = True
+    """With ``keep_punctuation``, a dash, a bullet, a bracket and an ellipsis give a clause symbol (:func:`split_phrases`).
+
+    ``False`` for a backend whose output is the text, where the voice learned
+    the marks as written. A backend that owns ``normalize`` cuts at the clause
+    marks only, because its own rules read the other marks.
+    """
+
+    writes_marks: ClassVar[bool] = False
+    """With ``keep_punctuation``, the backend reads each sentence with its punctuation and writes the marks itself.
+
+    For an engine that takes punctuated text and gives the marks back in its
+    output, such as misaki. A word then keeps the context of its whole
+    sentence, and the voice gets each mark that the engine writes. Without
+    ``keep_punctuation`` it is read as any other backend.
+    """
+
     def __init_subclass__(cls, **kwargs):
         super().__init_subclass__(**kwargs)
         for name in _TEXT_METHODS:
@@ -674,6 +783,30 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
         text = self.remove_punctuation(clause)
         return text + mark if text and mark and self.reads_clause_mark(lang) else text
 
+    def split_clauses(self, sentence: str) -> List[Tuple[str, Optional[str]]]:
+        """*sentence* as the ``(clause, mark)`` pairs that this backend reads one by one with ``keep_punctuation``."""
+        if self.writes_marks:
+            return [(sentence, None)]
+        return split_phrases(sentence) if self._cuts_phrases() else split_clauses(sentence)
+
+    def open_clause(self, clause: str) -> str:
+        """*clause*, which another clause of its sentence follows, as this backend must read it alone.
+
+        An ellipsis ends a sentence with ``.`` and pauses inside it with
+        ``;``. A clause read alone looks like a sentence, so its last marks
+        become the symbol that they give inside the sentence.
+        """
+        trailing = _TRAILING_PUNCTUATION.search(clause)
+        if trailing is None or self.writes_marks or not self._cuts_phrases():
+            return clause
+        mark = _phrase_mark(trailing.group(), final=False)
+        if mark is None or mark == _phrase_mark(trailing.group(), final=True):
+            return clause
+        return f"{clause[:trailing.start()]}{mark} "
+
+    def _cuts_phrases(self) -> bool:
+        return self.marks_phrases and self._keeps_punctuation() and "normalize" not in self.owned_stages
+
     def _keeps_punctuation(self) -> bool:
         cls = type(self)
         return (self.keep_punctuation
@@ -684,7 +817,8 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
         """Per-sentence phonemes with each clause's symbol appended.
 
         Each clause is read alone without punctuation (a backend that owns
-        ``normalize`` reads it stripped but with its punctuation), then its
+        ``normalize`` reads it stripped but with its punctuation, and one that
+        sets :attr:`writes_marks` reads the whole sentence so), then its
         symbol follows: bare for ``. ? !``, with a space for ``, : ;``. A space
         separates two clauses of one sentence. Each sentence comes with whether
         it ends in an appended symbol, and whether the text writes whitespace
@@ -696,12 +830,15 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
             cursor = start + len(sentence)
             phonemes: List[str] = []
             ends_in_token = False
-            for clause, mark in split_clauses(sentence):
-                clause = (clause.strip() if self._reads_punctuation(lang)
+            for clause, mark in self.split_clauses(sentence):
+                clause = (clause.strip() if self.writes_marks or self._reads_punctuation(lang)
                           else self._without_punctuation(clause, mark, lang))
                 if not clause:
                     continue
-                phoneme_str = _LANG_FLAGS.sub("", self.phonemize_string(clause, lang))
+                phoneme_str = self.phonemize_string(clause, lang)
+                if not self.writes_marks:
+                    # an engine that writes the marks writes the brackets of the text, not a language flag
+                    phoneme_str = _LANG_FLAGS.sub("", phoneme_str)
                 clause_phonemes = list(_clause_breaks_as_spaces(phoneme_str))
                 if not clause_phonemes:
                     continue
@@ -709,7 +846,7 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
                 if phonemes and phonemes[-1] != " ":
                     phonemes.append(" ")
                 phonemes.extend(clause_phonemes)
-                ends_in_token = bool(mark)
+                ends_in_token = bool(mark) or (self.writes_marks and phonemes[-1] in _CLAUSE_TOKENS)
                 if mark:
                     phonemes.append(mark)
                     if mark in _PAUSE_PUNCTUATION:
@@ -982,6 +1119,7 @@ class GraphemePhonemizer(BasePhonemizer):
     U+0301, ``"plus"`` writes ``+`` before the stressed vowel (``прив+ет``),
     and ``"none"`` removes it. In any other language an acute is spelling and stays.
     """
+    marks_phrases = False
     STRESS_NOTATIONS = ("acute", "plus", "none")
     whitespace_re = re.compile(r"\s+")
 
@@ -1038,6 +1176,7 @@ class GraphemePhonemizer(BasePhonemizer):
 
 class UnicodeCodepointPhonemizer(BasePhonemizer):
     """The codepoints of the text in a Unicode normal form; NFD splits accents into their own codepoints."""
+    marks_phrases = False
 
     def __init__(self, form: Literal["NFC", "NFD", "NFKC", "NFKD"] = "NFD"):
         self.form = form

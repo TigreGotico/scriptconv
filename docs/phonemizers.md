@@ -107,7 +107,7 @@ stage that a backend runs only with an optional dependency is not owned.
 the mark that ends a clause, such as a question that changes the stress. In
 such a language, the backend gets each chunk without punctuation, then the
 mark that ends it: `Cumo te chamas?` reaches the backend as `Cumo te chamas?`,
-with `keep_punctuation` on or off. An ellipsis is no clause mark. Any other
+with `keep_punctuation` on or off. An ellipsis is no such mark. Any other
 backend gets the chunk without punctuation. `reads_clause_mark(lang)` gives
 the answer. The Mirandese backend and orthography2ipa declare `mwl`,
 `mwl-x-sendim` and `mwl-x-ifanes`.
@@ -168,8 +168,36 @@ letter before the mark is a word of its own, so `N,N-dimethyl` reads `N` and
 Set `keep_punctuation = True` on the instance, or pass `keep_punctuation=True`
 to `get_phonemizer`, to keep it as Piper does. Each clause is then phonemized
 alone and followed by its symbol: `.` `?` `!` alone, and `,` `:` `;` followed
-by a space. The Arabic `،` `؛` `؟` map to the same symbols. With the flag set,
-`phonemize_to_list(text)` equals the sentences of `phonemize(text)` joined, so
+by a space. The Arabic `،` `؛` `؟` map to the same symbols.
+
+A speaker also pauses at marks that no voice symbol names, so with the flag set
+they give the closest symbol:
+
+| In the text | Symbol |
+| --- | --- |
+| An em dash or `--`, a dash or hyphen with a space on both sides, a list bullet | `;` |
+| `…` or `...` inside a sentence | `;` |
+| `…` or `...` at the end of a sentence | `.` |
+| A round or square bracket at the edge of a word | `,` |
+
+Marks with no word between them give one symbol: a `?` or `!` first, then a
+written `,` `:` `;`, then the table. So `Paul (mon frère), arrive… ?` reads
+`Paul, mon frère, arrive?`. These marks give no symbol: a hyphen or an en dash
+between two letters (`porte-monnaie`, `Lisboa–Porto`), a bracket inside a word
+(`ami(e)s`), and a dash between two digits, with or without spaces
+(`1990 – 1995`). A line break alone gives a space, because a file can wrap a
+sentence over two lines. A space, a no-break space (U+00A0) or a narrow
+no-break space (U+202F) before a mark changes nothing, so French spacing reads
+as any other. `split_phrases(sentence)` in `scriptconv.phonemizers.base` gives
+the pairs of phrase and symbol.
+
+Two class attributes change this. `marks_phrases = False` keeps the clause
+marks only, for a backend whose output is the text (`graphemes`, `unicode`). A
+backend that owns `normalize` does the same, because its rules read the marks.
+`writes_marks = True` gives the engine each sentence with its punctuation, and
+the voice gets the marks that the engine writes, for an engine such as misaki.
+
+With the flag set, `phonemize_to_list(text)` equals the sentences of `phonemize(text)` joined, so
 a voice trains on the same sequence that it reads later. A backend that
 overrides `phonemize_to_list` or `phonemize_lazy` keeps its own output and
 ignores the flag. In either mode `phonemize_to_list` never returns the line

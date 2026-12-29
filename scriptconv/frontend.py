@@ -89,7 +89,6 @@ from scriptconv.phonemizers.base import (
     StageError,
     UnreadRun,
     UnreadTextError,
-    split_clauses,
 )
 from scriptconv.phonemizers.enums import Alphabet, Phonemizer
 from scriptconv.phonemizers.registry import get_phonemizer, phonemizer_for_lang
@@ -1134,7 +1133,9 @@ class TextFrontend:
             # keeps the spaces it reads.
             part = self._diacritize(part, stages).lstrip()
             unread = self._unread(part, stages)
-            segments = self._reader(stages).phonemize_segments(part, self._backend_lang(stages.lang))
+            words_follow = clauses and any(c.isalnum() for c in "".join(texts[index + 1:]))
+            spoken = self.backend.open_clause(part) if words_follow else part
+            segments = self._reader(stages).phonemize_segments(spoken, self._backend_lang(stages.lang))
             read = [piece for piece in map(_Piece.of, segments) if piece.phonemes]
             self._check_read(part, [p for piece in read for p in piece.phonemes], stages)
             if not read:
@@ -1142,7 +1143,6 @@ class TextFrontend:
                     carried_runs += _shifted(unread, len(carried) + 1 if carried else 0)
                     carried = f"{carried} {part.strip()}" if carried else part.strip()
                 continue
-            words_follow = clauses and any(c.isalnum() for c in "".join(texts[index + 1:]))
             for count, piece in enumerate(read, 1):
                 piece.text = part.strip() if count == 1 else ""
                 piece.unread = unread if count == 1 else ()
@@ -1327,7 +1327,7 @@ class TextFrontend:
         if block_follows:
             text += _BLOCK_WORD
         sentence = self._diacritize(_sentence_tokenize(self._read(text, stages))[0], stages)
-        (clause, mark), *rest = split_clauses(sentence)
+        (clause, mark), *rest = self.backend.split_clauses(sentence)
         if not mark or self.backend.remove_punctuation(clause).casefold() != _BLOCK_WORD:
             return None
         if mark in _PAUSE_PUNCTUATION or any(self.backend.remove_punctuation(c) for c, _ in rest):
@@ -1370,7 +1370,7 @@ class TextFrontend:
         gives none either, so these are the clauses that the backend reads.
         """
         return [(clause, mark) for sentence in sentences
-                for clause, mark in split_clauses(sentence)
+                for clause, mark in self.backend.split_clauses(sentence)
                 if self.backend.remove_punctuation(clause).strip()]
 
     def _read(self, text: str, stages: Stages, hooked: bool = False) -> str:

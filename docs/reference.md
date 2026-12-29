@@ -210,6 +210,8 @@ len(Alphabet)   # 24
 | `match_lang(target, valid_langs)` | The closest supported language, or an error |
 | `keep_punctuation`, `strict` | Flags that the frontend sets on the instance |
 | `owned_stages`, `reads_whole_text`, `engine_distribution` | Class attributes that tell the frontend what the backend runs itself |
+| `marks_phrases`, `writes_marks` | Class attributes that tell how the backend reads marks with `keep_punctuation` |
+| `split_clauses(sentence)`, `open_clause(clause)` | The clauses that the backend reads one by one, and a clause as it is read alone in the middle of a sentence |
 | `clause_mark_langs`, `reads_clause_mark(lang)` | The languages in which the backend gets the mark that ends each clause |
 
 `match_lang` raises `MissingLanguageError` when the target is `None`, `""` or
