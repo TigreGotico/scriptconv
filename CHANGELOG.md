@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a233](https://github.com/TigreGotico/scriptconv/tree/0.0.4a233) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a232...0.0.4a233)
+
+**Merged pull requests:**
+
+- test: compare the packaged lexicon without stress marks on both sides [\#601](https://github.com/TigreGotico/scriptconv/pull/601) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a232](https://github.com/TigreGotico/scriptconv/tree/0.0.4a232) (2026-12-24)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a231...0.0.4a232)
@@ -377,10 +385,6 @@
 ## [0.0.4a183](https://github.com/TigreGotico/scriptconv/tree/0.0.4a183) (2026-11-26)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a182...0.0.4a183)
-
-**Merged pull requests:**
-
-- refactor: BasePhonemizer.get\_lang keeps the tag [\#486](https://github.com/TigreGotico/scriptconv/pull/486) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a182](https://github.com/TigreGotico/scriptconv/tree/0.0.4a182) (2026-11-26)
 
