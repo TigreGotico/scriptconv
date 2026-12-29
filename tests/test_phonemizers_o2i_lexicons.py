@@ -1,9 +1,9 @@
 """The orthography2ipa phonemizer gives its own engine the packaged o2i-lexicons.
 
 The expected IPA is read from the o2i-lexicons data files, not from engine
-output. The en-GB entries carry no stress mark, so the output is compared with
-its stress marks removed. ⟨aldeburgh⟩ is an en-GB exception and ⟨cringes⟩ an
-en-GB patch.
+output. Only some en-GB entries carry a stress mark, so both sides are compared
+with their stress marks removed. ⟨berwick⟩ is an en-GB exception and ⟨beignet⟩
+an en-GB patch, and the rules alone read both in another way.
 """
 import subprocess
 import sys
@@ -17,7 +17,7 @@ from scriptconv.phonemizers.o2ipa import Orthography2IPAPhonemizer
 
 STRESS = str.maketrans("", "", "ˈˌ")
 EXCEPTION = "berwick"
-PATCH = "cringes"
+PATCH = "beignet"
 
 
 def entry(path, word: str) -> str:
