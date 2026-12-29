@@ -185,7 +185,9 @@ class Corrections:
     correct: Optional[Callable[[str, str, str], str]] = None
     """A ``(text, phonemes, voice) -> str`` function, for what no spelling can
     fix, such as a stress. *text* is the respelled text, and *phonemes* the
-    joined symbols of one segment, with its clause symbols. It must return one
+    joined symbols of one segment, with its clause symbols. A spelling can
+    bring a sentence break, and *text* then covers more than *phonemes*, so do
+    not match the two word by word. It must return one
     character per symbol. A segment with side streams, or with a symbol of
     several characters, is not corrected."""
     revision: Optional[str] = None
