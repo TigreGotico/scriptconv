@@ -57,6 +57,12 @@ def read(text, cls=Upper, keep=True, lang="fr"):
     ("Wait …maybe", "WAIT; MAYBE"),
     ("Wait ...maybe", "WAIT; MAYBE"),
     ("Paul »…maybe", "PAUL; MAYBE"),
+    # a clause mark glued to the ellipsis is the break, as with a space after it
+    ("Wait …,maybe", "WAIT, MAYBE"),
+    ("Wait …?maybe", "WAIT? MAYBE"),
+    ("Wait ...,maybe", "WAIT, MAYBE"),
+    ("Wait…!maybe", "WAIT! MAYBE"),
+    ("Wait …?", "WAIT?"),
     ("…maybe", "MAYBE"),
     ("Wait, …", "WAIT, "),
     # brackets
@@ -102,7 +108,7 @@ def test_an_ellipsis_with_a_space_between_two_numbers_is_a_pause(text):
     assert [mark for _, mark in split_phrases(text)] == [";", None]
 
 
-@pytest.mark.parametrize("text", ["cd ../docs", "a/../b", "cd ..\\docs"])
+@pytest.mark.parametrize("text", ["cd ../docs", "a/../b", "cd ..\\docs", 'cd "../docs"', "cd '..\\docs'", ".../docs"])
 def test_the_dots_of_a_path_are_no_break(text):
     assert split_phrases(text) == [(text, None)]
 

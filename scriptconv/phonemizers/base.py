@@ -70,15 +70,16 @@ _DASH_RUN = _HYPHENS | _DASHES
 _CLAUSE_BREAK = re.compile(
     r"(?<![^\w\s])(?=[^\w\s]*+\s)[^\w\s]*?((?:\.\.|\u2026|[,:;!?|\u060c\u061b\u061f])[^\w\s]*+)")
 # The marks besides those of _CLAUSE_BREAK where a speaker pauses: a dash or bullet with whitespace on both sides, an
-# em dash or a doubled hyphen anywhere, an ellipsis right before the next word ("Wait…maybe", "Wait …maybe"), and a
-# round or square bracket at the edge of a word. A bracket or hyphen inside a word ("ami(e)s", "porte-monnaie") and an
-# en dash between two words ("Lisboa–Porto") are none, and neither is a dash or a glued ellipsis between two digits, a
-# range or a minus, nor the dots of a path ("cd ../x"). The lookbehinds have one character and the runs are possessive,
-# so the search takes linear time.
+# em dash or a doubled hyphen anywhere, an ellipsis right before the next word ("Wait…maybe", "Wait …maybe") with the
+# clause marks glued to it ("Wait …?maybe"), and a round or square bracket at the edge of a word. A bracket or hyphen
+# inside a word ("ami(e)s", "porte-monnaie") and an en dash between two words ("Lisboa–Porto") are none, and neither is
+# a dash or a glued ellipsis between two digits, a range or a minus, nor the dots of a path ("cd ../x", also in
+# quotes). The lookbehinds have one character and the runs are possessive, so the search takes linear time.
 _PHRASE_BREAK = re.compile(
     r"(?<=\s)[\-\u2010-\u2015\u2022\u2023\u25aa\u25e6]++(?=\s)"
     r"|(?:[\u2014\u2015]|(?<!-)--)[\-\u2014\u2015]*+"
-    r"|(?:(?<![\s.\u2026/\\])\.\.|(?<=\s)\.\.\.|(?<![.\u2026])\u2026)[.\u2026]*+(?=\S)"
+    r"|(?:(?<![\s.\u2026/\\])\.\.|(?<=\s)\.\.\.|(?<![.\u2026])\u2026)[.\u2026]*+(?![/\\])"
+    r"(?:[,:;!?|\u060c\u061b\u061f]++(?=\S)|(?=\S))"
     r"|(?P<bracket>[(\[](?=\S)|(?<=\S)[)\]](?!\w))")
 _OPENING_OR_CLOSING_BRACKETS = frozenset("()[]")
 _BRACKET = re.compile(r"[()\[\]]")
