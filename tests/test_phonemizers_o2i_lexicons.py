@@ -1,9 +1,9 @@
 """The orthography2ipa phonemizer gives its own engine the packaged o2i-lexicons.
 
 The expected IPA is read from the o2i-lexicons data files, not from engine
-output. Some en-GB entries carry no stress mark, so each reading is compared with
-its stress marks removed. ⟨aldeburgh⟩ is an en-GB exception and ⟨carene⟩ an
-en-GB patch.
+output. Only some en-GB entries carry a stress mark, so both sides are compared
+with their stress marks removed. ⟨berwick⟩ is an en-GB exception and ⟨beignet⟩
+an en-GB patch, and the rules alone read both in another way.
 """
 import subprocess
 import sys
@@ -16,16 +16,16 @@ import orthography2ipa
 from scriptconv.phonemizers.o2ipa import Orthography2IPAPhonemizer
 
 STRESS = str.maketrans("", "", "ˈˌ")
-EXCEPTION = "aldeburgh"
-PATCH = "carene"
+EXCEPTION = "berwick"
+PATCH = "beignet"
 
 
 def entry(path, word: str) -> str:
-    """The IPA that the TSV file at *path* lists for *word*."""
+    """The sounds that the TSV file at *path* lists for *word*, with no stress mark."""
     for line in path.read_text(encoding="utf-8").splitlines():
         key, _, ipa = line.partition("\t")
         if key == word:
-            return ipa
+            return ipa.translate(STRESS)
     raise LookupError(f"{word!r} is not in {path}")
 
 
