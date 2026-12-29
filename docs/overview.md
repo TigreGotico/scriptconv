@@ -259,7 +259,8 @@ Three rules hold for every backend:
   each cache location.
 - **orthography2ipa uses the packaged lexicons.** The `o2i` extra installs
   [o2i-lexicons](https://github.com/TigreGotico/o2i-lexicons), which holds
-  the words that the orthography2ipa rules get wrong. Pass
+  the words that the orthography2ipa rules get wrong, and the stress and the sounds of stems. A
+  regional language inherits the words of its national lexicon. Pass
   `packaged_lexicons=False` to `get_phonemizer` to use the rules only.
 
 Details: [docs/phonemizers.md](phonemizers.md),

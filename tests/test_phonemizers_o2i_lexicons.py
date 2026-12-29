@@ -38,19 +38,42 @@ class TestPackagedLexicons(unittest.TestCase):
     def test_default_uses_the_packaged_exceptions(self):
         expected = entry(o2i_lexicons.tsv_path("en-GB"), EXCEPTION)
         out = Orthography2IPAPhonemizer().phonemize_string(EXCEPTION, "en-GB")
-        self.assertEqual(out.translate(STRESS), expected)
-        self.assertNotEqual(rules("en-GB", EXCEPTION).translate(STRESS), expected)
+        self.assertEqual(out.translate(STRESS), expected.translate(STRESS))
+        self.assertNotEqual(rules("en-GB", EXCEPTION).translate(STRESS), expected.translate(STRESS))
 
     def test_default_uses_the_packaged_patches(self):
         expected = entry(o2i_lexicons.patch_tsv_path("en-GB"), PATCH)
         out = Orthography2IPAPhonemizer().phonemize_string(PATCH, "en-GB")
-        self.assertEqual(out.translate(STRESS), expected)
-        self.assertNotEqual(rules("en-GB", PATCH).translate(STRESS), expected)
+        self.assertEqual(out.translate(STRESS), expected.translate(STRESS))
+        self.assertNotEqual(rules("en-GB", PATCH).translate(STRESS), expected.translate(STRESS))
 
     def test_bare_english_tag_uses_the_packaged_lexicon(self):
         expected = entry(o2i_lexicons.tsv_path("en-GB"), EXCEPTION)
         out = Orthography2IPAPhonemizer().phonemize_string(EXCEPTION, "en")
+        self.assertEqual(out.translate(STRESS), expected.translate(STRESS))
+
+    def test_a_regional_tag_inherits_the_national_lexicon(self):
+        # The spec pt-PT-x-coimbra has the lexicon_base pt-PT and no row of its own for this word.
+        expected = entry(o2i_lexicons.tsv_path("pt-PT"), "croissant")
+        self.assertNotEqual(rules("pt-PT-x-coimbra", "croissant").translate(STRESS), expected)
+        out = Orthography2IPAPhonemizer().phonemize_string("croissant", "pt-PT-x-coimbra")
         self.assertEqual(out.translate(STRESS), expected)
+
+    def test_the_engine_holds_the_packaged_fragments(self):
+        for code in ("nl-NL", "it-IT", "en-GB", "pt-PT"):
+            with self.subTest(code=code):
+                fragments = Orthography2IPAPhonemizer()._engine(code, code).pipeline.fragments
+                self.assertEqual(tuple(fragments), orthography2ipa.packaged_fragments(code))
+        self.assertEqual(tuple(Orthography2IPAPhonemizer(packaged_lexicons=False)._engine("nl-NL", "nl-NL")
+                               .pipeline.fragments), ())
+
+    def test_a_compound_that_no_lexicon_lists_keeps_the_sounds_of_its_parts(self):
+        # INT: functie [ˈfʏŋksi], machine [maːˈʃinə], geld [χɛlt].
+        out = Orthography2IPAPhonemizer()
+        for word, sound in (("functiegroep", "ksi"), ("machinebouw", "ʃin"), ("collegegeldavond", "χɛld")):
+            with self.subTest(word=word):
+                self.assertNotIn(word, orthography2ipa.packaged_lexicon("nl-NL", patches=True))
+                self.assertIn(sound, out.phonemize_string(word, "nl-NL"))
 
     def test_off_uses_the_rules_only(self):
         off = Orthography2IPAPhonemizer(packaged_lexicons=False)
