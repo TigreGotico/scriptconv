@@ -145,6 +145,7 @@ that needs the same symbols later stores the settings with the `revision`.
 | `register` of `ArbtokPhonemizer` | The Arabic register: `pausal` or `full` | no |
 | `data_dir` of `DizionePhonemizer` | The data that the engine reads | yes, as a hash |
 | `overrides` of `DizionePhonemizer` | The pronunciation entries that win over the engine | yes, as a hash |
+| `model` of `Orthography2IPAPhonemizer` | The word readings file of one language | yes, as `;o2i-readings==` and a hash of the entries, for that language |
 | `keep_punctuation` of `TextFrontend` | Whether punctuation stays in the symbols | yes, as `;keep_punctuation` |
 
 ```python

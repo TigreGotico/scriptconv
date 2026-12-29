@@ -104,6 +104,9 @@ The file is a JSON object with these keys:
 
 A word that is in no list reads by the rules of the language.
 
+The `revision` of the language of the file ends in `;o2i-readings==` and a hash of the
+entries of the file, and it does not name `o2i-lexicons`. See [identity](identity.md).
+
 ## goruut and stress marks
 
 `GoruutPhonemizer` removes the stress marks of the `STRESS_LANGS` languages,

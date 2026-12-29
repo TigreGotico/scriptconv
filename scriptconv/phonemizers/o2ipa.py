@@ -21,6 +21,7 @@ and with no packaged data. The file is a JSON object::
     lexicon     {word: ipa}, the words of the engine
 """
 import dataclasses
+import hashlib
 import json
 import logging
 import re
@@ -95,6 +96,23 @@ class Orthography2IPAPhonemizer(BasePhonemizer):
                 continue
         return {}, fragments
 
+    def _reads_with_file(self, resolved_lang: str) -> bool:
+        """Whether *resolved_lang* is the language of the readings file."""
+        import orthography2ipa
+        return bool(self.readings) and orthography2ipa.resolve(self.readings["language"]) == resolved_lang
+
+    def _revision_distributions(self, lang: str) -> Tuple[str, ...]:
+        return () if self._reads_with_file(lang) else self.revision_distributions
+
+    def _engine_revision(self, lang: str) -> str:
+        """The engine revision, with ``;o2i-readings==`` and a hash of the entries of the readings
+        file for the language of that file. The hash does not cover the path or the layout of the file."""
+        revision = super()._engine_revision(lang)
+        if not self._reads_with_file(lang):
+            return revision
+        entries = json.dumps(self.readings, sort_keys=True, ensure_ascii=False).encode("utf-8")
+        return f"{revision};o2i-readings=={hashlib.sha256(entries).hexdigest()[:12]}"
+
     def _spec_with_readings(self, resolved_lang: str):
         """The spec of *resolved_lang* with the exceptions and the stress fields of the readings file."""
         import orthography2ipa
@@ -119,7 +137,7 @@ class Orthography2IPAPhonemizer(BasePhonemizer):
         if key not in self._cache:
             import orthography2ipa
             stages = {"expand": hooks.get("normalize"), "mark": hooks.get("diacritize")}
-            if self.readings and orthography2ipa.resolve(self.readings["language"]) == resolved_lang:
+            if self._reads_with_file(resolved_lang):
                 self._cache[key] = orthography2ipa.G2P(
                     resolved_lang, spec=self._spec_with_readings(resolved_lang),
                     pipeline=orthography2ipa.Pipeline(lexicon=self.readings.get("lexicon") or {}, **stages))
