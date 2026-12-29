@@ -57,6 +57,13 @@ class TestWordReadings(unittest.TestCase):
         self.assertNotEqual(Orthography2IPAPhonemizer().phonemize_string("aalbes", "nl-NL"), rules("aalbes"))
         self.assertEqual(self.backend.phonemize_string("aalbes", "nl-NL"), rules("aalbes"))
 
+    def test_the_packaged_fragments_read_no_word(self):
+        # the packaged fragments move the stress of ⟨talentvol⟩
+        fragments = orthography2ipa.G2P("nl-NL", pipeline=orthography2ipa.Pipeline(
+            lexicon={}, fragments=orthography2ipa.packaged_fragments("nl-NL")))
+        self.assertNotEqual(fragments.transcribe("talentvol"), rules("talentvol"))
+        self.assertEqual(self.backend.phonemize_string("talentvol", "nl-NL"), rules("talentvol"))
+
     def test_an_exception_of_the_spec_stays(self):
         spec = orthography2ipa.get("nl-NL")
         reading = spec.word_exceptions["email"]
