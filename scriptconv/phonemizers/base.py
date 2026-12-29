@@ -70,15 +70,16 @@ _DASH_RUN = _HYPHENS | _DASHES
 _CLAUSE_BREAK = re.compile(
     r"(?<![^\w\s])(?=[^\w\s]*+\s)[^\w\s]*?((?:\.\.|\u2026|[,:;!?|\u060c\u061b\u061f])[^\w\s]*+)")
 # The marks besides those of _CLAUSE_BREAK where a speaker pauses: a dash or bullet with whitespace on both sides, an
-# em dash or a doubled hyphen anywhere, an ellipsis right before the next word ("Wait…maybe"), and a round or square
-# bracket at the edge of a word. A bracket or hyphen inside a word ("ami(e)s", "porte-monnaie") and an en dash between
-# two words ("Lisboa–Porto") are none, and neither is a dash or a glued ellipsis between two digits, a range or a
-# minus. The lookbehinds have one character and the runs are possessive, so the search takes linear time.
+# em dash or a doubled hyphen anywhere, an ellipsis right before the next word ("Wait…maybe", "Wait …maybe"), and a
+# round or square bracket at the edge of a word. A bracket or hyphen inside a word ("ami(e)s", "porte-monnaie") and an
+# en dash between two words ("Lisboa–Porto") are none, and neither is a dash or a glued ellipsis between two digits, a
+# range or a minus, nor the dots of a path ("cd ../x"). The lookbehinds have one character and the runs are possessive,
+# so the search takes linear time.
 _PHRASE_BREAK = re.compile(
     r"(?<=\s)[\-\u2010-\u2015\u2022\u2023\u25aa\u25e6]++(?=\s)"
     r"|(?:[\u2014\u2015]|(?<!-)--)[\-\u2014\u2015]*+"
-    r"|(?<=[\w\u0301])(?:\.\.|\u2026)[.\u2026]*+(?=\S)"
-    r"|(?P<bracket>(?<!\w)[(\[](?=\S)|(?<=\S)[)\]](?!\w))")
+    r"|(?:(?<![\s.\u2026/\\])\.\.|(?<=\s)\.\.\.|(?<![.\u2026])\u2026)[.\u2026]*+(?=\S)"
+    r"|(?P<bracket>[(\[](?=\S)|(?<=\S)[)\]](?!\w))")
 _OPENING_OR_CLOSING_BRACKETS = frozenset("()[]")
 _BRACKET = re.compile(r"[()\[\]]")
 _BULLETS = frozenset("\u2022\u2023\u25aa\u25e6")
@@ -181,6 +182,14 @@ def _is_read(text: str) -> bool:
     return any(unicodedata.category(char)[0] in "LNS" for char in text)
 
 
+def _ends_in_word(sentence: str, end: int) -> bool:
+    """Whether a letter, a digit or ``_`` stands right before *end*, with any combining marks on it."""
+    end -= 1
+    while end >= 0 and unicodedata.category(sentence[end])[0] == "M":
+        end -= 1
+    return end >= 0 and (sentence[end].isalnum() or sentence[end] == "_")
+
+
 def _closes_inside_word(sentence: str) -> Set[int]:
     """Where a bracket closes one that opens inside a word, as in ``client(e)``: it belongs to that word."""
     closers = set()
@@ -188,7 +197,7 @@ def _closes_inside_word(sentence: str) -> Set[int]:
     for match in _BRACKET.finditer(sentence):
         index = match.start()
         if match.group() in "([":
-            glued.append(index > 0 and sentence[index - 1].isalnum())
+            glued.append(_ends_in_word(sentence, index))
         elif glued and glued.pop():
             closers.add(index)
     return closers
@@ -215,7 +224,7 @@ def _phrase_spans(sentence: str) -> List[Tuple[int, int]]:
     for match in _PHRASE_BREAK.finditer(sentence):
         start, end = match.span()
         if match.group("bracket"):
-            if start in inside_word:
+            if start in inside_word or sentence[start] in "([" and _ends_in_word(sentence, start):
                 continue
         elif _BULLETS.isdisjoint(match.group()) and _between_digits(sentence, start, end):
             continue
@@ -832,13 +841,17 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
         ``;``. A clause read alone looks like a sentence, so its last marks
         become the symbol that they give inside the sentence.
         """
-        trailing = _TRAILING_PUNCTUATION.search(clause)
-        if trailing is None or self.writes_marks or not self._cuts_phrases():
+        if self.writes_marks or not self._cuts_phrases():
             return clause
-        mark = _phrase_mark(trailing.group(), final=False)
-        if mark is None or mark == _phrase_mark(trailing.group(), final=True):
+        # The marks at the end pause as they do before a word, so the clause is read with one.
+        breaks, _ = phrase_breaks(clause + "a")
+        if not breaks or clause[breaks[-1][1]:].strip():
             return clause
-        return f"{clause[:trailing.start()]}{mark} "
+        start, end = breaks[-1]
+        mark = _phrase_mark(clause[start:end], final=False)
+        if mark is None or mark == _phrase_mark(clause[start:end], final=True):
+            return clause
+        return f"{clause[:start]}{mark} "
 
     def _cuts_phrases(self) -> bool:
         return self.marks_phrases and self._keeps_punctuation() and "normalize" not in self.owned_stages

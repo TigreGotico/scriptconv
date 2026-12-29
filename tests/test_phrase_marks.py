@@ -54,6 +54,10 @@ def read(text, cls=Upper, keep=True, lang="fr"):
     ("Vraiment… ?", "VRAIMENT?"),
     ("Wait…maybe", "WAIT; MAYBE"),
     ("Wait...maybe", "WAIT; MAYBE"),
+    ("Wait …maybe", "WAIT; MAYBE"),
+    ("Wait ...maybe", "WAIT; MAYBE"),
+    ("Paul »…maybe", "PAUL; MAYBE"),
+    ("…maybe", "MAYBE"),
     ("Wait, …", "WAIT, "),
     # brackets
     ("Paul (mon frère) arrive.", "PAUL, MON FRÈRE, ARRIVE."),
@@ -85,6 +89,8 @@ def test_a_phrase_mark_gives_a_symbol(text, expected):
     ("ami(e)s", "AMI E S"),
     ("Le client(e) arrive.", "LE CLIENT E ARRIVE."),
     ("Lisboa–Porto", "LISBOA PORTO"),
+    # the accent as a combining mark is part of the word
+    ("Le cafe\u0301(e) ferme.", "LE CAFE\u0301 E FERME."),
 ])
 def test_a_mark_inside_a_word_is_no_break(text, expected):
     assert read(text) == [expected]
@@ -94,6 +100,11 @@ def test_a_mark_inside_a_word_is_no_break(text, expected):
 def test_an_ellipsis_with_a_space_between_two_numbers_is_a_pause(text):
     # "10...20" is a range, and "10… 20" is a speaker who hesitates.
     assert [mark for _, mark in split_phrases(text)] == [";", None]
+
+
+@pytest.mark.parametrize("text", ["cd ../docs", "a/../b", "cd ..\\docs"])
+def test_the_dots_of_a_path_are_no_break(text):
+    assert split_phrases(text) == [(text, None)]
 
 
 @pytest.mark.parametrize("text", ["10-20", "10–20", "1990 – 1995", "10 - 5", "10—20", "1990" + " " * 9 + "– 1995", "10…20", "10...20"])
@@ -131,6 +142,12 @@ def chunks(text, chunk, keep=True):
     ("Hello… [[world]]", "HELLO; world"),
     ("Hello — [[world]]", "HELLO; world"),
     ("Hello, you… [[world]] again.", "HELLO, YOU; world AGAIN."),
+    # a bracket or an ellipsis before the block pauses as it does before a word
+    ("Press (+) [[world]]", "PRESS, +, world"),
+    ("Hello … [[world]]", "HELLO; world"),
+    # and a bracket that closes inside a word does not
+    ("The client(e) [[world]]", "THE CLIENT E world"),
+    ("The cafe\u0301(e) [[world]]", "THE CAFE\u0301 E world"),
     # the sentence ends before the block
     ("Hello. [[world]]", "HELLO.world"),
     ("One, two…\n\n[[world]]", "ONE, TWO. world"),
