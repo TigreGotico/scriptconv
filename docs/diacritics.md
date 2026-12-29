@@ -69,7 +69,7 @@ word, and an unstressed vowel reduces: Russian о is [ɐ] or [ə] by its distanc
 from the stress. So a wrong or missing mark changes the vowels of the whole
 word, not only its stress. The other families need the mark for the place of
 the stress. stressonnx writes a combining acute (U+0301) after the stressed
-vowel. stressonnx serves 26 tags, because `az` and `uz` each have a Cyrillic
+vowel, or after a stressed syllabic р in Macedonian (`цр́ква`). stressonnx serves 26 tags, because `az` and `uz` each have a Cyrillic
 and a Latin model. The full tag, such as `az-Latn`, goes to stressonnx
 unchanged, so it picks the right model. A bare `az` or `uz` names no model,
 and its text comes back unchanged.
@@ -174,7 +174,8 @@ adds them, as the end of the routing section shows.
 
 ## Stress marks and the backends that read them
 
-stressonnx writes the stress mark U+0301 after the stressed vowel. A backend
+stressonnx writes the stress mark U+0301 after the stressed vowel, which can
+be a syllabic р in Macedonian. A backend
 reads the mark only in the languages that it declares in
 `stress_mark_langs`, and `reads_stress_mark(lang)` gives the answer through
 linguatag, so `ru-RU` matches `ru` and `uk` does not.
@@ -191,9 +192,10 @@ linguatag matches the language to a stressonnx tag, the same way as the
 declaration, so `rus` and `ukr` get the removal and `kk-Latn` does not. The
 removal takes only a U+0301 after a vowel letter of the script that
 stressonnx writes for the language: Cyrillic for `ru`, Latin for `lv` and
-`sl`, Georgian for `ka`, Armenian for `hy`. Every other acute is spelling and
+`sl`, Georgian for `ka`, Armenian for `hy`. In Macedonian it also takes the
+mark after р, which is a vowel in `прст` and `црква`. Every other acute is spelling and
 stays: in a language that stressonnx does not mark (`café` in `pt-PT`),
-after a letter of another script (`café` in Russian text), and after a
+after a letter of another script (`café` in Russian text), and after any other
 consonant (the NFD Macedonian letters ѓ and ќ). The removal also keeps the
 combining grave (U+0300).
 

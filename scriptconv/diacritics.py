@@ -525,22 +525,27 @@ _STRESS_VOWELS = {
 
 @functools.lru_cache(maxsize=256)
 def _stress_vowels(lang: str) -> frozenset:
-    """The vowel letters that carry a stress mark in *lang*, or none for a language stressonnx does not mark.
+    """The letters that carry a stress mark in *lang*, or none for a language stressonnx does not mark.
 
     linguatag matches *lang* to a stressonnx tag as :meth:`BasePhonemizer.match_lang`
     does, so ``rus`` and ``ukr`` match ``ru`` and ``uk``, and ``kk-Latn`` or
     ``ru-Latn``, a script that stressonnx does not write, matches nothing.
     """
     tag, distance = BasePhonemizer._match_lang(lang, sorted(_STRESS_SCRIPTS))
-    return _STRESS_VOWELS[_STRESS_SCRIPTS[tag]] if distance <= 10 else frozenset()
+    if distance > 10:
+        return frozenset()
+    vowels = _STRESS_VOWELS[_STRESS_SCRIPTS[tag]]
+    # stressonnx/languages/mk.json also marks syllabic р in Macedonian.
+    return vowels | {"р"} if tag == "mk" else vowels
 
 
 def replace_stress_mark(text: str, lang: str, before: str = "", after: str = "") -> str:
     """*text* with each stress mark (U+0301) that stressonnx can write for *lang* rewritten.
 
-    A stress mark is a U+0301 after a vowel letter of the script that
-    stressonnx writes for *lang*. That vowel gets *before* in front of it and
-    *after* behind it, in place of the mark, so with neither the mark is
+    A stress mark is a U+0301 after a vowel of the script that stressonnx
+    writes for *lang*, or after syllabic р in Macedonian. The letter gets
+    *before* in front of it and *after* behind it in place of the mark.
+    With neither, the mark is
     removed. Any other acute is spelling and stays as written: after a
     consonant, as in NFD Macedonian ѓ and ќ, after a letter of another
     script, as in a Latin ``café`` in Russian text, and in a language that
