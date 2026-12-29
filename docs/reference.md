@@ -83,11 +83,11 @@ class FrontendConfig:
     model: Optional[str] = None
     stages: Stages = Stages()
     normalizer: Optional[Callable[[str, str], str]] = None
-    corrections: Optional[Corrections] = None
     phonemizer_lang: Optional[str] = None
     keep_punctuation: bool = False
     strict: bool = False
     whole_text_limit: Optional[int] = 1750
+    corrections: Optional[Corrections] = None
 ```
 
 `Stages.chunk` takes a `Chunk` or its value. Another value raises
@@ -258,12 +258,14 @@ class PhonemizerIdentity:
     lang: str
     revision: Optional[str] = None
     frontend: Optional[int] = None
+    corrections: Optional[str] = None
 ```
 
 `frontend` is `None` for a backend called directly, and it tells which
 revision `revision` holds. Compare an identity from `backend.identity(lang)`
 with another from a backend, and one from `TextFrontend.identity()` with
-another from a frontend.
+another from a frontend. `corrections` is the revision of the corrections of
+the frontend, `""` when they have none, and `None` without corrections.
 
 ```python
 first = PhonemizerIdentity("tugaphone", "tugaphone", "1.0", "pt-PT", revision="a")

@@ -55,6 +55,7 @@ for the installed version of scriptconv.
 | `lang` | The language that the backend resolved for the tag, such as `pt-PT-x-porto` |
 | `revision` | The versions of every distribution that gives the phonemes, or `None` |
 | `frontend` | The version of the stage order of `TextFrontend`. `None` for a backend called directly |
+| `corrections` | The revision of the [corrections](frontend.md#corrections) of the frontend, `""` when they have none. `None` without corrections |
 
 `identity` raises `ImportError` when the engine is not installed. It is the
 same `ImportError` that `phonemize()` raises, with the same text. It raises

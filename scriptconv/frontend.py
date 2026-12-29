@@ -282,14 +282,6 @@ class FrontendConfig:
     stages: Stages = Stages()
     normalizer: Optional[Callable[[str, str], str]] = None
     """A ``(text, lang) -> str`` hook. ``None`` means no normalisation."""
-    corrections: Optional[Corrections] = None
-    """The :class:`Corrections` of what the backend's engine misreads.
-    ``None`` means the engine's own phonemes. A backend that sets
-    ``reads_whole_text`` takes none.
-
-    Raises:
-        ValueError: If the backend sets ``reads_whole_text``.
-    """
     phonemizer_lang: Optional[str] = None
     """The language the backend reads when it differs from :attr:`lang`, the
     text language: a voice trained with the espeak voice ``lfn`` for Twi text.
@@ -301,6 +293,15 @@ class FrontendConfig:
     """Above this many characters, the frontend cuts the text at its paragraph
     breaks before a ``reads_whole_text`` backend reads it. ``None`` turns the
     cut off."""
+    corrections: Optional[Corrections] = None
+    """The :class:`Corrections` of what the backend's engine misreads.
+    ``None`` means the engine's own phonemes. A backend that sets
+    ``reads_whole_text`` or names ``accepted_hooks`` takes none: the frontend
+    never sees the text that its engine reads.
+
+    Raises:
+        ValueError: If the backend sets ``reads_whole_text`` or names ``accepted_hooks``.
+    """
 
 
 def _sentence_tokenize(text: str) -> List[str]:
@@ -703,8 +704,9 @@ class TextFrontend:
             backend = copy.copy(backend)
             backend.keep_punctuation = config.keep_punctuation
             backend.strict = config.strict
-        if config.corrections is not None and backend.reads_whole_text:
-            raise ValueError(f"{type(backend).__name__} reads whole text, so the frontend cannot correct it")
+        if config.corrections is not None and (backend.reads_whole_text or backend.accepted_hooks):
+            does = "reads whole text" if backend.reads_whole_text else "runs text stages inside its engine"
+            raise ValueError(f"{type(backend).__name__} {does}, so the frontend cannot correct it")
         self.config = config
         self.backend = backend
         self._space = backend.word_break()
@@ -891,7 +893,7 @@ class TextFrontend:
         default model, then ``;<revision>`` of the corrections. It is ``None``, so a ``version`` difference shows, when
         scriptconv cannot vouch for a stage: another normaliser, a casing, a
         diacritizer model, a diacritizer that is not installed, or corrections
-        with no revision.
+        with no revision. ``corrections`` names the corrections in every case.
 
         A backend that owns ``normalize`` (tugaphone for ``pt``) gets no
         text2spoken block from the frontend: its own revision covers the
@@ -903,6 +905,8 @@ class TextFrontend:
         stages = self._resolve(None)
         identity = dataclasses.replace(self.backend.identity(self._backend_lang(stages.lang)),
                                        frontend=FRONTEND_VERSION)
+        if self.config.corrections is not None:
+            identity = dataclasses.replace(identity, corrections=self.config.corrections.revision or "")
         return dataclasses.replace(identity, revision=self._revision(identity.revision, stages))
 
     def _revision(self, backend_revision: Optional[str], stages: Stages) -> Optional[str]:

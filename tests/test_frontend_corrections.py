@@ -22,6 +22,10 @@ class WholeText(Engine):
     reads_whole_text = True
 
 
+class Hooked(Engine):
+    accepted_hooks = frozenset({"normalize"})
+
+
 CLOSE = Corrections(respell=lambda text, voice: text.replace("close the", "cloze the"))
 
 
@@ -46,10 +50,15 @@ def test_the_engine_reads_the_respelled_text_and_the_segment_keeps_the_written_o
     assert corrected.prepare("Please close the door.") == "Please close the door."
 
 
-@pytest.mark.parametrize("chunk", ["sentence", "clause", "paragraph", "none"])
-def test_every_chunk_size_is_corrected(chunk):
-    assert flat(frontend(CLOSE), "Hi, close the door. Then close the lid.", Stages(chunk=chunk)) == (
-        "Hi cloze the door Then cloze the lid")
+@pytest.mark.parametrize("chunk, chunks", [
+    ("clause", ["Hi", "cloze the door", "Then cloze the lid"]),
+    ("sentence", ["Hi cloze the door", "Then cloze the lid"]),
+    ("paragraph", ["Hi cloze the door Then cloze the lid"]),
+    ("none", ["Hi cloze the door Then cloze the lid"]),
+])
+def test_every_chunk_size_is_corrected(chunk, chunks):
+    read = frontend(CLOSE).phonemize("Hi, close the door. Then close the lid.", Stages(chunk=chunk))
+    assert ["".join(phonemes) for phonemes in read] == chunks
 
 
 def test_the_phonemes_are_corrected_after_the_engine_with_the_respelled_text():
@@ -92,9 +101,20 @@ def test_a_failed_correction_follows_the_failure_policy(name):
         frontend(corrections, strict=True).phonemize("Hi there")
 
 
-def test_a_whole_text_backend_takes_no_corrections():
-    with pytest.raises(ValueError, match="WholeText reads whole text"):
-        TextFrontend(FrontendConfig("en-US", corrections=CLOSE), WholeText())
+@pytest.mark.parametrize("backend, reason", [
+    (WholeText, "WholeText reads whole text"),
+    (Hooked, "Hooked runs text stages inside its engine"),
+])
+def test_a_backend_whose_engine_text_is_not_seen_takes_no_corrections(backend, reason):
+    with pytest.raises(ValueError, match=reason):
+        TextFrontend(FrontendConfig("en-US", corrections=CLOSE), backend())
+    TextFrontend(FrontendConfig("en-US"), backend())
+
+
+def test_the_positional_arguments_of_the_configuration_keep_their_places():
+    config = FrontendConfig("tw", None, Alphabet.IPA, None, Stages(), None, "lfn", True, True, 5)
+    assert (config.phonemizer_lang, config.keep_punctuation, config.strict, config.whole_text_limit,
+            config.corrections) == ("lfn", True, True, 5, None)
 
 
 def test_the_identity_names_the_corrections():
@@ -104,3 +124,14 @@ def test_the_identity_names_the_corrections():
     assert revision(None) is not None
     assert revision(Corrections(CLOSE.respell, revision="words==1.0")) == revision(None) + ";words==1.0"
     assert revision(CLOSE) is None
+
+
+@pytest.mark.parametrize("config", [{}, {"stages": Stages(casing=str.lower)}, {"normalizer": lambda text, lang: text}])
+def test_the_identity_tells_corrected_phonemes_from_others(config):
+    def identity(corrections):
+        return TextFrontend(FrontendConfig("en-US", Phonemizer.GRAPHEMES, corrections=corrections, **config)).identity()
+
+    plain, unnamed, named = map(identity, (None, CLOSE, Corrections(CLOSE.respell, revision="words==1.0")))
+    assert (plain.corrections, unnamed.corrections, named.corrections) == (None, "", "words==1.0")
+    assert "corrections" in plain.differs_from(unnamed)
+    assert "corrections" in plain.differs_from(named) and "corrections" in unnamed.differs_from(named)

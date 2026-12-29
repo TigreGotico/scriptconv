@@ -440,8 +440,10 @@ failed function follows the failure policy of the stages.
 need `scriptconv-copyleft`, because their word lists have a copyleft licence.
 Use them for the training text of a voice and for its inference, or for its
 inference alone: they keep to the phonemes that espeak-ng writes. A backend
-that reads whole text takes no corrections, and the constructor raises
-`ValueError`.
+that reads whole text, or that runs text stages inside its engine, takes no
+corrections, and the constructor raises `ValueError`: the frontend never sees
+the text that such an engine reads. The `corrections` field of `identity()`
+tells whether a frontend corrects, also when its `revision` is `None`.
 
 ## Normalisation
 
@@ -640,7 +642,6 @@ The `revision` of a frontend is the `revision` of its backend, then one
   with the default model: `text2tashkeel` for Arabic, `stressonnx` for the
   stress languages, `bifonia` for European Portuguese and `phonikud-onnx` for
   Hebrew. A backend that owns `diacritize` adds nothing.
-
 - the `revision` of the corrections, when the configuration sets any.
 
 ```text

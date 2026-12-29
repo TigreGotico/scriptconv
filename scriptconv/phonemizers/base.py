@@ -236,10 +236,15 @@ class PhonemizerIdentity:
     one ``;<name>==V`` for each name in ``text2spoken.distributions(lang)``
     (``text2spoken`` first), when text2spoken normalises the text. It is ``None`` for
     a frontend whose stages scriptconv cannot vouch for: another normaliser, a
-    casing, or a diacritizer of an unknown distribution or model."""
+    casing, a diacritizer of an unknown distribution or model, or corrections
+    with no revision."""
     frontend: Optional[int] = None
     """The version of the stage order of :class:`~scriptconv.frontend.TextFrontend`.
     ``None`` for a backend called directly."""
+    corrections: Optional[str] = None
+    """The revision of the :class:`~scriptconv.frontend.Corrections` of the frontend, ``""`` when they have none.
+    ``None`` when nothing corrects the engine. It tells corrected phonemes from others also when
+    :attr:`revision` is ``None``."""
 
     def differs_from(self, other: "PhonemizerIdentity") -> Tuple[str, ...]:
         """Names of the fields that differ from *other*, ``revision`` first.
