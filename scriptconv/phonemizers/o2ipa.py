@@ -7,8 +7,8 @@ With ``packaged_lexicons=True`` (the default) the engine of each language holds
 the packaged lexicon (``o2i-lexicons``) for that language, when a package
 serves it: the exceptions, and the patches when the package ships them. A
 regional spec inherits the lexicon that orthography2ipa names for it. The engine
-also holds the packaged fragments, which give the stress of stems. No other
-orthography2ipa engine in the process sees them. With
+also holds the packaged fragments, which give the stress and the sounds of
+stems. No other orthography2ipa engine in the process sees them. With
 ``packaged_lexicons=False`` the engine runs on the rules alone.
 """
 import logging

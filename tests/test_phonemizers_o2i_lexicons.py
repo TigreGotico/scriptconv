@@ -67,6 +67,14 @@ class TestPackagedLexicons(unittest.TestCase):
         self.assertEqual(tuple(Orthography2IPAPhonemizer(packaged_lexicons=False)._engine("nl-NL", "nl-NL")
                                .pipeline.fragments), ())
 
+    def test_a_compound_that_no_lexicon_lists_keeps_the_sounds_of_its_parts(self):
+        # INT: functie [ˈfʏŋksi], machine [maːˈʃinə], geld [χɛlt].
+        out = Orthography2IPAPhonemizer()
+        for word, sound in (("functiegroep", "ksi"), ("machinebouw", "ʃin"), ("collegegeldavond", "χɛld")):
+            with self.subTest(word=word):
+                self.assertNotIn(word, orthography2ipa.packaged_lexicon("nl-NL", patches=True))
+                self.assertIn(sound, out.phonemize_string(word, "nl-NL"))
+
     def test_off_uses_the_rules_only(self):
         off = Orthography2IPAPhonemizer(packaged_lexicons=False)
         for word in (EXCEPTION, PATCH):
