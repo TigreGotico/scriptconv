@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a236](https://github.com/TigreGotico/scriptconv/tree/0.0.4a236) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a235...0.0.4a236)
+
+**Merged pull requests:**
+
+- feat\(phonemizers\): the orthography2ipa backend reads a word readings file [\#609](https://github.com/TigreGotico/scriptconv/pull/609) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a235](https://github.com/TigreGotico/scriptconv/tree/0.0.4a235) (2026-12-29)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a234...0.0.4a235)
@@ -377,10 +385,6 @@
 ## [0.0.4a186](https://github.com/TigreGotico/scriptconv/tree/0.0.4a186) (2026-11-27)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a185...0.0.4a186)
-
-**Merged pull requests:**
-
-- docs: leader-language table generated from the registry [\#493](https://github.com/TigreGotico/scriptconv/pull/493) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a185](https://github.com/TigreGotico/scriptconv/tree/0.0.4a185) (2026-11-26)
 
