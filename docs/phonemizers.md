@@ -177,15 +177,16 @@ they give the closest symbol:
 | --- | --- |
 | An em dash or `--`, a dash or hyphen with a space on both sides, a list bullet | `;` |
 | `…` or `...` inside a sentence | `;` |
-| `…` or `...` at the end of a sentence | `.` |
+| `…` or `...` at the end of a sentence, with no `,` `:` `;` beside it | `.` |
 | A round or square bracket at the edge of a word | `,` |
 
 Marks with no word between them give one symbol: a `?` or `!` first, then a
 written `,` `:` `;`, then the table. So `Paul (mon frère), arrive… ?` reads
 `Paul, mon frère, arrive?`. These marks give no symbol: a hyphen or an en dash
 between two letters (`porte-monnaie`, `Lisboa–Porto`), a bracket inside a word
-(`ami(e)s`), and a dash between two digits, with or without spaces
-(`1990 – 1995`). A line break alone gives a space, because a file can wrap a
+(`ami(e)s`, `client(e)`), and a dash or an ellipsis between two digits, with or
+without spaces (`1990 – 1995`). A symbol that the backend reads stays between its
+marks: `Press (+) now` reads `Press, +, now`. A line break alone gives a space, because a file can wrap a
 sentence over two lines. A space, a no-break space (U+00A0) or a narrow
 no-break space (U+202F) before a mark changes nothing, so French spacing reads
 as any other. `split_phrases(sentence)` in `scriptconv.phonemizers.base` gives

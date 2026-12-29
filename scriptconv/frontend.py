@@ -938,7 +938,7 @@ class TextFrontend:
         if len(parts) == 1:
             yield from self._text_pieces(parts[0], stages, clauses)
             return
-        reads = [self._text_pieces(part, stages, clauses) if index % 2 == 0 else iter(())
+        reads = [self._text_pieces(part, stages, clauses, index + 1 < len(parts)) if index % 2 == 0 else iter(())
                  for index, part in enumerate(parts)]
         # A block can extend the piece before it, so that piece is held
         # until the next part is known.
@@ -1080,7 +1080,8 @@ class TextFrontend:
                 held.pop()
             held.ends_in_token = True
 
-    def _text_pieces(self, text: str, stages: Stages, clauses: bool) -> Iterator[_Piece]:
+    def _text_pieces(self, text: str, stages: Stages, clauses: bool,
+                     block_follows: bool = False) -> Iterator[_Piece]:
         """Steps 2 to 5 on text with no block, one piece per sentence, or per clause with *clauses*."""
         if not text.strip():
             return
@@ -1096,12 +1097,15 @@ class TextFrontend:
         # where the last sentence that gave pieces ends in the text
         end: Optional[int] = None
         cursor = 0
-        for sentences in self._sentences(text, stages):
+        paragraphs = self._sentences(text, stages)
+        for count, sentences in enumerate(paragraphs, 1):
             for number, sentence in enumerate(sentences, 1):
                 start = text.find(sentence, cursor)
                 cursor = start + len(sentence)
+                continues = (block_follows and count == len(paragraphs) and number == len(sentences)
+                             and self._continues(text[start:], stages))
                 for piece in self._sentence_pieces(sentence, stages, clauses, tokens,
-                                                   ends_paragraph=number == len(sentences)):
+                                                   ends_paragraph=number == len(sentences), continues=continues):
                     # Only the first piece of a sentence follows the gap
                     # before it. The gap is read only for a sentence that
                     # gives pieces, so each character is read once.
@@ -1111,18 +1115,25 @@ class TextFrontend:
                         end = cursor
                     yield piece
 
+    def _continues(self, sentence: str, stages: Stages) -> bool:
+        """Whether *sentence*, the last one before a block, goes on in the block, as read with a plain word there."""
+        read = self._sentences(sentence + _BLOCK_WORD, stages)
+        return len(read) == 1 and len(read[0]) == 1
+
     def _sentences(self, text: str, stages: Stages) -> List[List[str]]:
         """The sentences of each paragraph of *text*, as the backend cuts them (``split_sentences``)."""
         lang = self._backend_lang(stages.lang)
         return [self.backend.split_sentences(paragraph, lang) for paragraph in _paragraphs(text) if paragraph.strip()]
 
     def _sentence_pieces(self, sentence: str, stages: Stages, clauses: bool, tokens: bool,
-                         ends_paragraph: bool) -> Iterator[_Piece]:
+                         ends_paragraph: bool, continues: bool = False) -> Iterator[_Piece]:
         """Step 5 on one sentence of a backend that does not read whole text, one piece per sentence or clause.
 
-        *tokens* tells whether the backend appends clause symbols.
+        *tokens* tells whether the backend appends clause symbols, and
+        *continues* whether the sentence goes on in the block after it.
         """
         texts = _clauses(sentence) if clauses else [sentence]
+        last_with_words = max((index for index, part in enumerate(texts) if any(c.isalnum() for c in part)), default=-1)
         # The text and runs of the clauses that gave no piece, which the next clause, or the last one, carries.
         carried, carried_runs = "", ()
         held: List[_Piece] = []
@@ -1133,8 +1144,8 @@ class TextFrontend:
             # keeps the spaces it reads.
             part = self._diacritize(part, stages).lstrip()
             unread = self._unread(part, stages)
-            words_follow = clauses and any(c.isalnum() for c in "".join(texts[index + 1:]))
-            spoken = self.backend.open_clause(part) if words_follow else part
+            words_follow = index < last_with_words
+            spoken = self.backend.open_clause(part) if words_follow or continues else part
             segments = self._reader(stages).phonemize_segments(spoken, self._backend_lang(stages.lang))
             read = [piece for piece in map(_Piece.of, segments) if piece.phonemes]
             self._check_read(part, [p for piece in read for p in piece.phonemes], stages)

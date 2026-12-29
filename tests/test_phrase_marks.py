@@ -5,10 +5,11 @@ sentence that ended in "..." had no end mark. The marks inside a word or a numbe
 """
 import subprocess
 import sys
+import time
 
 import pytest
 
-from scriptconv.frontend import FrontendConfig, Stages, TextFrontend
+from scriptconv.frontend import Chunk, FrontendConfig, Stages, TextFrontend
 from scriptconv.phonemizers import get_phonemizer
 from scriptconv.phonemizers.base import BasePhonemizer, split_phrases
 from scriptconv.phonemizers.enums import Phonemizer
@@ -51,12 +52,18 @@ def read(text, cls=Upper, keep=True, lang="fr"):
     ("Je pense que oui…", "JE PENSE QUE OUI."),
     ("Je pense que oui...", "JE PENSE QUE OUI."),
     ("Vraiment… ?", "VRAIMENT?"),
+    ("Wait…maybe", "WAIT; MAYBE"),
+    ("Wait...maybe", "WAIT; MAYBE"),
+    ("Wait, …", "WAIT, "),
     # brackets
     ("Paul (mon frère) arrive.", "PAUL, MON FRÈRE, ARRIVE."),
     ("Paul [mon frère] arrive.", "PAUL, MON FRÈRE, ARRIVE."),
     ("Il arrive (demain).", "IL ARRIVE, DEMAIN."),
     ("(Demain) il arrive.", "DEMAIN, IL ARRIVE."),
     ("Tu viens (Paul) ?", "TU VIENS, PAUL?"),
+    ('Paul "(mon frère)" arrive.', "PAUL, MON FRÈRE, ARRIVE."),
+    # a symbol that the backend reads stays between its brackets
+    ("Press (+) now.", "PRESS, +, NOW."),
     # a written clause mark beside one of these wins, once
     ("Paul (mon frère), arrive.", "PAUL, MON FRÈRE, ARRIVE."),
     ("Oui, — dit-il.", "OUI, DIT-IL."),
@@ -67,6 +74,7 @@ def read(text, cls=Upper, keep=True, lang="fr"):
     # list items with a bullet
     ("- lait\n- œufs\n- pain", "LAIT; ŒUFS; PAIN"),
     ("• lait\n• œufs", "LAIT; ŒUFS"),
+    ("• 1\n• 2", "1; 2"),
 ])
 def test_a_phrase_mark_gives_a_symbol(text, expected):
     assert read(text) == [expected]
@@ -75,13 +83,14 @@ def test_a_phrase_mark_gives_a_symbol(text, expected):
 @pytest.mark.parametrize("text, expected", [
     ("Un porte-monnaie, dit-il.", "UN PORTE-MONNAIE, DIT-IL."),
     ("ami(e)s", "AMI E S"),
+    ("Le client(e) arrive.", "LE CLIENT E ARRIVE."),
     ("Lisboa–Porto", "LISBOA PORTO"),
 ])
 def test_a_mark_inside_a_word_is_no_break(text, expected):
     assert read(text) == [expected]
 
 
-@pytest.mark.parametrize("text", ["10-20", "10–20", "1990 – 1995", "10 - 5", "10—20"])
+@pytest.mark.parametrize("text", ["10-20", "10–20", "1990 – 1995", "10 - 5", "10—20", "1990" + " " * 9 + "– 1995", "10…20"])
 def test_a_dash_between_two_numbers_is_no_break(text):
     assert split_phrases(text) == [(text, None)]
 
@@ -104,6 +113,30 @@ def test_a_text_backend_does_not_change(backend):
     text = "paul — mon frère (enfin) arrive"
     kept, plain = get_phonemizer(backend, keep_punctuation=True), get_phonemizer(backend)
     assert kept.phonemize_to_list(text, "fr") == plain.phonemize_to_list(text, "fr")
+
+
+def chunks(text, chunk, keep=True):
+    frontend = TextFrontend(FrontendConfig("en", keep_punctuation=keep), Upper())
+    return ["".join(phonemes) for phonemes in frontend.phonemize(text, Stages(chunk=chunk))]
+
+
+@pytest.mark.parametrize("chunk", [Chunk.SENTENCE, Chunk.CLAUSE])
+@pytest.mark.parametrize("text, expected", [
+    ("Hello… [[world]]", "HELLO; world"),
+    ("Hello — [[world]]", "HELLO; world"),
+    ("Hello, you… [[world]] again.", "HELLO, YOU; world AGAIN."),
+    # the sentence ends before the block
+    ("Hello. [[world]]", "HELLO.world"),
+    ("One, two…\n\n[[world]]", "ONE, TWO. world"),
+])
+def test_a_sentence_that_goes_on_in_a_block_keeps_its_pause(text, expected, chunk):
+    assert "".join(chunks(text, chunk)) == expected
+
+
+def test_clauses_with_no_word_cost_linear_time():
+    start = time.perf_counter()
+    assert chunks("; " * 20000 + "word", Chunk.CLAUSE, keep=False) == ["WORD"]
+    assert time.perf_counter() - start < 10
 
 
 class TestAnEngineThatWritesTheMarks:

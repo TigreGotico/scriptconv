@@ -21,8 +21,8 @@ import string
 import unicodedata
 from importlib import metadata
 from types import MappingProxyType
-from typing import (Callable, ClassVar, Container, Iterable, Iterator, List, Literal, Mapping, Optional, Sequence, Tuple,
-                    Union)
+from typing import (Callable, ClassVar, Container, Iterable, Iterator, List, Literal, Mapping, Optional, Sequence, Set,
+                    Tuple, Union)
 
 from scriptconv.phonemizers.enums import Alphabet
 from scriptconv.scripts import char_script
@@ -70,16 +70,18 @@ _DASH_RUN = _HYPHENS | _DASHES
 _CLAUSE_BREAK = re.compile(
     r"(?<![^\w\s])(?=[^\w\s]*+\s)[^\w\s]*?((?:\.\.|\u2026|[,:;!?|\u060c\u061b\u061f])[^\w\s]*+)")
 # The marks besides those of _CLAUSE_BREAK where a speaker pauses: a dash or bullet with whitespace on both sides, an
-# em dash or a doubled hyphen anywhere, and a round or square bracket at the edge of a word. A bracket or hyphen inside
-# a word ("ami(e)s", "porte-monnaie") and an en dash between two words ("Lisboa–Porto") are none, and neither is a
-# dash between two digits, which is a range or a minus. The lookbehinds have one character and the runs are possessive,
-# so the search takes linear time.
+# em dash or a doubled hyphen anywhere, an ellipsis right before the next word ("Wait…maybe"), and a round or square
+# bracket at the edge of a word. A bracket or hyphen inside a word ("ami(e)s", "porte-monnaie") and an en dash between
+# two words ("Lisboa–Porto") are none, and neither is a dash or an ellipsis between two digits, which is a range or a
+# minus. The lookbehinds have one character and the runs are possessive, so the search takes linear time.
 _PHRASE_BREAK = re.compile(
     r"(?<=\s)[\-\u2010-\u2015\u2022\u2023\u25aa\u25e6]++(?=\s)"
     r"|(?:[\u2014\u2015]|(?<!-)--)[\-\u2014\u2015]*+"
-    r"|(?<=\s)[(\[](?=\S)"
-    r"|(?<=\S)[)\]](?=\s)")
+    r"|(?<=[\w\u0301])(?:\.\.|\u2026)[.\u2026]*+(?=\S)"
+    r"|(?P<bracket>(?<!\w)[(\[](?=\S)|(?<=\S)[)\]](?!\w))")
 _OPENING_OR_CLOSING_BRACKETS = frozenset("()[]")
+_BRACKET = re.compile(r"[()\[\]]")
+_BULLETS = frozenset("\u2022\u2023\u25aa\u25e6")
 # Starts only where a run of marks starts, so a long run is read once.
 _TRAILING_PUNCTUATION = re.compile(r"(?<![^\w\s])[^\w\s]++\s*+$")
 # A run of letters and digits, which ``remove_punctuation`` keeps, or one other character.
@@ -171,19 +173,52 @@ def clause_breaks(sentence: str) -> List[Tuple[int, int]]:
     return sorted(spans + joined) if joined else spans
 
 
-def _has_word(text: str) -> bool:
-    return any(char.isalnum() for char in text)
+def _is_read(text: str) -> bool:
+    """Whether *text* holds a character that :meth:`BasePhonemizer.remove_punctuation` gives to the backend.
+
+    A letter or digit is one, and so is a symbol such as ``+`` or ``€``.
+    """
+    return any(unicodedata.category(char)[0] in "LNS" for char in text)
+
+
+def _closes_inside_word(sentence: str) -> Set[int]:
+    """Where a bracket closes one that opens inside a word, as in ``client(e)``: it belongs to that word."""
+    closers = set()
+    glued: List[bool] = []
+    for match in _BRACKET.finditer(sentence):
+        index = match.start()
+        if match.group() in "([":
+            glued.append(index > 0 and sentence[index - 1].isalnum())
+        elif glued and glued.pop():
+            closers.add(index)
+    return closers
+
+
+def _between_digits(sentence: str, start: int, end: int) -> bool:
+    """Whether the characters next to the span, past any whitespace, are two digits."""
+    start -= 1
+    while start >= 0 and sentence[start].isspace():
+        start -= 1
+    while end < len(sentence) and sentence[end].isspace():
+        end += 1
+    return start >= 0 and end < len(sentence) and sentence[start].isdigit() and sentence[end].isdigit()
 
 
 def _phrase_spans(sentence: str) -> List[Tuple[int, int]]:
-    """The spans of :data:`_PHRASE_BREAK` in *sentence* that are breaks: not between two digits."""
+    """The spans of :data:`_PHRASE_BREAK` in *sentence* that are breaks.
+
+    A dash or an ellipsis between two digits is none, and neither is a bracket
+    that closes one inside a word. A bullet before a digit starts a list item.
+    """
+    inside_word = _closes_inside_word(sentence)
     spans = []
     for match in _PHRASE_BREAK.finditer(sentence):
         start, end = match.span()
-        if sentence[start] not in _OPENING_OR_CLOSING_BRACKETS:
-            before, after = sentence[max(start - 8, 0):start].rstrip()[-1:], sentence[end:end + 8].lstrip()[:1]
-            if before.isdigit() and after.isdigit():
+        if match.group("bracket"):
+            if start in inside_word:
                 continue
+        elif _BULLETS.isdisjoint(match.group()) and _between_digits(sentence, start, end):
+            continue
         spans.append((start, end))
     return spans
 
@@ -192,19 +227,20 @@ def phrase_breaks(sentence: str) -> Tuple[List[Tuple[int, int]], int]:
     """The spans of the breaks between two phrases of *sentence*, and where the marks after its last word start.
 
     The breaks are those of :func:`clause_breaks` and the dashes, bullets and
-    brackets of :data:`_PHRASE_BREAK`. Marks with no word between them are one
-    break, as ``) —`` or the ``… ?`` of French spacing.
+    brackets of :data:`_PHRASE_BREAK`. Marks with nothing to read between them
+    are one break, as ``) —`` or the ``… ?`` of French spacing. The ``+`` of
+    ``(+)`` is read, so its brackets are two breaks.
     """
     clauses = clause_breaks(sentence)
     # a break of clause_breaks holds the whole run of marks, so a phrase mark inside it is part of that break
     inside = {index for start, end in clauses for index in range(start, end)}
     spans: List[Tuple[int, int]] = []
     for start, end in sorted(clauses + [span for span in _phrase_spans(sentence) if span[0] not in inside]):
-        if spans and not _has_word(sentence[spans[-1][1]:start]):
+        if spans and not _is_read(sentence[spans[-1][1]:start]):
             spans[-1] = (spans[-1][0], end)
         else:
             spans.append((start, end))
-    if spans and not _has_word(sentence[spans[-1][1]:]):
+    if spans and not _is_read(sentence[spans[-1][1]:]):
         return spans[:-1], spans[-1][0]
     trailing = _TRAILING_PUNCTUATION.search(sentence)
     return spans, trailing.start() if trailing else len(sentence)
@@ -215,20 +251,20 @@ def _phrase_mark(marks: str, final: bool) -> Optional[str]:
 
     A ``?`` or ``!`` wins, then a written clause mark. An ellipsis or a dash
     reads as ``;``, as espeak-ng and Piper read a dash, and a bracket as
-    ``,``. After the last phrase, an ellipsis ends the sentence with ``.``,
-    and a dash or bracket gives no symbol.
+    ``,``. After the last phrase, an ellipsis with no written pause beside it
+    ends the sentence with ``.``, and a dash or bracket gives no symbol.
     """
     symbols = [CLAUSE_PUNCTUATION[char] for char in marks if char in CLAUSE_PUNCTUATION]
     for symbol in symbols:
         if symbol in ("?", "!"):
             return symbol
     ellipsis = ".." in marks or "\u2026" in marks
+    pause = next((symbol for symbol in symbols if symbol in _PAUSE_PUNCTUATION), None)
     if final:
-        return "." if ellipsis else next(iter(symbols), None)
-    for symbol in symbols:
-        if symbol in _PAUSE_PUNCTUATION:
-            return symbol
-    if ellipsis or any(char in _DASH_RUN or char in "\u2022\u2023\u25aa\u25e6" for char in marks):
+        return (pause or ".") if ellipsis else next(iter(symbols), None)
+    if pause:
+        return pause
+    if ellipsis or any(char in _DASH_RUN or char in _BULLETS for char in marks):
         return ";"
     if any(char in _OPENING_OR_CLOSING_BRACKETS for char in marks):
         return ","
