@@ -55,8 +55,9 @@ class TestPackagedLexicons(unittest.TestCase):
     def test_a_regional_tag_inherits_the_national_lexicon(self):
         # The spec pt-PT-x-coimbra has the lexicon_base pt-PT and no row of its own for this word.
         expected = entry(o2i_lexicons.tsv_path("pt-PT"), "croissant")
-        self.assertNotEqual(rules("pt-PT-x-coimbra", "croissant"), expected)
-        self.assertEqual(Orthography2IPAPhonemizer().phonemize_string("croissant", "pt-PT-x-coimbra"), expected)
+        self.assertNotEqual(rules("pt-PT-x-coimbra", "croissant").translate(STRESS), expected)
+        out = Orthography2IPAPhonemizer().phonemize_string("croissant", "pt-PT-x-coimbra")
+        self.assertEqual(out.translate(STRESS), expected)
 
     def test_the_engine_holds_the_packaged_fragments(self):
         for code in ("nl-NL", "it-IT", "en-GB", "pt-PT"):
