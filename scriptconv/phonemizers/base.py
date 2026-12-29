@@ -72,7 +72,7 @@ _CLAUSE_BREAK = re.compile(
 # The marks besides those of _CLAUSE_BREAK where a speaker pauses: a dash or bullet with whitespace on both sides, an
 # em dash or a doubled hyphen anywhere, an ellipsis right before the next word ("Wait…maybe"), and a round or square
 # bracket at the edge of a word. A bracket or hyphen inside a word ("ami(e)s", "porte-monnaie") and an en dash between
-# two words ("Lisboa–Porto") are none, and neither is a dash or an ellipsis between two digits, which is a range or a
+# two words ("Lisboa–Porto") are none, and neither is a dash or a glued ellipsis between two digits, a range or a
 # minus. The lookbehinds have one character and the runs are possessive, so the search takes linear time.
 _PHRASE_BREAK = re.compile(
     r"(?<=\s)[\-\u2010-\u2015\u2022\u2023\u25aa\u25e6]++(?=\s)"
@@ -207,7 +207,7 @@ def _between_digits(sentence: str, start: int, end: int) -> bool:
 def _phrase_spans(sentence: str) -> List[Tuple[int, int]]:
     """The spans of :data:`_PHRASE_BREAK` in *sentence* that are breaks.
 
-    A dash or an ellipsis between two digits is none, and neither is a bracket
+    A dash between two digits is none, nor is an ellipsis glued to both, nor a bracket
     that closes one inside a word. A bullet before a digit starts a list item.
     """
     inside_word = _closes_inside_word(sentence)

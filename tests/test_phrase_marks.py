@@ -90,7 +90,13 @@ def test_a_mark_inside_a_word_is_no_break(text, expected):
     assert read(text) == [expected]
 
 
-@pytest.mark.parametrize("text", ["10-20", "10–20", "1990 – 1995", "10 - 5", "10—20", "1990" + " " * 9 + "– 1995", "10…20"])
+@pytest.mark.parametrize("text", ["10… 20", "10 … 20", "10... 20"])
+def test_an_ellipsis_with_a_space_between_two_numbers_is_a_pause(text):
+    # "10...20" is a range, and "10… 20" is a speaker who hesitates.
+    assert [mark for _, mark in split_phrases(text)] == [";", None]
+
+
+@pytest.mark.parametrize("text", ["10-20", "10–20", "1990 – 1995", "10 - 5", "10—20", "1990" + " " * 9 + "– 1995", "10…20", "10...20"])
 def test_a_dash_between_two_numbers_is_no_break(text):
     assert split_phrases(text) == [(text, None)]
 

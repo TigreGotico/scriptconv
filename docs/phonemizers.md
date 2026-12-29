@@ -184,8 +184,9 @@ Marks with no word between them give one symbol: a `?` or `!` first, then a
 written `,` `:` `;`, then the table. So `Paul (mon frère), arrive… ?` reads
 `Paul, mon frère, arrive?`. These marks give no symbol: a hyphen or an en dash
 between two letters (`porte-monnaie`, `Lisboa–Porto`), a bracket inside a word
-(`ami(e)s`, `client(e)`), and a dash or an ellipsis between two digits, with or
-without spaces (`1990 – 1995`). A symbol that the backend reads stays between its
+(`ami(e)s`, `client(e)`), a dash between two digits, with or without spaces
+(`1990 – 1995`), and an ellipsis between two digits with no space (`10...20`).
+With a space, `10… 20` is a hesitation and gives `;`. A symbol that the backend reads stays between its
 marks: `Press (+) now` reads `Press, +, now`. A line break alone gives a space, because a file can wrap a
 sentence over two lines. A space, a no-break space (U+00A0) or a narrow
 no-break space (U+202F) before a mark changes nothing, so French spacing reads
