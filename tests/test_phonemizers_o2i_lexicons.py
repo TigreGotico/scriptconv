@@ -16,16 +16,16 @@ import orthography2ipa
 from scriptconv.phonemizers.o2ipa import Orthography2IPAPhonemizer
 
 STRESS = str.maketrans("", "", "ˈˌ")
-EXCEPTION = "aldeburgh"
+EXCEPTION = "berwick"
 PATCH = "cringes"
 
 
 def entry(path, word: str) -> str:
-    """The IPA that the TSV file at *path* lists for *word*."""
+    """The sounds that the TSV file at *path* lists for *word*, with no stress mark."""
     for line in path.read_text(encoding="utf-8").splitlines():
         key, _, ipa = line.partition("\t")
         if key == word:
-            return ipa
+            return ipa.translate(STRESS)
     raise LookupError(f"{word!r} is not in {path}")
 
 
