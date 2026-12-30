@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a237](https://github.com/TigreGotico/scriptconv/tree/0.0.4a237) (2026-12-30)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a236...0.0.4a237)
+
+**Merged pull requests:**
+
+- fix\(phonemizers\): the orthography2ipa backend takes no word readings file [\#611](https://github.com/TigreGotico/scriptconv/pull/611) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a236](https://github.com/TigreGotico/scriptconv/tree/0.0.4a236) (2026-12-29)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a235...0.0.4a236)
@@ -380,7 +388,6 @@
 
 - perf: compile the chunk splitter once per delimiter set [\#499](https://github.com/TigreGotico/scriptconv/pull/499) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - refactor: rename OpenJTaklPhonemizer to OpenJTalkPhonemizer [\#498](https://github.com/TigreGotico/scriptconv/pull/498) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- docs: shorten the README to a quickstart and a link table [\#497](https://github.com/TigreGotico/scriptconv/pull/497) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a186](https://github.com/TigreGotico/scriptconv/tree/0.0.4a186) (2026-11-27)
 
