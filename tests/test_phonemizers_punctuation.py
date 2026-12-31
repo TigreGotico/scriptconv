@@ -210,6 +210,22 @@ class TestKeepPunctuation:
         phonemizer.keep_punctuation = True
         assert phonemizer.phonemize_to_list(text, "en") == expected
 
+    @pytest.mark.parametrize("text, mark", [
+        ("« Il est là. »", "."),
+        ("« Il est là.\u00a0»", "."),
+        ("« Il est là.\u202f»", "."),
+        ("« Il dit : \u201cOui. \u201d »", "."),
+        ("(« Il est là. »)", "."),
+        ("« Il est là »", None),
+        ("« Il est là... »", None),
+        ("Il est là. « Oui", None),
+    ])
+    def test_the_last_mark_counts_before_a_spaced_closing_quote(self, text, mark):
+        assert split_clauses(text)[-1][1] == mark
+
+    def test_a_long_run_of_closing_quotes_is_read_in_linear_time(self):
+        assert split_clauses(". »" * 20000 + " a")[-1][1] is None
+
     def test_sentences_stay_separate_for_synthesis(self):
         phonemizer = CliLike()
         phonemizer.keep_punctuation = True
