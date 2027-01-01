@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: the Chinese, Japanese, Korean, Thai and Vietnamese backends, and the F5-TTS token backends
-source: scriptconv/phonemizers/zh.py, g2pw.py, ja.py, openjtalk_engine.py, ko.py, f5tts.py, vi.py
+source: scriptconv/phonemizers/zh.py, g2pw.py, ja.py, openjtalk_engine.py, ko.py, f5tts/, vi.py
 generated: yes for the table between the family markers, by scripts/backend_table.py. Edit the registry or the family map and run the script, not the output
 verify: python scripts/backend_table.py --check && python scripts/check_doc_page.py docs/backends-east-asia.md
 see: docs/backends.md, docs/offline.md, docs/notation.md
@@ -149,7 +149,7 @@ f5.phonemize_to_list("我们用iPhone打电话。", "zh")
 `tests/data/f5tts_parity.jsonl` holds the tokens of the upstream functions for
 151 texts, and the tests compare both backends with them. The port of
 `convert_char_to_pinyin` carries the MIT licence of F5-TTS in
-`scriptconv/phonemizers/_thirdparty/LICENSE.f5tts`.
+`scriptconv/phonemizers/f5tts/LICENSE`.
 
 ## OpenJTalk
 

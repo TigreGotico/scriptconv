@@ -1,4 +1,5 @@
-"""Every scriptconv name that phoonnx imports exists, and the runtime ones return the values phoonnx reads."""
+"""Every scriptconv name that phoonnx and the sister packages import exists, and the runtime ones return the
+values phoonnx reads."""
 import importlib
 
 import pytest
@@ -91,6 +92,54 @@ CONSUMER_IMPORTS = [
 ]
 
 
+# The (module, name) pairs that scriptconv-copyleft and scriptconv-nonfree import or patch: library code and
+# tests. Private names and deep module paths stay importable from these places.
+SISTER_IMPORTS = [
+    ("scriptconv.frontend", "FrontendConfig"),
+    ("scriptconv.frontend", "Stages"),
+    ("scriptconv.frontend", "TextFrontend"),
+    ("scriptconv.notation", "arabic_to_buckwalter"),
+    ("scriptconv.notation", "buckwalter_to_arabic"),
+    ("scriptconv.notation", "halabi_to_ipa"),
+    ("scriptconv.notation", "iqra_halabi_to_ipa"),
+    ("scriptconv.phonemizers", "Alphabet"),
+    ("scriptconv.phonemizers", "LANG_DEFAULTS"),
+    ("scriptconv.phonemizers", "PHONEMIZER_REGISTRY"),
+    ("scriptconv.phonemizers", "Phonemizer"),
+    ("scriptconv.phonemizers", "UnsupportedLanguageError"),
+    ("scriptconv.phonemizers", "get_phonemizer"),
+    ("scriptconv.phonemizers", "get_phonemizer_class"),
+    ("scriptconv.phonemizers", "phonemize"),
+    ("scriptconv.phonemizers", "phonemizer_for_lang"),
+    ("scriptconv.phonemizers._thirdparty.hangul2ipa", "hangul2ipa"),
+    ("scriptconv.phonemizers.base", "BasePhonemizer"),
+    ("scriptconv.phonemizers.base", "CLAUSE_PUNCTUATION"),
+    ("scriptconv.phonemizers.base", "Segment"),
+    ("scriptconv.phonemizers.base", "UnsupportedLanguageError"),
+    ("scriptconv.phonemizers.base", "_check_alphabet"),
+    ("scriptconv.phonemizers.base", "_primary_subtag"),
+    ("scriptconv.phonemizers.base", "join_sentences"),
+    ("scriptconv.phonemizers.base", "split_clauses"),
+    ("scriptconv.phonemizers.dizione", "DATA_DIR"),
+    ("scriptconv.phonemizers.dizione", "DizioneEngine"),
+    ("scriptconv.phonemizers.enums", "Alphabet"),
+    ("scriptconv.phonemizers.enums", "Phonemizer"),
+    ("scriptconv.phonemizers.mul", "EpitranPhonemizer"),
+    ("scriptconv.phonemizers.openjtalk_engine", "ENGINE_DISTRIBUTION"),
+    ("scriptconv.phonemizers.openjtalk_engine", "module_distribution"),
+    ("scriptconv.phonemizers.openjtalk_engine", "require_pyopenjtalk_plus"),
+    ("scriptconv.phonemizers.registry", "PHONEMIZER_REGISTRY"),
+    ("scriptconv.phonemizers.registry", "_o2i_supports"),
+    ("scriptconv.phonemizers.registry", "get_phonemizer"),
+    ("scriptconv.phonemizers.registry", "get_phonemizer_class"),
+    ("scriptconv.phonemizers.registry", "phonemizer_for_lang"),
+    ("scriptconv.phonemizers.shami", "ShamiPhonemizer"),
+]
+
+# The underscore members of BasePhonemizer that the sister backends override or call.
+SISTER_MEMBERS = ["_engine_release", "_engine_revision", "_match_lang"]
+
+
 SHARED_TYPES = {"Alphabet": Alphabet, "BasePhonemizer": BasePhonemizer}
 
 
@@ -105,6 +154,21 @@ def test_a_name_that_the_consumer_imports_exists(module, name):
 
 def test_the_list_is_sorted():
     assert CONSUMER_IMPORTS == sorted(CONSUMER_IMPORTS)
+
+
+@pytest.mark.parametrize("module, name", SISTER_IMPORTS)
+def test_a_name_that_a_sister_package_imports_exists(module, name):
+    getattr(importlib.import_module(module), name)
+
+
+@pytest.mark.parametrize("name", SISTER_MEMBERS)
+def test_a_member_that_a_sister_backend_uses_exists(name):
+    getattr(BasePhonemizer, name)
+
+
+def test_the_sister_lists_are_sorted():
+    assert SISTER_IMPORTS == sorted(SISTER_IMPORTS)
+    assert SISTER_MEMBERS == sorted(SISTER_MEMBERS)
 
 
 @pytest.fixture

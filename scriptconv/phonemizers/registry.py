@@ -1,7 +1,7 @@
 """Phonemizer registry: backend lookup, construction, per-language defaults.
 
-Each :class:`~scriptconv.phonemizers.enums.Phonemizer` member maps to
-``(module, class name, extra)``. Classes import lazily, and a missing backing
+Each :class:`~scriptconv.phonemizers.enums.Phonemizer` member has one row, and
+:data:`PHONEMIZER_REGISTRY` and ``PHONEMIZER_SINCE`` come from the rows. Classes import lazily, and a missing backing
 package, scriptconv-copyleft and scriptconv-nonfree included, raises
 :class:`ImportError` naming the extra to install.
 
@@ -12,7 +12,7 @@ notation. ``override=`` always wins, and espeak is the last resort.
 from __future__ import annotations
 
 import importlib
-from typing import Dict, Optional, Tuple
+from typing import Dict, NamedTuple, Optional, Tuple
 
 from scriptconv.phonemizers.base import _primary_subtag
 from scriptconv.phonemizers.enums import Alphabet, Phonemizer
@@ -26,71 +26,86 @@ NONFREE = "scriptconv_nonfree.phonemizers"
 _P = Phonemizer
 _BASE = "scriptconv.phonemizers"
 
+
+class _Backend(NamedTuple):
+    member: Phonemizer
+    module: str
+    cls: str
+    package: str
+    extra: Optional[str]
+    since: str  # the first release on PyPI that holds the member
+
+
+_BACKENDS: Tuple[_Backend, ...] = (
+    _Backend(_P.UNICODE, "base", "UnicodeCodepointPhonemizer", _BASE, None, "0.0.3a12"),
+    _Backend(_P.GRAPHEMES, "base", "GraphemePhonemizer", _BASE, None, "0.0.3a12"),
+    _Backend(_P.ESPEAK, "mul", "EspeakPhonemizer", COPYLEFT, "espeak", "0.0.3a12"),
+    _Backend(_P.ESPEAK_LT_ACCENT, "lt", "EspeakLithuanianAccentPhonemizer", COPYLEFT, "espeak", "0.0.4a140"),
+    _Backend(_P.PAWP, "pawp", "PawpPhonemizer", COPYLEFT, "espeak", "0.0.4a193"),
+    _Backend(_P.TINY_VANYA, "tiny_vanya", "TinyVanyaPhonemizer", COPYLEFT, "espeak", "0.0.4a198"),
+    _Backend(_P.GRUUT, "mul", "GruutPhonemizer", _BASE, "gruut", "0.0.3a12"),
+    _Backend(_P.GORUUT, "mul", "GoruutPhonemizer", _BASE, "goruut", "0.0.3a12"),
+    _Backend(_P.EPITRAN, "mul", "EpitranPhonemizer", _BASE, "epitran", "0.0.3a12"),
+    _Backend(_P.TRANSPHONE, "mul", "TransphonePhonemizer", COPYLEFT, "transphone", "0.0.3a12"),
+    _Backend(_P.PHONETISAURUS, "mul", "PhonetisaurusPhonemizer", _BASE, "phonetisaurus", "0.0.4a31"),
+    _Backend(_P.BYT5, "mul", "ByT5Phonemizer", _BASE, "byt5", "0.0.3a12"),
+    _Backend(_P.CHARSIU, "mul", "CharsiuPhonemizer", _BASE, "byt5", "0.0.3a12"),
+    _Backend(_P.MISAKI, "mul", "MisakiPhonemizer", COPYLEFT, "misaki", "0.0.3a12"),
+    _Backend(_P.MISAKI_EN, "mul", "MisakiEnPhonemizer", COPYLEFT, "misaki", "0.0.3a12"),
+    _Backend(_P.MISAKI_JA, "mul", "MisakiJaPhonemizer", COPYLEFT, "misaki", "0.0.3a12"),
+    _Backend(_P.MISAKI_ZH, "mul", "MisakiZhPhonemizer", COPYLEFT, "misaki", "0.0.3a12"),
+    _Backend(_P.MISAKI_KO, "mul", "MisakiKoPhonemizer", COPYLEFT, "misaki", "0.0.3a12"),
+    _Backend(_P.MISAKI_VI, "mul", "MisakiViPhonemizer", COPYLEFT, "misaki", "0.0.3a12"),
+    _Backend(_P.DEEPPHONEMIZER, "en", "DeepPhonemizer", _BASE, "en-phonemizers", "0.0.3a12"),
+    _Backend(_P.OPENPHONEMIZER, "en", "OpenPhonemizer", _BASE, "en-phonemizers", "0.0.3a12"),
+    _Backend(_P.G2PEN, "en", "G2PEnPhonemizer", _BASE, "en-phonemizers", "0.0.3a12"),
+    _Backend(_P.DIZIONE, "dizione", "DizionePhonemizer", _BASE, "en-phonemizers", "0.0.4a99"),
+    _Backend(_P.LEOKANI, "leokani", "LeokaniPhonemizer", _BASE, "en-phonemizers", "0.0.4a136"),
+    _Backend(_P.NEMO_IPA, "nemo_ipa", "NemoIpaPhonemizer", _BASE, "en-phonemizers", "0.0.4a151"),
+    _Backend(_P.KOLOKWA, "lir", "KolokwaPhonemizer", _BASE, "lir", "0.0.4a137"),
+    _Backend(_P.TUGAPHONE, "pt", "TugaphonePhonemizer", _BASE, "pt-phonemizers", "0.0.3a12"),
+    _Backend(_P.BARRANQUENHO, "pt", "BarranquenhoPhonemizer", _BASE, "o2i", "0.0.3a12"),
+    _Backend(_P.MIRANDESE, "mwl", "MirandesePhonemizer", _BASE, "o2i", "0.0.3a12"),
+    _Backend(_P.COTOVIA, "gl", "CotoviaPhonemizer", COPYLEFT, "gl", "0.0.3a12"),
+    _Backend(_P.AHOTTS, "eu", "AhoTTSPhonemizer", COPYLEFT, "eu", "0.0.3a12"),
+    _Backend(_P.EUSKAPHONE, "eu", "EuskaphonePhonemizer", _BASE, "eu", "0.0.3a12"),
+    _Backend(_P.PHONIKUD, "he", "PhonikudPhonemizer", _BASE, "he", "0.0.3a12"),
+    _Backend(_P.HEBREW_IPA, "he", "HebrewIPAPhonemizer", COPYLEFT, "he", "0.0.4a142"),
+    _Backend(_P.TLTK, "th", "TLTKPhonemizer", COPYLEFT, "th", "0.0.4a142"),
+    _Backend(_P.G2PFA, "fa", "PersianPhonemizer", COPYLEFT, "fa", "0.0.3a12"),
+    _Backend(_P.VIPHONEME, "vi", "VIPhonemePhonemizer", NONFREE, "vi", "0.0.3a12"),
+    _Backend(_P.ORTHOGRAPHY2IPA, "o2ipa", "Orthography2IPAPhonemizer", _BASE, "o2i", "0.0.3a12"),
+    _Backend(_P.AFRICA_G2P, "africa", "AfricaG2PPhonemizer", NONFREE, "africa", "0.0.4a14"),
+    _Backend(_P.MATOUB_KAB, "ber", "MatoubKabylePhonemizer", _BASE, None, "0.0.4a32"),
+    _Backend(_P.GHANA_G2P, "ghana", "GhanaG2PPhonemizer", NONFREE, "ghana", "0.0.4a30"),
+    _Backend(_P.OPENJTALK, "ja", "OpenJTalkPhonemizer", _BASE, "ja-phonemizers", "0.0.3a12"),
+    _Backend(_P.CUTLET, "ja", "CutletPhonemizer", _BASE, "ja-phonemizers", "0.0.3a12"),
+    _Backend(_P.PYKAKASI, "ja", "PyKakasiPhonemizer", COPYLEFT, "ja-phonemizers", "0.0.3a12"),
+    _Backend(_P.OPENJTALK_PROSODY, "ja_prosody", "OpenJTalkProsodyPhonemizer", COPYLEFT, "ja-phonemizers", "0.0.4a142"),
+    _Backend(_P.G2PK, "ko", "G2PKPhonemizer", COPYLEFT, "ko", "0.0.3a12"),
+    _Backend(_P.KOG2PK, "ko", "KoG2PPhonemizer", COPYLEFT, "ko", "0.0.3a12"),
+    _Backend(_P.JIEBA, "zh", "JiebaPhonemizer", _BASE, "zh-phonemizers", "0.0.3a12"),
+    _Backend(_P.F5TTS_CHAR, "f5tts", "F5TTSCharPhonemizer", _BASE, None, "0.0.4a110"),
+    _Backend(_P.F5TTS_PINYIN, "f5tts", "F5TTSPinyinPhonemizer", _BASE, "zh-phonemizers", "0.0.4a110"),
+    _Backend(_P.G2PC, "zh", "G2pCPhonemizer", _BASE, "zh-phonemizers", "0.0.3a12"),
+    _Backend(_P.G2PM, "zh", "G2pMPhonemizer", _BASE, "zh-phonemizers", "0.0.3a12"),
+    _Backend(_P.G2PW, "g2pw", "G2PWPhonemizer", _BASE, "zh-phonemizers", "0.0.4a103"),
+    _Backend(_P.PYPINYIN, "zh", "PypinyinPhonemizer", _BASE, "zh-phonemizers", "0.0.3a12"),
+    _Backend(_P.XPINYIN, "zh", "XpinyinPhonemizer", _BASE, "zh-phonemizers", "0.0.3a12"),
+    _Backend(_P.MANTOQ, "ar", "MantoqPhonemizer", NONFREE, "ar-phonemizers", "0.0.3a12"),
+    _Backend(_P.HALABI, "ar", "HalabiPhonemizer", NONFREE, "ar-phonemizers", "0.0.4a19"),
+    _Backend(_P.IQRA, "ar", "IqraPhonemizer", NONFREE, "ar-phonemizers", "0.0.4a19"),
+    _Backend(_P.ARBTOK, "ar", "ArbtokPhonemizer", _BASE, "ar-phonemizers", "0.0.3a12"),
+    _Backend(_P.SHAMI, "shami", "ShamiPhonemizer", _BASE, "shami", "0.0.3a12"),
+    _Backend(_P.VOSK, "ru", "VoskPhonemizer", _BASE, "phonemizers", "0.0.4a10"),
+    _Backend(_P.TINYVOCA_RU, "tinyvoca_ru", "TinyVocaRuPhonemizer", _BASE, "stress", "0.0.4a197"),
+)
+
 # member -> (module, class, extra)
 PHONEMIZER_REGISTRY: Dict[Phonemizer, Tuple[str, str, Optional[str]]] = {
-    _P.UNICODE: (f"{_BASE}.base", "UnicodeCodepointPhonemizer", None),
-    _P.GRAPHEMES: (f"{_BASE}.base", "GraphemePhonemizer", None),
-    _P.ESPEAK: (f"{COPYLEFT}.mul", "EspeakPhonemizer", "espeak"),
-    _P.ESPEAK_LT_ACCENT: (f"{COPYLEFT}.lt", "EspeakLithuanianAccentPhonemizer", "espeak"),
-    _P.PAWP: (f"{COPYLEFT}.pawp", "PawpPhonemizer", "espeak"),
-    _P.TINY_VANYA: (f"{COPYLEFT}.tiny_vanya", "TinyVanyaPhonemizer", "espeak"),
-    _P.GRUUT: (f"{_BASE}.mul", "GruutPhonemizer", "gruut"),
-    _P.GORUUT: (f"{_BASE}.mul", "GoruutPhonemizer", "goruut"),
-    _P.EPITRAN: (f"{_BASE}.mul", "EpitranPhonemizer", "epitran"),
-    _P.TRANSPHONE: (f"{COPYLEFT}.mul", "TransphonePhonemizer", "transphone"),
-    _P.PHONETISAURUS: (f"{_BASE}.mul", "PhonetisaurusPhonemizer", "phonetisaurus"),
-    _P.BYT5: (f"{_BASE}.mul", "ByT5Phonemizer", "byt5"),
-    _P.CHARSIU: (f"{_BASE}.mul", "CharsiuPhonemizer", "byt5"),
-    _P.MISAKI: (f"{COPYLEFT}.mul", "MisakiPhonemizer", "misaki"),
-    _P.MISAKI_EN: (f"{COPYLEFT}.mul", "MisakiEnPhonemizer", "misaki"),
-    _P.MISAKI_JA: (f"{COPYLEFT}.mul", "MisakiJaPhonemizer", "misaki"),
-    _P.MISAKI_ZH: (f"{COPYLEFT}.mul", "MisakiZhPhonemizer", "misaki"),
-    _P.MISAKI_KO: (f"{COPYLEFT}.mul", "MisakiKoPhonemizer", "misaki"),
-    _P.MISAKI_VI: (f"{COPYLEFT}.mul", "MisakiViPhonemizer", "misaki"),
-    _P.DEEPPHONEMIZER: (f"{_BASE}.en", "DeepPhonemizer", "en-phonemizers"),
-    _P.OPENPHONEMIZER: (f"{_BASE}.en", "OpenPhonemizer", "en-phonemizers"),
-    _P.G2PEN: (f"{_BASE}.en", "G2PEnPhonemizer", "en-phonemizers"),
-    _P.DIZIONE: (f"{_BASE}.dizione", "DizionePhonemizer", "en-phonemizers"),
-    _P.LEOKANI: (f"{_BASE}.leokani", "LeokaniPhonemizer", "en-phonemizers"),
-    _P.NEMO_IPA: (f"{_BASE}.nemo_ipa", "NemoIpaPhonemizer", "en-phonemizers"),
-    _P.KOLOKWA: (f"{_BASE}.lir", "KolokwaPhonemizer", "lir"),
-    _P.TUGAPHONE: (f"{_BASE}.pt", "TugaphonePhonemizer", "pt-phonemizers"),
-    _P.BARRANQUENHO: (f"{_BASE}.pt", "BarranquenhoPhonemizer", "o2i"),
-    _P.MIRANDESE: (f"{_BASE}.mwl", "MirandesePhonemizer", "o2i"),
-    _P.COTOVIA: (f"{COPYLEFT}.gl", "CotoviaPhonemizer", "gl"),
-    _P.AHOTTS: (f"{COPYLEFT}.eu", "AhoTTSPhonemizer", "eu"),
-    _P.EUSKAPHONE: (f"{_BASE}.eu", "EuskaphonePhonemizer", "eu"),
-    _P.PHONIKUD: (f"{_BASE}.he", "PhonikudPhonemizer", "he"),
-    _P.HEBREW_IPA: (f"{COPYLEFT}.he", "HebrewIPAPhonemizer", "he"),
-    _P.TLTK: (f"{COPYLEFT}.th", "TLTKPhonemizer", "th"),
-    _P.G2PFA: (f"{COPYLEFT}.fa", "PersianPhonemizer", "fa"),
-    _P.VIPHONEME: (f"{NONFREE}.vi", "VIPhonemePhonemizer", "vi"),
-    _P.ORTHOGRAPHY2IPA: (f"{_BASE}.o2ipa", "Orthography2IPAPhonemizer", "o2i"),
-    _P.AFRICA_G2P: (f"{NONFREE}.africa", "AfricaG2PPhonemizer", "africa"),
-    _P.MATOUB_KAB: (f"{_BASE}.ber", "MatoubKabylePhonemizer", None),
-    _P.GHANA_G2P: (f"{NONFREE}.ghana", "GhanaG2PPhonemizer", "ghana"),
-    _P.OPENJTALK: (f"{_BASE}.ja", "OpenJTalkPhonemizer", "ja-phonemizers"),
-    _P.CUTLET: (f"{_BASE}.ja", "CutletPhonemizer", "ja-phonemizers"),
-    _P.PYKAKASI: (f"{COPYLEFT}.ja", "PyKakasiPhonemizer", "ja-phonemizers"),
-    _P.OPENJTALK_PROSODY: (f"{COPYLEFT}.ja_prosody", "OpenJTalkProsodyPhonemizer", "ja-phonemizers"),
-    _P.G2PK: (f"{COPYLEFT}.ko", "G2PKPhonemizer", "ko"),
-    _P.KOG2PK: (f"{COPYLEFT}.ko", "KoG2PPhonemizer", "ko"),
-    _P.JIEBA: (f"{_BASE}.zh", "JiebaPhonemizer", "zh-phonemizers"),
-    _P.F5TTS_CHAR: (f"{_BASE}.f5tts", "F5TTSCharPhonemizer", None),
-    _P.F5TTS_PINYIN: (f"{_BASE}.f5tts", "F5TTSPinyinPhonemizer", "zh-phonemizers"),
-    _P.G2PC: (f"{_BASE}.zh", "G2pCPhonemizer", "zh-phonemizers"),
-    _P.G2PM: (f"{_BASE}.zh", "G2pMPhonemizer", "zh-phonemizers"),
-    _P.G2PW: (f"{_BASE}.g2pw", "G2PWPhonemizer", "zh-phonemizers"),
-    _P.PYPINYIN: (f"{_BASE}.zh", "PypinyinPhonemizer", "zh-phonemizers"),
-    _P.XPINYIN: (f"{_BASE}.zh", "XpinyinPhonemizer", "zh-phonemizers"),
-    _P.MANTOQ: (f"{NONFREE}.ar", "MantoqPhonemizer", "ar-phonemizers"),
-    _P.HALABI: (f"{NONFREE}.ar", "HalabiPhonemizer", "ar-phonemizers"),
-    _P.IQRA: (f"{NONFREE}.ar", "IqraPhonemizer", "ar-phonemizers"),
-    _P.ARBTOK: (f"{_BASE}.ar", "ArbtokPhonemizer", "ar-phonemizers"),
-    _P.SHAMI: (f"{_BASE}.shami", "ShamiPhonemizer", "shami"),
-    _P.VOSK: (f"{_BASE}.ru", "VoskPhonemizer", "phonemizers"),
-    _P.TINYVOCA_RU: (f"{_BASE}.tinyvoca_ru", "TinyVocaRuPhonemizer", "stress"),
-}
+    row.member: (f"{row.package}.{row.module}", row.cls, row.extra) for row in _BACKENDS}
+
+PHONEMIZER_SINCE: Dict[Phonemizer, str] = {row.member: row.since for row in _BACKENDS}
 
 
 def get_phonemizer_class(phonemizer: Phonemizer):

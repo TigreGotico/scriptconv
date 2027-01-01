@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: the notation converters, the errors= policy and the NOTATION_INFO fidelity flags
-source: scriptconv/notation.py
+source: scriptconv/notation/
 generated: no
 verify: python scripts/check_doc_page.py docs/notation.md
 see: docs/graph.md for routing between notations

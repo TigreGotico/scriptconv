@@ -10,8 +10,9 @@ readme = "README.md"
 license = "Apache-2.0 AND MIT AND LicenseRef-CMUdict"
 license-files = [
     "LICENSE",
+    "NOTICE",
     "scriptconv/data/LICENSE.cangjie5",
-    "scriptconv/phonemizers/_thirdparty/LICENSE.f5tts",
+    "scriptconv/phonemizers/f5tts/LICENSE",
     "scriptconv/phonemizers/_thirdparty/LICENSE.hangul_to_ipa",
     "scriptconv/phonemizers/_thirdparty/dizione/LICENSE",
     "scriptconv/phonemizers/_thirdparty/dizione/built/LICENSE.cmudict",
@@ -97,6 +98,7 @@ include = ["scriptconv*"]
 [tool.setuptools.package-data]
 scriptconv = ["py.typed"]
 "scriptconv.data" = ["*.tsv.gz"]
+"scriptconv.phonemizers.f5tts" = ["UPSTREAM.md"]
 "scriptconv.phonemizers._thirdparty" = ["ko_tables/*.csv", "ko_tables/*.tsv"]
 "scriptconv.phonemizers._thirdparty.g2pw" = ["*.json", "*.txt"]
 "scriptconv.phonemizers._thirdparty.dizione" = ["data/*.txt", "built/*", "UPSTREAM.md"]

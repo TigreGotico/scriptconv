@@ -11,7 +11,7 @@ token that the vocabulary lacks. Two text functions exist upstream:
   hanzi into a pinyin syllable and keeps every other character.
   F5-TTS v1 Base and the fine-tunes that run its inference code read these
   tokens. :class:`F5TTSPinyinPhonemizer` gives them, from the port in
-  :mod:`scriptconv.phonemizers._thirdparty.f5tts`.
+  :mod:`scriptconv.phonemizers.f5tts.pinyin_tokens`.
 - SWivid/Habibi-TTS at commit 9274498 and silma-ai/silma-tts at commit
   2816b5a pass the text string as it is (``infer_batch_process`` in
   ``src/habibi_tts/infer/utils_infer.py`` and
@@ -100,5 +100,5 @@ class F5TTSPinyinPhonemizer(F5TTSCharPhonemizer):
         super().__init__(alphabet)
 
     def text_tokens(self, text: str) -> List[str]:
-        from scriptconv.phonemizers._thirdparty.f5tts import convert_char_to_pinyin
+        from scriptconv.phonemizers.f5tts.pinyin_tokens import convert_char_to_pinyin
         return convert_char_to_pinyin(text)

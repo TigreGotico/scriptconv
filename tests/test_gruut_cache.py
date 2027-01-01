@@ -24,7 +24,7 @@ def gruut():
     processor.get_settings.return_value.lookup_phonemes = None
     fake = MagicMock()
     fake.TextProcessor.return_value = processor
-    with patch.dict(sys.modules, {"gruut": fake}), patch.object(mul, "_GRUUT", mul._GruutProcessors()):
+    with patch.dict(sys.modules, {"gruut": fake}), patch.object(mul.gruut, "_GRUUT", mul._GruutProcessors()):
         yield fake
 
 
@@ -33,12 +33,12 @@ def test_a_second_call_reuses_the_loaded_processor(gruut):
     assert phonemizer.phonemize_string("hi?", "en") == "haɪ ?"
     assert phonemizer.phonemize_string("hi?", "en") == "haɪ ?"
     assert gruut.TextProcessor.call_count == 1
-    assert list(mul._GRUUT.processors) == ["en"]
+    assert list(mul.gruut._GRUUT.processors) == ["en"]
 
 
 def test_a_replaced_cache_loads_a_fresh_processor(gruut):
     GruutPhonemizer().phonemize_string("hi?", "en")
-    with patch.object(mul, "_GRUUT", mul._GruutProcessors()):
+    with patch.object(mul.gruut, "_GRUUT", mul._GruutProcessors()):
         GruutPhonemizer().phonemize_string("hi?", "en")
     assert gruut.TextProcessor.call_count == 2
 
@@ -48,7 +48,7 @@ def test_each_language_has_its_own_processor(gruut):
     phonemizer.phonemize_string("hi?", "en")
     phonemizer.phonemize_string("hi?", "fr")
     assert gruut.TextProcessor.call_count == 2
-    assert sorted(mul._GRUUT.processors) == ["en", "fr"]
+    assert sorted(mul.gruut._GRUUT.processors) == ["en", "fr"]
 
 
 def test_the_cached_lookup_copies_its_pronunciations(gruut):

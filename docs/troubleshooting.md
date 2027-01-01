@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: the errors that a user of the phonemizers and the frontend meets, the exact message of each, and what to do
-source: scriptconv/phonemizers/base.py (the error classes, match_lang), registry.py, en.py, g2pw.py, scriptconv/diacritics.py, scriptconv/frontend.py (_stage, _check_read)
+source: scriptconv/phonemizers/errors.py (the error classes), scriptconv/phonemizers/base.py (match_lang), builtin.py, registry.py, en.py, g2pw.py, scriptconv/diacritics.py, scriptconv/frontend.py (_stage, _check_read)
 generated: no
 verify: python scripts/check_doc_page.py docs/troubleshooting.md
 see: docs/offline.md, docs/backends.md, docs/frontend.md

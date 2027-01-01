@@ -16,6 +16,6 @@ def test_use_cuda_is_removed(cls):
         open(model, "wb").close()
         with open(tok, "w") as f:
             json.dump({}, f)
-        with mock.patch("scriptconv.phonemizers.mul.make_session"):
+        with mock.patch("scriptconv.phonemizers.mul.byt5.make_session"):
             with pytest.raises(TypeError, match="use_cuda"):
                 cls(model=model, tokenizer_config=tok, use_cuda=True)

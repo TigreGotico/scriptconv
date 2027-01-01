@@ -38,7 +38,7 @@ part in this table:
 |---|---|---|
 | Cangjie5 code table | MIT | `scriptconv/data/LICENSE.cangjie5` |
 | stannam/hangul_to_ipa converter and tables | MIT | `scriptconv/phonemizers/_thirdparty/LICENSE.hangul_to_ipa` |
-| F5-TTS `convert_char_to_pinyin` | MIT | `scriptconv/phonemizers/_thirdparty/LICENSE.f5tts` |
+| F5-TTS `convert_char_to_pinyin` | MIT | `scriptconv/phonemizers/f5tts/LICENSE` |
 | Nakdimon character tables | MIT | `scriptconv/phonemizers/_thirdparty/nakdimon/LICENSE` |
 | g2pW converter and tables | Apache-2.0 | `scriptconv/phonemizers/_thirdparty/g2pw/LICENSE` |
 | Matoub-82M Kabyle rules | Apache-2.0 | `scriptconv/phonemizers/_vendored/matoub_kab/LICENSE.md` |

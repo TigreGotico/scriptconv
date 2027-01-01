@@ -76,10 +76,10 @@ import unicodedata
 from importlib import metadata
 from typing import Callable, Dict, Iterable, Iterator, List, Mapping, Optional, Sequence, Tuple
 
+from scriptconv.corrections import Corrections, corrected_segments, espeak_corrections
 from scriptconv.diacritics import _DIACRITIZER_PACKAGES, _diacritizer_family, diacritize
 from scriptconv.graph import ConversionGraph, Edge
 from scriptconv.phonemizers.base import (
-    clause_breaks,
     _CLAUSE_TOKENS,
     _HYPHENS,
     _PARAGRAPH_BREAK,
@@ -95,7 +95,9 @@ from scriptconv.phonemizers.base import (
     split_clauses,
 )
 from scriptconv.phonemizers.enums import Alphabet, Phonemizer
+from scriptconv.phonemizers.marks import clause_texts, paragraphs, with_gaps
 from scriptconv.phonemizers.registry import get_phonemizer, phonemizer_for_lang
+from scriptconv.phonemizers.segments import shifted_runs
 
 __all__ = ["Chunk", "Stages", "FrontendConfig", "Corrections", "TextFrontend", "spoken_normalizer",
            "espeak_corrections",
@@ -139,7 +141,6 @@ def _space_before_block(text):
 # The quotes and apostrophes that can open a word besides the categories of
 # opening and closing quotes (Pi, Pf).
 _OPENING_MARKS = frozenset("\"'\u2019\u2018\u201a\u201e\u00ab\u00bb\u2039\u203a\u00a1\u00bf")
-_SPACES = re.compile(r"\s*")
 # A text with none of these has nothing for the normaliser to leave unread.
 _UNREAD_CANDIDATE = re.compile(r"[\d%$€£¥°²³½+=<>@#&/§]")
 # The text after the closing marks that follow a block, up to the end of the next word.
@@ -165,52 +166,6 @@ def spoken_normalizer() -> Callable[[str, str], str]:
             "the spoken-form normaliser needs text2spoken — install with "
             "`pip install scriptconv[normalize]`") from e
     return normalize
-
-
-@dataclasses.dataclass(frozen=True)
-class Corrections:
-    """Corrections of what one engine misreads, around a backend that stays as its upstream is.
-
-    An engine can misread a word, a homograph or a liaison. The backend gives
-    the phonemes of the engine, as a voice learned them. So the corrections
-    are a step of the frontend, and a caller that sets none gets the engine's
-    own output. They must keep to the phoneme inventory of the engine.
-    """
-
-    respell: Optional[Callable[[str, str], str]] = None
-    """A ``(text, voice) -> str`` function. It spells the text so that the
-    engine reads it right. Only the engine sees the result:
-    :attr:`~scriptconv.phonemizers.base.Segment.text` keeps the text as staged.
-    *voice* is the name that the backend gives to the language."""
-    correct: Optional[Callable[[str, str, str], str]] = None
-    """A ``(text, phonemes, voice) -> str`` function, for what no spelling can
-    fix, such as a stress. *text* is the respelled text, and *phonemes* the
-    joined symbols of one segment, with its clause symbols. A spelling can
-    bring a sentence break, and *text* then covers more than *phonemes*, so do
-    not match the two word by word. It must return one
-    character per symbol. A segment with side streams, or with a symbol of
-    several characters, is not corrected."""
-    revision: Optional[str] = None
-    """What :meth:`TextFrontend.identity` names, such as ``package==1.0``.
-    ``None`` makes the revision of the frontend ``None``."""
-
-
-def espeak_corrections() -> Corrections:
-    """The corrections for the espeak backend, for :attr:`FrontendConfig.corrections`.
-
-    They come from ``scriptconv-copyleft``, because their word lists have a
-    copyleft licence.
-
-    Raises:
-        ImportError: If ``scriptconv-copyleft`` is not installed, or is a version without them.
-    """
-    try:
-        from scriptconv_copyleft import espeak_corrections as corrections
-    except ImportError as e:
-        raise ImportError("the espeak corrections need scriptconv-copyleft — install with "
-                          "`pip install scriptconv-copyleft`") from e
-    return Corrections(corrections.respell, corrections.correct,
-                       f"scriptconv-copyleft-corrections=={metadata.version('scriptconv-copyleft')}")
 
 
 class Chunk(str, enum.Enum):
@@ -321,44 +276,6 @@ def _sentence_tokenize(text: str) -> List[str]:
     return sentence_tokenize(text)
 
 
-def _with_gaps(text: str, chunks: List[str]) -> List[Tuple[str, str]]:
-    """*text* as ``(gap, chunk)`` pairs, for *chunks* found in order in *text*.
-
-    The gaps and chunks joined give *text* back.
-    """
-    pairs = []
-    start = 0
-    for chunk in chunks:
-        found = text.find(chunk, start)
-        pairs.append((text[start:found], chunk))
-        start = found + len(chunk)
-    if start < len(text):
-        pairs.append((text[start:], ""))
-    return pairs
-
-
-def _paragraphs(text: str) -> List[str]:
-    """*text* cut at its blank-line breaks."""
-    return _PARAGRAPH_BREAK.split(text)[::2]
-
-
-def _clauses(sentence: str) -> List[str]:
-    """*sentence* cut after each clause break of :func:`~scriptconv.phonemizers.base.split_clauses`.
-
-    Each clause keeps the marks that end it and the whitespace after them, so
-    the backend reads the break as it reads it inside the sentence: ``|``
-    and an ellipsis give no symbol, and the next clause starts at a word.
-    """
-    clauses = []
-    start = 0
-    for _, end in clause_breaks(sentence):
-        end = _SPACES.match(sentence, end).end()
-        clauses.append(sentence[start:end])
-        start = end
-    clauses.append(sentence[start:])
-    return clauses
-
-
 def _paragraph_sentences(text: str) -> List[List[str]]:
     """The sentences of each paragraph of *text*.
 
@@ -366,7 +283,7 @@ def _paragraph_sentences(text: str) -> List[List[str]]:
     sentence also where the sentence split sees none, as after a title or
     a ``!``.
     """
-    return [_sentence_tokenize(paragraph) for paragraph in _paragraphs(text) if paragraph.strip()]
+    return [_sentence_tokenize(paragraph) for paragraph in paragraphs(text) if paragraph.strip()]
 
 
 @dataclasses.dataclass
@@ -521,12 +438,6 @@ def _first_bounds(reads: List[Iterator[_Piece]], start: int) -> Optional[Tuple[S
     return None
 
 
-def _shifted(runs: Iterable[UnreadRun], by: int) -> Tuple[UnreadRun, ...]:
-    """*runs* moved by *by* characters, and the runs that start before 0 after the move dropped."""
-    return tuple(dataclasses.replace(run, start=run.start + by, end=run.end + by)
-                 for run in runs if run.start + by >= 0)
-
-
 def _join_bounded_sentences(segments: Iterable[Segment]) -> Iterator[Segment]:
     """*segments* with the bounded clauses of one sentence joined into one segment, lazily.
 
@@ -548,7 +459,7 @@ def _join_bounded_sentences(segments: Iterable[Segment]) -> Iterator[Segment]:
                              for name, values in held.streams.items()},
                     ends_sentence=segment.ends_sentence, ends_paragraph=segment.ends_paragraph,
                     text=" ".join(t for t in (held.text, segment.text) if t) or held.text,
-                    unread=held.unread + _shifted(segment.unread, len(held.text) + 1 if held.text else 0))
+                    unread=held.unread + shifted_runs(segment.unread, len(held.text) + 1 if held.text else 0))
                 if held.ends_sentence:
                     yield held
                     held = None
@@ -599,7 +510,7 @@ def _join(pieces: Iterable[_Piece], space: Segment) -> _Piece:
                 if parts and spaced:
                     parts.append(" ")
                     size += 1
-                runs.extend(_shifted(unread, size))
+                runs.extend(shifted_runs(unread, size))
                 parts.append(text)
                 size += len(text)
         joined.text = "".join(parts)
@@ -892,8 +803,8 @@ class TextFrontend:
         for each name in ``text2spoken.distributions(lang)``, text2spoken first,
         when the normaliser is :func:`spoken_normalizer` and normalisation is
         on, then ``;<diacritizer>==V`` when the frontend diacritizes with the
-        default model, then ``;<revision>`` of the corrections. It is ``None``, so a ``version`` difference shows, when
-        scriptconv cannot vouch for a stage: another normaliser, a casing, a
+        default model, then ``;<revision>`` of the corrections. It is
+        ``None``, so a ``version`` difference shows, when scriptconv cannot vouch for a stage: another normaliser, a casing, a
         diacritizer model, a diacritizer that is not installed, or corrections
         with no revision. ``corrections`` names the corrections in every case.
 
@@ -1051,7 +962,7 @@ class TextFrontend:
                         if piece.text.startswith(leading):
                             cut = piece.text
                             piece.text = cut[len(leading):].lstrip()
-                            piece.unread = _shifted(piece.unread, len(piece.text) - len(cut))
+                            piece.unread = shifted_runs(piece.unread, len(piece.text) - len(cut))
                     marks = ""
                     if not piece.phonemes:
                         continue
@@ -1184,7 +1095,7 @@ class TextFrontend:
     def _sentences(self, text: str, stages: Stages) -> List[List[str]]:
         """The sentences of each paragraph of *text*, as the backend cuts them (``split_sentences``)."""
         lang = self._backend_lang(stages.lang)
-        return [self.backend.split_sentences(paragraph, lang) for paragraph in _paragraphs(text) if paragraph.strip()]
+        return [self.backend.split_sentences(paragraph, lang) for paragraph in paragraphs(text) if paragraph.strip()]
 
     def _sentence_pieces(self, sentence: str, stages: Stages, clauses: bool, tokens: bool,
                          ends_paragraph: bool) -> Iterator[_Piece]:
@@ -1192,7 +1103,7 @@ class TextFrontend:
 
         *tokens* tells whether the backend appends clause symbols.
         """
-        texts = _clauses(sentence) if clauses else [sentence]
+        texts = clause_texts(sentence) if clauses else [sentence]
         # The text and runs of the clauses that gave no piece, which the next clause, or the last one, carries.
         carried, carried_runs = "", ()
         held: List[_Piece] = []
@@ -1208,7 +1119,7 @@ class TextFrontend:
             self._check_read(part, [p for piece in read for p in piece.phonemes], stages)
             if not read:
                 if unread:
-                    carried_runs += _shifted(unread, len(carried) + 1 if carried else 0)
+                    carried_runs += shifted_runs(unread, len(carried) + 1 if carried else 0)
                     carried = f"{carried} {part.strip()}" if carried else part.strip()
                 continue
             words_follow = clauses and any(c.isalnum() for c in "".join(texts[index + 1:]))
@@ -1216,7 +1127,7 @@ class TextFrontend:
                 piece.text = part.strip() if count == 1 else ""
                 piece.unread = unread if count == 1 else ()
                 if count == 1 and carried:
-                    piece.unread = carried_runs + _shifted(unread, len(carried) + 1)
+                    piece.unread = carried_runs + shifted_runs(unread, len(carried) + 1)
                     piece.text = f"{carried} {piece.text}"
                     carried, carried_runs = "", ()
                 piece.ends_in_token = tokens and piece.phonemes[-1] in _CLAUSE_TOKENS
@@ -1232,28 +1143,18 @@ class TextFrontend:
                 held = []
         if carried and held:
             first = held[0]
-            first.unread += _shifted(carried_runs, len(first.text) + 1)
+            first.unread += shifted_runs(carried_runs, len(first.text) + 1)
             first.text = f"{first.text} {carried}"
         yield from held
 
     def _corrected_segments(self, text: str, stages: Stages) -> Iterator[Segment]:
         """The backend's segments of *text*, with :attr:`FrontendConfig.corrections` before and after the engine."""
         lang = self._backend_lang(stages.lang)
-        corrections = self.config.corrections
-        if corrections is None:
-            yield from self._reader(stages).phonemize_segments(text, lang)
-            return
-        voice = self.backend.get_lang(lang)
-        if corrections.respell is not None:
-            text = self._stage("respell", stages, corrections.respell, text, voice)
-        for segment in self._reader(stages).phonemize_segments(text, lang):
-            if (corrections.correct is not None and not segment.streams
-                    and all(len(symbol) == 1 for symbol in segment.phonemes)):
-                read = "".join(segment.phonemes)
-                phonemes = self._stage("correct", stages, lambda read: corrections.correct(text, read, voice), read)
-                if phonemes != read:
-                    segment = dataclasses.replace(segment, phonemes=tuple(phonemes))
-            yield segment
+        read = functools.partial(self._reader(stages).phonemize_segments, lang=lang)
+        if self.config.corrections is None:
+            return read(text)
+        return corrected_segments(self.config.corrections, text, self.backend.get_lang(lang), read,
+                                  lambda name, function, value: self._stage(name, stages, function, value))
 
     def _whole_text_read(self, text: str, stages: Stages, clauses: bool) -> Iterator[_Piece]:
         """Steps 2 to 5 for a ``reads_whole_text`` backend, one piece per sentence, or per segment with *clauses*.
@@ -1324,16 +1225,16 @@ class TextFrontend:
         if chunk == Chunk.NONE:
             return [text]
         if chunk == Chunk.PARAGRAPH:
-            return _paragraphs(text)
+            return paragraphs(text)
         sentences = [sentence for paragraph in _paragraph_sentences(text) for sentence in paragraph]
         if chunk == Chunk.CLAUSE:
-            return [clause for sentence in sentences for clause in _clauses(sentence)]
+            return [clause for sentence in sentences for clause in clause_texts(sentence)]
         return sentences
 
     def _whole_text_pieces(self, text: str) -> List[str]:
         """*text* cut at its paragraph breaks when it is longer than :attr:`FrontendConfig.whole_text_limit`."""
         limit = self.config.whole_text_limit
-        return [text] if limit is None or len(text) <= limit else _paragraphs(text)
+        return [text] if limit is None or len(text) <= limit else paragraphs(text)
 
     def _add_block(self, piece: _Piece, parts: List[str], index: int, stages: Stages) -> None:
         """Append the symbols of the inline block at *index* of a split text to *piece*.
@@ -1496,7 +1397,7 @@ class TextFrontend:
         else:
             chunks = self._split(text, stages.chunk)
         return "".join(gap + (self._diacritize(chunk, stages, hooked=True) if chunk.strip() else chunk)
-                       for gap, chunk in _with_gaps(text, chunks))
+                       for gap, chunk in with_gaps(text, chunks))
 
     def _stage(self, name: str, stages: Stages, function: Callable[..., str],
                text: str, *args, **kwargs) -> str:

@@ -12,8 +12,11 @@ import unittest
 
 import o2i_lexicons
 import orthography2ipa
+import pytest
 
+from scriptconv.phonemizers.enums import Phonemizer
 from scriptconv.phonemizers.o2ipa import Orthography2IPAPhonemizer
+from scriptconv.phonemizers.registry import get_phonemizer
 
 STRESS = str.maketrans("", "", "ˈˌ")
 EXCEPTION = "berwick"
@@ -122,3 +125,11 @@ class TestPackagedLexicons(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_the_backend_takes_no_file_of_word_readings(tmp_path):
+    """Every word comes from the rules of orthography2ipa or from the packaged lexicons."""
+    readings = tmp_path / "pronunciation.json"
+    readings.write_text('{"language": "nl-NL", "lexicon": {"fiets": "ˈfiːts"}}', encoding="utf-8")
+    with pytest.raises(ValueError, match="cannot take model="):
+        get_phonemizer(Phonemizer.ORTHOGRAPHY2IPA, model=str(readings))

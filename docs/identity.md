@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: what identity(lang) returns, how the revision string is built, what changes it, and how to compare two identities
-source: scriptconv/phonemizers/base.py (PhonemizerIdentity, identity, _engine_revision), scriptconv/phonemizers/dizione.py, pt.py, mul.py, scriptconv/frontend.py (FRONTEND_VERSION, TextFrontend.identity)
+source: scriptconv/phonemizers/identity.py (PhonemizerIdentity, differs_from), scriptconv/phonemizers/base.py (identity, _engine_revision), scriptconv/phonemizers/builtin.py, scriptconv/phonemizers/dizione.py, pt.py, mul/, scriptconv/frontend.py (FRONTEND_VERSION, TextFrontend.identity)
 generated: no
 verify: python scripts/check_doc_page.py docs/identity.md
 see: docs/frontend.md, docs/phonemizers.md, docs/offline.md
