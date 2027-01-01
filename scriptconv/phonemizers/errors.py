@@ -30,7 +30,7 @@ class ModelUnavailableError(FrontendError):
 
 
 class MissingLanguageError(ValueError):
-    """No language reached :meth:`BasePhonemizer.match_lang`: the target was ``None``, ``""`` or ``"und"``.
+    """No language reached :meth:`~scriptconv.phonemizers.base.BasePhonemizer.match_lang`: the target was ``None``, ``""`` or ``"und"``.
 
     This is a defect of the caller, not a language the backend lacks.
     """

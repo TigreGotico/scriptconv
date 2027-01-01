@@ -19,9 +19,9 @@ import re
 import string
 import unicodedata
 from importlib import metadata
-from typing import (Callable, ClassVar, Container, Iterable, Iterator, List, Literal, Mapping, Optional, Sequence, Tuple,
-                    Union)
+from typing import Callable, ClassVar, Iterator, List, Mapping, Optional, Sequence, Tuple, Union
 
+# The other modules of the package hold these names; each one is importable from this module too.
 from scriptconv.phonemizers.engines import require_engine
 from scriptconv.phonemizers.enums import Alphabet
 from scriptconv.phonemizers.identity import PhonemizerIdentity

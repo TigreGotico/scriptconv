@@ -4,14 +4,12 @@ import re
 import unicodedata
 from typing import Callable, Iterable, List, Optional, Tuple
 
-
 # list of (substring, terminator, end_of_sentence) tuples.
 TextChunks = List[Tuple[str, str, bool]]
 # list of (phonemes, terminator, end_of_sentence) tuples.
 RawPhonemizedChunks = List[Tuple[str, str, bool]]
 
 PhonemizedChunks = list[list[str]]
-
 
 # Clause punctuation kept by ``keep_punctuation``, mapped to the symbol a voice
 # is trained on: the six clause types Piper appends after each espeak-ng clause
@@ -66,7 +64,7 @@ def join_sentences(sentences: Iterable[List[str]], keep_punctuation: bool = True
     space joins the next one directly; any other sentence takes one space
     before the next. No sentence starts with a space. This function does not
     see the text, so it adds the space even where the text writes none, as
-    after Chinese ``。``; :meth:`BasePhonemizer.phonemize_to_list` reads the
+    after Chinese ``。``; :meth:`~scriptconv.phonemizers.base.BasePhonemizer.phonemize_to_list` reads the
     text and does not. A phoneme written with a clause symbol's character,
     such as ``":"`` for vowel length, counts as that symbol here.
     """
@@ -162,7 +160,7 @@ def split_clauses(sentence: str) -> List[Tuple[str, Optional[str]]]:
 @functools.lru_cache(maxsize=64)
 def _chunk_splitter(delimiters: Tuple[str, ...]) -> "re.Pattern[str]":
     # ":" and ";" cut only before whitespace, so "16:30", "EU:n" and the Bengali
-    # "নি:সন্দেহে" stay whole; a ";" between two letters cuts in chunk_text
+    # "নি:সন্দেহে" stay whole; a ";" between two letters cuts in BasePhonemizer.chunk_text
     alternatives = []
     for delimiter in delimiters:
         escaped = re.escape(delimiter)

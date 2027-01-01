@@ -37,14 +37,14 @@ def letter_runs_outside(text: str, scripts: Container[str], reason: str = "backe
 class Segment:
     """One sentence or clause of a text that a backend reads whole.
 
-    :meth:`BasePhonemizer.phonemize_segments` yields these in reading order.
+    :meth:`~scriptconv.phonemizers.base.BasePhonemizer.phonemize_segments` yields these in reading order.
     """
 
     phonemes: Tuple[str, ...]
-    """The output symbols, as :meth:`BasePhonemizer.phonemize_lazy` yields them."""
+    """The output symbols, as :meth:`~scriptconv.phonemizers.base.BasePhonemizer.phonemize_lazy` yields them."""
     mark: Optional[str] = None
     """The clause symbol that ends the segment, a value of
-    :data:`CLAUSE_PUNCTUATION`, or ``None``. The frontend appends it when it
+    :data:`~scriptconv.phonemizers.marks.CLAUSE_PUNCTUATION`, or ``None``. The frontend appends it when it
     keeps punctuation, except to a bounded segment, which holds its marks
     among its own symbols."""
     ends_sentence: bool = True
@@ -57,7 +57,7 @@ class Segment:
     """Whether :attr:`phonemes` starts with the backend's start symbol and ends
     with its end symbol, as ``<bos>`` and ``<eos>``. Where the frontend joins
     two bounded segments, the inner end and start symbols go with their stream
-    values, and a segment with no mark takes :meth:`~BasePhonemizer.word_break`."""
+    values, and a segment with no mark takes :meth:`~scriptconv.phonemizers.base.BasePhonemizer.word_break`."""
     text: Optional[str] = None
     """The text the backend read for the segment, after the frontend's text
     stages and without an appended clause mark; ``None`` when the backend cannot say."""
