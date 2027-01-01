@@ -237,7 +237,7 @@ def _notation_edges():
                       {"errors": "replace", "unknown": ""})]
     yield "x-sampa edges", [call(notation.ipa_to_xsampa, text) for text in (
         "ŋ\u030a a\u030a a\u0325\u030a ɡ̊", "a\u030d x\u035c", "_\\", "n̥̍", "tʰ͡sʼ", "˥˩")] + [
-        call(notation.xsampa_to_ipa, text) for text in ("_j\\ a_1 _` t` r\\`", "_?\\ <HTH>")]
+        call(notation.xsampa_to_ipa, text) for text in ("_j\\ a_1 _` t` r\\`", "_?\\ <HTH>", "a_6")]
     yield "halabi edges", [call(notation.halabi_to_ipa, tokens, **extra)
                            for tokens in ("b_dbl__dbl_ a_dbl_ _sil__+__eos__pad_ < . §", ["_dbl_"], ["<", "QQ"], "")
                            for extra in ({}, {"errors": "ignore"}, {"errors": "replace"})] + [
