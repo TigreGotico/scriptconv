@@ -235,15 +235,20 @@ class GruutPhonemizer(BasePhonemizer):
             # Cache the processor only once its lookup copies: a processor
             # stored before a failed get_settings would leak on the next call.
             processor = TextProcessor(default_lang=lang)
-            settings = processor.get_settings(lang)
+            hint = f"did you install gruut[{lang}] ?"
+            try:
+                settings = processor.get_settings(lang)
+            except KeyError as error:  # gruut's Catalan settings fail this way without a lexicon
+                raise RuntimeError(hint) from error
+            # gruut leaves both unset when it finds no language data
+            if settings.lookup_phonemes is None and settings.guess_phonemes is None:
+                raise RuntimeError(hint)
             if settings.lookup_phonemes is not None:
                 settings.lookup_phonemes = _CopyingLookup(settings.lookup_phonemes)
             processors[lang] = processor
         graph, root = processor(text, lang=lang)
         for sentence in processor.sentences(graph, root):
             sent_phonemes = [w.phonemes for w in sentence if w.phonemes]
-            if sentence and not sent_phonemes:
-                raise RuntimeError(f"did you install gruut[{lang}] ?")
             if not sent_phonemes:
                 continue
             if sentence.text.endswith("?"):
