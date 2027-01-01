@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: which backends and stages download a model, where each file goes, how to fetch it before a run offline, and what each one raises when no copy exists
-source: scriptconv/diacritics.py (_default_phonikud_model, _nakdimon_model), scriptconv/phonemizers/g2pw.py (_hub_file), leokani.py, nemo_ipa.py, lir.py, en.py, mul.py
+source: scriptconv/diacritics.py (_default_phonikud_model, _nakdimon_model), scriptconv/phonemizers/g2pw.py (_hub_file), leokani.py, nemo_ipa.py, lir.py, en.py, mul/
 generated: no
 verify: python scripts/check_doc_page.py docs/offline.md
 see: docs/backends.md, docs/diacritics.md, docs/troubleshooting.md
@@ -25,7 +25,7 @@ get_phonemizer(Phonemizer.KOLOKWA)"
 ```
 
 ```text
-scriptconv.phonemizers.base.ModelUnavailableError: TigreGotico/kolokwa-g2p-onnx/model.onnx at revision 3729a707e532ba2929c884288bacf5d5d76f7316 is not in the Hugging Face cache with sha256 bf93add9810693828f06485a7f898964bfeb6734e7474935525504a54555b81a and cannot be downloaded: An error happened while trying to locate the file on the Hub and we cannot find the requested files in the local cache. Please check your connection and try again or make sure your Internet connection is on.
+scriptconv.phonemizers.errors.ModelUnavailableError: TigreGotico/kolokwa-g2p-onnx/model.onnx at revision 3729a707e532ba2929c884288bacf5d5d76f7316 is not in the Hugging Face cache with sha256 bf93add9810693828f06485a7f898964bfeb6734e7474935525504a54555b81a and cannot be downloaded: An error happened while trying to locate the file on the Hub and we cannot find the requested files in the local cache. Please check your connection and try again or make sure your Internet connection is on.
 ```
 
 The same command with the cache filled gives a working backend. The

@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: the backends that read any language or many languages: the character backends, the engine wrappers, the data-driven backends and the models that need a local path
-source: scriptconv/phonemizers/base.py, mul.py, goruut wrapper in scriptconv_copyleft, o2ipa.py, registry.py
+source: scriptconv/phonemizers/builtin.py, mul/, goruut wrapper in scriptconv_copyleft, o2ipa.py, registry.py
 generated: yes for the table between the family markers, by scripts/backend_table.py. Edit the registry or the family map and run the script, not the output
 verify: python scripts/backend_table.py --check && python scripts/check_doc_page.py docs/backends-multilingual.md
 see: docs/backends.md, docs/phonemizers.md, docs/offline.md

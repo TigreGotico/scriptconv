@@ -1,5 +1,147 @@
 # Changelog
 
+## [0.0.4a253](https://github.com/TigreGotico/scriptconv/tree/0.0.4a253) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a252...0.0.4a253)
+
+**Merged pull requests:**
+
+- refactor: mul.py is a package with one module for each engine [\#655](https://github.com/TigreGotico/scriptconv/pull/655) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.4a252](https://github.com/TigreGotico/scriptconv/tree/0.0.4a252) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a251...0.0.4a252)
+
+**Merged pull requests:**
+
+- refactor: the F5-TTS unit is an engine package [\#653](https://github.com/TigreGotico/scriptconv/pull/653) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.4a251](https://github.com/TigreGotico/scriptconv/tree/0.0.4a251) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a250...0.0.4a251)
+
+**Merged pull requests:**
+
+- test: pin the ids of Notation, Alphabet and REPRESENTATIONS and their overlap [\#645](https://github.com/TigreGotico/scriptconv/pull/645) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.4a250](https://github.com/TigreGotico/scriptconv/tree/0.0.4a250) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a249...0.0.4a250)
+
+**Merged pull requests:**
+
+- refactor: the registry holds one row for each backend [\#640](https://github.com/TigreGotico/scriptconv/pull/640) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.4a249](https://github.com/TigreGotico/scriptconv/tree/0.0.4a249) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a248...0.0.4a249)
+
+**Merged pull requests:**
+
+- fix: UnknownSymbolError loads from a pickle [\#646](https://github.com/TigreGotico/scriptconv/pull/646) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.4a248](https://github.com/TigreGotico/scriptconv/tree/0.0.4a248) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a247...0.0.4a248)
+
+## [0.0.4a247](https://github.com/TigreGotico/scriptconv/tree/0.0.4a247) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a246...0.0.4a247)
+
+**Merged pull requests:**
+
+- test: the code points where the two mark tables differ [\#641](https://github.com/TigreGotico/scriptconv/pull/641) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- refactor: base.py keeps only the base class [\#634](https://github.com/TigreGotico/scriptconv/pull/634) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.4a246](https://github.com/TigreGotico/scriptconv/tree/0.0.4a246) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a245...0.0.4a246)
+
+**Merged pull requests:**
+
+- chore: a NOTICE file names each copied unit, and the licence test reads it [\#631](https://github.com/TigreGotico/scriptconv/pull/631) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.4a245](https://github.com/TigreGotico/scriptconv/tree/0.0.4a245) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a244...0.0.4a245)
+
+**Merged pull requests:**
+
+- refactor: one module for each notation [\#633](https://github.com/TigreGotico/scriptconv/pull/633) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.4a244](https://github.com/TigreGotico/scriptconv/tree/0.0.4a244) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a243...0.0.4a244)
+
+**Merged pull requests:**
+
+- fix\(gruut\): a clause with no readable word gives no phonemes [\#627](https://github.com/TigreGotico/scriptconv/pull/627) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.4a243](https://github.com/TigreGotico/scriptconv/tree/0.0.4a243) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a242...0.0.4a243)
+
+**Merged pull requests:**
+
+- test: the size guard names the file of a syntax error [\#630](https://github.com/TigreGotico/scriptconv/pull/630) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.4a242](https://github.com/TigreGotico/scriptconv/tree/0.0.4a242) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a241...0.0.4a242)
+
+**Merged pull requests:**
+
+- test: a differential harness records what the text pipeline gives [\#625](https://github.com/TigreGotico/scriptconv/pull/625) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.4a241](https://github.com/TigreGotico/scriptconv/tree/0.0.4a241) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a240...0.0.4a241)
+
+**Merged pull requests:**
+
+- test: pin the public API [\#620](https://github.com/TigreGotico/scriptconv/pull/620) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.4a240](https://github.com/TigreGotico/scriptconv/tree/0.0.4a240) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a239...0.0.4a240)
+
+**Merged pull requests:**
+
+- test: pin the sister packages' imports from scriptconv [\#619](https://github.com/TigreGotico/scriptconv/pull/619) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.4a239](https://github.com/TigreGotico/scriptconv/tree/0.0.4a239) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a238...0.0.4a239)
+
+**Merged pull requests:**
+
+- test: limit the size of each module and function [\#618](https://github.com/TigreGotico/scriptconv/pull/618) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.4a238](https://github.com/TigreGotico/scriptconv/tree/0.0.4a238) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a237...0.0.4a238)
+
+**Merged pull requests:**
+
+- fix\(phonemizers\): keep the final mark before a closing quote that stands after a space [\#617](https://github.com/TigreGotico/scriptconv/pull/617) ([goldyfruit](https://github.com/goldyfruit))
+- ci: publish the alpha after the merge of a fork pull request [\#616](https://github.com/TigreGotico/scriptconv/pull/616) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.4a237](https://github.com/TigreGotico/scriptconv/tree/0.0.4a237) (2026-12-30)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a236...0.0.4a237)
+
+**Merged pull requests:**
+
+- fix\(phonemizers\): the orthography2ipa backend takes no word readings file [\#611](https://github.com/TigreGotico/scriptconv/pull/611) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.4a236](https://github.com/TigreGotico/scriptconv/tree/0.0.4a236) (2026-12-29)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a235...0.0.4a236)
+
+**Merged pull requests:**
+
+- feat\(phonemizers\): the orthography2ipa backend reads a word readings file [\#609](https://github.com/TigreGotico/scriptconv/pull/609) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a235](https://github.com/TigreGotico/scriptconv/tree/0.0.4a235) (2026-12-29)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a234...0.0.4a235)
@@ -242,26 +384,13 @@
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a203...0.0.4a204)
 
-**Merged pull requests:**
-
-- refactor: remove duplicate backend methods and dead names [\#532](https://github.com/TigreGotico/scriptconv/pull/532) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.4a203](https://github.com/TigreGotico/scriptconv/tree/0.0.4a203) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a202...0.0.4a203)
 
-**Merged pull requests:**
-
-- feat: join the bounded clauses of a sentence in TextFrontend.segments [\#531](https://github.com/TigreGotico/scriptconv/pull/531) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.4a202](https://github.com/TigreGotico/scriptconv/tree/0.0.4a202) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a201...0.0.4a202)
-
-**Merged pull requests:**
-
-- fix: dizione revision covers a custom data directory; docs stop claiming a code hash [\#529](https://github.com/TigreGotico/scriptconv/pull/529) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: Greek ; and a joiner before a clause mark end the clause [\#528](https://github.com/TigreGotico/scriptconv/pull/528) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a201](https://github.com/TigreGotico/scriptconv/tree/0.0.4a201) (2026-12-02)
 
@@ -271,90 +400,45 @@
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a199...0.0.4a200)
 
-**Merged pull requests:**
-
-- fix: dizione revision names the active override table [\#525](https://github.com/TigreGotico/scriptconv/pull/525) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: a clause mark between two letters ends a clause [\#524](https://github.com/TigreGotico/scriptconv/pull/524) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.4a199](https://github.com/TigreGotico/scriptconv/tree/0.0.4a199) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a198...0.0.4a199)
-
-**Merged pull requests:**
-
-- fix: give bifonia a pt primary subtag for por tags [\#526](https://github.com/TigreGotico/scriptconv/pull/526) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a198](https://github.com/TigreGotico/scriptconv/tree/0.0.4a198) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a197...0.0.4a198)
 
-**Merged pull requests:**
-
-- feat: tiny\_vanya registry row for the Tiny Vanya Russian frontend [\#522](https://github.com/TigreGotico/scriptconv/pull/522) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.4a197](https://github.com/TigreGotico/scriptconv/tree/0.0.4a197) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a196...0.0.4a197)
-
-**Merged pull requests:**
-
-- feat: tinyvoca\_ru phonemizer for the tiny-voca-ru voice [\#511](https://github.com/TigreGotico/scriptconv/pull/511) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a196](https://github.com/TigreGotico/scriptconv/tree/0.0.4a196) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a195...0.0.4a196)
 
-**Merged pull requests:**
-
-- feat: accepted hooks for normalize and diacritize [\#518](https://github.com/TigreGotico/scriptconv/pull/518) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.4a195](https://github.com/TigreGotico/scriptconv/tree/0.0.4a195) (2026-11-30)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a194...0.0.4a195)
-
-**Merged pull requests:**
-
-- test: require scriptconv-copyleft 0.5.0a1 and run the pawp tests without a skip [\#516](https://github.com/TigreGotico/scriptconv/pull/516) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a194](https://github.com/TigreGotico/scriptconv/tree/0.0.4a194) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a193...0.0.4a194)
 
-**Merged pull requests:**
-
-- fix: map kab, rif and zgh in lang\_to\_script [\#512](https://github.com/TigreGotico/scriptconv/pull/512) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.4a193](https://github.com/TigreGotico/scriptconv/tree/0.0.4a193) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a192...0.0.4a193)
-
-**Merged pull requests:**
-
-- feat: pawp registry row for the PAWP-TTS frontend [\#510](https://github.com/TigreGotico/scriptconv/pull/510) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a192](https://github.com/TigreGotico/scriptconv/tree/0.0.4a192) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a191...0.0.4a192)
 
-**Merged pull requests:**
-
-- docs: add the agent hint after the README title [\#507](https://github.com/TigreGotico/scriptconv/pull/507) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.4a191](https://github.com/TigreGotico/scriptconv/tree/0.0.4a191) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a190...0.0.4a191)
 
-**Merged pull requests:**
-
-- ci: add docs standard check [\#505](https://github.com/TigreGotico/scriptconv/pull/505) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.4a190](https://github.com/TigreGotico/scriptconv/tree/0.0.4a190) (2026-11-27)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a189...0.0.4a190)
-
-**Merged pull requests:**
-
-- fix: frontend revision names every text2spoken distribution [\#503](https://github.com/TigreGotico/scriptconv/pull/503) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a189](https://github.com/TigreGotico/scriptconv/tree/0.0.4a189) (2026-11-27)
 
@@ -368,19 +452,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a186...0.0.4a187)
 
-**Merged pull requests:**
-
-- perf: compile the chunk splitter once per delimiter set [\#499](https://github.com/TigreGotico/scriptconv/pull/499) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- refactor: rename OpenJTaklPhonemizer to OpenJTalkPhonemizer [\#498](https://github.com/TigreGotico/scriptconv/pull/498) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- docs: shorten the README to a quickstart and a link table [\#497](https://github.com/TigreGotico/scriptconv/pull/497) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.4a186](https://github.com/TigreGotico/scriptconv/tree/0.0.4a186) (2026-11-27)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a185...0.0.4a186)
-
-**Merged pull requests:**
-
-- docs: leader-language table generated from the registry [\#493](https://github.com/TigreGotico/scriptconv/pull/493) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a185](https://github.com/TigreGotico/scriptconv/tree/0.0.4a185) (2026-11-26)
 

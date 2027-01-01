@@ -11,8 +11,9 @@ import pytest
 
 from scriptconv.frontend import Chunk, FrontendConfig, Stages, TextFrontend
 from scriptconv.phonemizers import get_phonemizer
-from scriptconv.phonemizers.base import BasePhonemizer, split_phrases
+from scriptconv.phonemizers.base import BasePhonemizer
 from scriptconv.phonemizers.enums import Phonemizer
+from scriptconv.phonemizers.phrases import split_phrases
 
 
 class Upper(BasePhonemizer):
@@ -198,5 +199,5 @@ def test_clause_chunks_give_the_symbols_of_the_sentence(text):
 
 @pytest.mark.parametrize("unit", ["a — ", "(", ") ", "- ", "… ", "—", "-- a", " -"])
 def test_many_marks_split_in_linear_time(unit):
-    code = f"from scriptconv.phonemizers.base import split_phrases\nsplit_phrases({unit!r} * 200_000)"
+    code = f"from scriptconv.phonemizers.phrases import split_phrases\nsplit_phrases({unit!r} * 200_000)"
     subprocess.run([sys.executable, "-c", code], check=True, timeout=60)

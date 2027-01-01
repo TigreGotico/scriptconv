@@ -8,15 +8,49 @@ core has no dependencies, and each phonemizer engine sits behind an extra.
 
 | Path | Holds |
 |---|---|
-| `scriptconv/scripts.py`, `notation.py`, `translit.py`, `cangjie.py`, `readings.py`, `conventions.py`, `graph.py` | The core modules, one docs page each |
+| `scriptconv/scripts.py`, `notation/`, `translit.py`, `cangjie.py`, `readings.py`, `conventions.py`, `graph.py` | The core modules, one docs page each |
 | `scriptconv/diacritics.py` | `diacritize` and `strip_diacritics`, and the diacritics graph edges |
 | `scriptconv/frontend.py` | `TextFrontend`, the stage order for a voice |
+| `scriptconv/phonemizers/base.py` | `BasePhonemizer`, the contract of a backend |
+| `scriptconv/phonemizers/builtin.py` | `GraphemePhonemizer` and `UnicodeCodepointPhonemizer` |
+| `scriptconv/phonemizers/mul/` | The multilingual backends, one module for each engine: `byt5.py`, `charsiu.py`, `gruut.py`, `goruut.py`, `epitran.py`, `phonetisaurus.py`; `session.py` holds `make_session` |
+| `scriptconv/phonemizers/errors.py`, `segments.py`, `identity.py` | The errors, `Segment` and `UnreadRun`, and `PhonemizerIdentity` |
+| `scriptconv/phonemizers/marks.py` | The clause marks: `split_clauses`, `join_sentences` and the chunk types |
+| `scriptconv/phonemizers/engines.py` | `require_engine`, the import of an optional engine |
 | `scriptconv/phonemizers/enums.py` | The `Phonemizer` and `Alphabet` enums |
 | `scriptconv/phonemizers/registry.py` | `PHONEMIZER_REGISTRY`, `LANG_DEFAULTS`, `get_phonemizer` |
-| `scriptconv/phonemizers/_thirdparty/`, `_vendored/` | Vendored engines, each with its licence notice |
-| `scripts/` | The licence check, the backend table generator, the docs page check, the figure generator `docs_figures.py` and measurement scripts |
+| `scriptconv/phonemizers/f5tts/` | The F5-TTS backends and their copied engine |
+| `scriptconv/phonemizers/_thirdparty/`, `_vendored/` | Copied engines, each named in `NOTICE` |
+| `scripts/` | The differential harness `differential/` ([docs/extending.md](docs/extending.md#differential-harness)), the licence check, the backend table generator, the docs page check, the figure generator `docs_figures.py` and measurement scripts |
 | `examples/` | Runnable examples, run by `tests/test_examples.py` |
 | `docs/` | The documentation. [docs/index.md](docs/index.md) gives the reading order |
+
+## A copied engine
+
+`NOTICE` names each copied unit and its paths. `tests/test_wheel_licences.py`
+reads its licence table from `NOTICE`. The copied engines of the package are
+in `scriptconv/phonemizers/_thirdparty/` and `_vendored/`, or in a package of
+their own with this layout. A new copied engine has this layout, and a unit
+that moves out of those two folders takes it:
+
+- The engine is a package `scriptconv/phonemizers/<engine>/`.
+- When the public module is named for the engine
+  (`scriptconv.phonemizers.f5tts`), the wrapper is `__init__.py` of the
+  package, so each class keeps the path
+  `scriptconv.phonemizers.<engine>.<Class>`.
+- When the public module has another name (`ru.py` for `vosk_g2p`), it stays
+  where it is. The package holds the copied files, the licence and
+  `UPSTREAM.md`.
+- The copied files are under the package. Do not edit them.
+- The old path under `_thirdparty/` or `_vendored/` stays importable through one
+  line until no package imports it.
+- `tests/test_wheel_licences.py` lists the engine folder in `VENDORED`, and each
+  file of ours in it in `FIRST_PARTY`.
+- `UPSTREAM.md` in the package states the project, the URL, the commit, the
+  licence and each local change.
+- When the `Path` of a unit is a whole package folder and the unit has no
+  notice file, each file of the folder, the wrapper included, names the
+  licence.
 
 ## Setup and tests
 
@@ -53,6 +87,10 @@ installed (`.github/workflows/build-tests.yml`).
   checks the wheel. See [docs/install.md](docs/install.md).
 - scriptconv does not normalise text. Normalisation is the caller's hook. See
   [docs/stack.md](docs/stack.md).
+- A text step is code of this repo and not of phoonnx. A text step takes
+  text and gives text, and needs no voice and no audio. Examples are a
+  sentence split, a rule for a line break and a repair of quotes. The spoken
+  form of a number or a date stays in the normalisation hook.
 - ByT5, Charsiu and phonetisaurus never download a model. See
   [docs/backends.md](docs/backends.md#model-files).
 - A backend reports a `revision` that lists the versions of the distributions

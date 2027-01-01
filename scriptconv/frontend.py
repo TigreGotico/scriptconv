@@ -76,7 +76,6 @@ from typing import Callable, Dict, Iterable, Iterator, List, Mapping, Optional, 
 from scriptconv.diacritics import _DIACRITIZER_PACKAGES, _diacritizer_family, diacritize
 from scriptconv.graph import ConversionGraph, Edge
 from scriptconv.phonemizers.base import (
-    clause_breaks,
     _CLAUSE_TOKENS,
     _HYPHENS,
     _PARAGRAPH_BREAK,
@@ -91,6 +90,7 @@ from scriptconv.phonemizers.base import (
     UnreadTextError,
 )
 from scriptconv.phonemizers.enums import Alphabet, Phonemizer
+from scriptconv.phonemizers.marks import clause_texts
 from scriptconv.phonemizers.registry import get_phonemizer, phonemizer_for_lang
 
 __all__ = ["Chunk", "Stages", "FrontendConfig", "TextFrontend", "spoken_normalizer",
@@ -134,7 +134,6 @@ def _space_before_block(text):
 # The quotes and apostrophes that can open a word besides the categories of
 # opening and closing quotes (Pi, Pf).
 _OPENING_MARKS = frozenset("\"'\u2019\u2018\u201a\u201e\u00ab\u00bb\u2039\u203a\u00a1\u00bf")
-_SPACES = re.compile(r"\s*")
 # A text with none of these has nothing for the normaliser to leave unread.
 _UNREAD_CANDIDATE = re.compile(r"[\d%$€£¥°²³½+=<>@#&/§]")
 # The text after the closing marks that follow a block, up to the end of the next word.
@@ -280,23 +279,6 @@ def _with_gaps(text: str, chunks: List[str]) -> List[Tuple[str, str]]:
 def _paragraphs(text: str) -> List[str]:
     """*text* cut at its blank-line breaks."""
     return _PARAGRAPH_BREAK.split(text)[::2]
-
-
-def _clauses(sentence: str) -> List[str]:
-    """*sentence* cut after each clause break of :func:`~scriptconv.phonemizers.base.split_clauses`.
-
-    Each clause keeps the marks that end it and the whitespace after them, so
-    the backend reads the break as it reads it inside the sentence: ``|``
-    and an ellipsis give no symbol, and the next clause starts at a word.
-    """
-    clauses = []
-    start = 0
-    for _, end in clause_breaks(sentence):
-        end = _SPACES.match(sentence, end).end()
-        clauses.append(sentence[start:end])
-        start = end
-    clauses.append(sentence[start:])
-    return clauses
 
 
 def _paragraph_sentences(text: str) -> List[List[str]]:
@@ -1132,7 +1114,7 @@ class TextFrontend:
         *tokens* tells whether the backend appends clause symbols, and
         *continues* whether the sentence goes on in the block after it.
         """
-        texts = _clauses(sentence) if clauses else [sentence]
+        texts = clause_texts(sentence) if clauses else [sentence]
         last_with_words = max((index for index, part in enumerate(texts) if any(c.isalnum() for c in part)), default=-1)
         # The text and runs of the clauses that gave no piece, which the next clause, or the last one, carries.
         carried, carried_runs = "", ()
@@ -1250,7 +1232,7 @@ class TextFrontend:
             return _paragraphs(text)
         sentences = [sentence for paragraph in _paragraph_sentences(text) for sentence in paragraph]
         if chunk == Chunk.CLAUSE:
-            return [clause for sentence in sentences for clause in _clauses(sentence)]
+            return [clause for sentence in sentences for clause in clause_texts(sentence)]
         return sentences
 
     def _whole_text_pieces(self, text: str) -> List[str]:
