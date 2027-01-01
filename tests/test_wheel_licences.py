@@ -31,10 +31,12 @@ NOTICE_TEXT = {"MIT": ("MIT License",),
 # third-party file must be under a Path of NOTICE. A file under a Path is
 # third-party in any directory.
 VENDORED = ("scriptconv/data/", "scriptconv/phonemizers/_thirdparty/",
-            "scriptconv/phonemizers/_vendored/")
+            "scriptconv/phonemizers/_vendored/", "scriptconv/phonemizers/f5tts/")
 FIRST_PARTY = {
     "scriptconv/data/__init__.py",
     "scriptconv/phonemizers/_thirdparty/__init__.py",
+    "scriptconv/phonemizers/_thirdparty/f5tts.py",
+    "scriptconv/phonemizers/f5tts/__init__.py",
     "scriptconv/phonemizers/_vendored/__init__.py",
 }
 FIELDS = ("Unit", "Upstream", "Licence", "Path", "Notice-file", "Note")
