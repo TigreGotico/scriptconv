@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a257](https://github.com/TigreGotico/scriptconv/tree/0.0.4a257) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a256...0.0.4a257)
+
+**Merged pull requests:**
+
+- fix: the Chinese backends read a number in the digits of any script [\#665](https://github.com/TigreGotico/scriptconv/pull/665) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a256](https://github.com/TigreGotico/scriptconv/tree/0.0.4a256) (2027-01-01)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a255...0.0.4a256)
@@ -381,17 +389,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a207...0.0.4a208)
 
-**Merged pull requests:**
-
-- refactor: shorter comments in mul and notation, one cache key in the Nakdimon loader [\#542](https://github.com/TigreGotico/scriptconv/pull/542) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.4a207](https://github.com/TigreGotico/scriptconv/tree/0.0.4a207) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a206...0.0.4a207)
-
-**Merged pull requests:**
-
-- fix\(docs\): the identity page no longer pins the library version [\#543](https://github.com/TigreGotico/scriptconv/pull/543) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a206](https://github.com/TigreGotico/scriptconv/tree/0.0.4a206) (2026-12-02)
 
