@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a240](https://github.com/TigreGotico/scriptconv/tree/0.0.4a240) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a239...0.0.4a240)
+
+**Merged pull requests:**
+
+- test: pin the sister packages' imports from scriptconv [\#619](https://github.com/TigreGotico/scriptconv/pull/619) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a239](https://github.com/TigreGotico/scriptconv/tree/0.0.4a239) (2027-01-01)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a238...0.0.4a239)
@@ -384,10 +392,6 @@
 ## [0.0.4a190](https://github.com/TigreGotico/scriptconv/tree/0.0.4a190) (2026-11-27)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a189...0.0.4a190)
-
-**Merged pull requests:**
-
-- fix: frontend revision names every text2spoken distribution [\#503](https://github.com/TigreGotico/scriptconv/pull/503) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a189](https://github.com/TigreGotico/scriptconv/tree/0.0.4a189) (2026-11-27)
 
