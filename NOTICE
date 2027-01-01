@@ -126,7 +126,7 @@ Path: tests/data/g2pw_parity_zh.jsonl
 Path: tests/data/nakdimon_parity_he.jsonl
 Path: tests/data/f5tts_parity.jsonl
 Path: tests/test_phonemizers_espeak_lt_accent.py
-Path: tests/test_phonemizers_copyleft_he_ja_th.py
 Note: test data. The three .jsonl files are in no built distribution, and the
-  two test modules are in the source distribution only. The licence is that of
-  the FLORES-200 sentences. The other sources gave the expected values.
+  test module is in the source distribution only. The licence is that of the
+  FLORES-200 sentences. The other sources gave the expected values. The test
+  module names the Piper revision that gave its values.
