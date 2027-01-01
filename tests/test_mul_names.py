@@ -1,43 +1,18 @@
-"""``scriptconv.phonemizers.mul`` gives each of its names, public and private.
+"""``scriptconv.phonemizers.mul`` gives each name that its engine modules define.
 
 Consumers and tests import these names from ``mul``.
 """
 import ast
 import importlib
+import types
 from pathlib import Path
 
 import pytest
 
 from scriptconv.phonemizers import mul
 
-# a name that mul imports -> the module that has the object
-IMPORTED = {
-    "json": None,
-    "os": None,
-    "shutil": None,
-    "subprocess": None,
-    "threading": None,
-    "weakref": None,
-    "Dict": "typing",
-    "List": "typing",
-    "Optional": "typing",
-    "Sequence": "typing",
-    "Tuple": "typing",
-    "TYPE_CHECKING": "typing",
-    "LanguageTag": "linguatag",
-    "LanguageTagError": "linguatag",
-    "parse_tag": "linguatag",
-    "standardize_lang": "linguatag",
-    "_diacritizer_family": "scriptconv.diacritics",
-    "strip_diacritics": "scriptconv.diacritics",
-    "Alphabet": "scriptconv.phonemizers.enums",
-    "BasePhonemizer": "scriptconv.phonemizers.base",
-    "UnsupportedLanguageError": "scriptconv.phonemizers.base",
-    "require_engine": "scriptconv.phonemizers.base",
-}
-
-# a module of mul -> the names that it defines
-OWN = {
+# a module of mul -> the names that it defines; a name that a module imports is not a name of the package
+DEFINED = {
     "byt5": ["ByT5Phonemizer"],
     "cantonese": ["_is_hk_cantonese"],
     "charsiu": ["CharsiuPhonemizer"],
@@ -47,25 +22,26 @@ OWN = {
     "phonetisaurus": ["PhonetisaurusPhonemizer"],
     "session": ["ProviderSpec", "make_session"],
 }
+NAMES = [(module, name) for module, names in DEFINED.items() for name in names]
 
 
-@pytest.mark.parametrize("name,source", IMPORTED.items())
-def test_mul_gives_the_imported_object(name, source):
-    expected = importlib.import_module(name) if source is None else getattr(importlib.import_module(source), name)
-    assert getattr(mul, name) is expected
-
-
-@pytest.mark.parametrize("module,name", [(module, name) for module, names in OWN.items() for name in names])
+@pytest.mark.parametrize("module,name", NAMES)
 def test_mul_gives_the_object_of_the_module(module, name):
     source = importlib.import_module(f"scriptconv.phonemizers.mul.{module}")
     assert getattr(mul, name) is getattr(source, name)
 
 
+def test_the_only_modules_of_mul_are_its_submodules():
+    modules = {name: value.__name__ for name in dir(mul)
+               if isinstance(value := getattr(mul, name), types.ModuleType) and name != "__builtins__"}
+    assert modules == {name: f"scriptconv.phonemizers.mul.{name}" for name in DEFINED}
+
+
 # a package with py.typed re-exports a name for a type checker only in the ``name as name`` form
 EXPLICIT = {alias.name for node in ast.parse(Path(mul.__file__).read_bytes()).body
-            if isinstance(node, (ast.Import, ast.ImportFrom)) for alias in node.names if alias.asname == alias.name}
+            if isinstance(node, ast.ImportFrom) for alias in node.names if alias.asname == alias.name}
 
 
-@pytest.mark.parametrize("name", [*IMPORTED, *(name for names in OWN.values() for name in names)])
+@pytest.mark.parametrize("name", [name for _, name in NAMES])
 def test_mul_re_exports_the_name_explicitly(name):
     assert name in EXPLICIT

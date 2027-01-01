@@ -4,7 +4,11 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from scriptconv.phonemizers.mul import CharsiuPhonemizer, EpitranPhonemizer, make_session
+from scriptconv.phonemizers.mul import (
+    CharsiuPhonemizer,
+    EpitranPhonemizer,
+    make_session,
+)
 
 
 @pytest.mark.parametrize("given, used", [

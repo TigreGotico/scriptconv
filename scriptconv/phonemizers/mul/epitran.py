@@ -5,7 +5,11 @@ from typing import Dict
 
 from linguatag import LanguageTag, LanguageTagError, parse_tag, standardize_lang
 
-from scriptconv.phonemizers.base import BasePhonemizer, UnsupportedLanguageError, require_engine
+from scriptconv.phonemizers.base import (
+    BasePhonemizer,
+    UnsupportedLanguageError,
+    require_engine,
+)
 from scriptconv.phonemizers.enums import Alphabet
 
 
