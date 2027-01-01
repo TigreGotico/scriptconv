@@ -21,19 +21,55 @@ import unicodedata
 from importlib import metadata
 from typing import Callable, ClassVar, Iterator, List, Mapping, Optional, Sequence, Tuple, Union
 
-# The other modules of the package hold these names; each one is importable from this module too.
-from scriptconv.phonemizers.engines import require_engine
+# The other modules of the package hold these names. The ``as`` form makes each one an explicit re-export
+# for a type checker, because consumers import them from this module.
+from scriptconv.phonemizers.engines import require_engine as require_engine
 from scriptconv.phonemizers.enums import Alphabet
-from scriptconv.phonemizers.identity import PhonemizerIdentity
+from scriptconv.phonemizers.identity import PhonemizerIdentity as PhonemizerIdentity
 from scriptconv.phonemizers.marks import (
-    CLAUSE_PUNCTUATION, PhonemizedChunks, RawPhonemizedChunks, TextChunks, clause_breaks, join_sentences,
-    split_clauses, _CLAUSE_BREAK, _CLAUSE_TOKENS, _DASHES, _DASH_RUN, _HYPHENS, _JOINED_CLAUSE_MARK,
-    _JOINED_CLAUSE_MARKS, _JOINERS, _PARAGRAPH_BREAK, _PAUSE_PUNCTUATION, _SEPARATING_MARKS,
-    _TRAILING_PUNCTUATION, _WHITESPACE, _WORDLESS_START, _WORD_BREAK_MARKS, _WORD_OR_MARK, _base_before,
-    _between_letters, _chunk_splitter, _clause_breaks_as_spaces, _clause_mark, _join)
-from scriptconv.phonemizers.errors import (FrontendError, MissingLanguageError, ModelUnavailableError, StageError,
-                                           UnreadTextError, UnsupportedLanguageError)
-from scriptconv.phonemizers.segments import Segment, UnreadRun, letter_runs_outside
+    CLAUSE_PUNCTUATION as CLAUSE_PUNCTUATION,
+    PhonemizedChunks as PhonemizedChunks,
+    RawPhonemizedChunks as RawPhonemizedChunks,
+    TextChunks as TextChunks,
+    clause_breaks as clause_breaks,
+    join_sentences as join_sentences,
+    split_clauses as split_clauses,
+    _CLAUSE_BREAK as _CLAUSE_BREAK,
+    _CLAUSE_TOKENS as _CLAUSE_TOKENS,
+    _DASHES as _DASHES,
+    _DASH_RUN as _DASH_RUN,
+    _HYPHENS as _HYPHENS,
+    _JOINED_CLAUSE_MARK as _JOINED_CLAUSE_MARK,
+    _JOINED_CLAUSE_MARKS as _JOINED_CLAUSE_MARKS,
+    _JOINERS as _JOINERS,
+    _PARAGRAPH_BREAK as _PARAGRAPH_BREAK,
+    _PAUSE_PUNCTUATION as _PAUSE_PUNCTUATION,
+    _SEPARATING_MARKS as _SEPARATING_MARKS,
+    _TRAILING_PUNCTUATION as _TRAILING_PUNCTUATION,
+    _WHITESPACE as _WHITESPACE,
+    _WORDLESS_START as _WORDLESS_START,
+    _WORD_BREAK_MARKS as _WORD_BREAK_MARKS,
+    _WORD_OR_MARK as _WORD_OR_MARK,
+    _base_before as _base_before,
+    _between_letters as _between_letters,
+    _chunk_splitter as _chunk_splitter,
+    _clause_breaks_as_spaces as _clause_breaks_as_spaces,
+    _clause_mark as _clause_mark,
+    _join as _join,
+)
+from scriptconv.phonemizers.errors import (
+    FrontendError as FrontendError,
+    MissingLanguageError as MissingLanguageError,
+    ModelUnavailableError as ModelUnavailableError,
+    StageError as StageError,
+    UnreadTextError as UnreadTextError,
+    UnsupportedLanguageError as UnsupportedLanguageError,
+)
+from scriptconv.phonemizers.segments import (
+    Segment as Segment,
+    UnreadRun as UnreadRun,
+    letter_runs_outside as letter_runs_outside,
+)
 from scriptconv.version import VERSION_STR
 
 _LANG_FLAGS = re.compile(r"\([^)]+\)")
@@ -666,4 +702,7 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
 
 
 # builtin subclasses BasePhonemizer, so this import stands below the class
-from scriptconv.phonemizers.builtin import GraphemePhonemizer, UnicodeCodepointPhonemizer  # noqa: E402
+from scriptconv.phonemizers.builtin import (  # noqa: E402
+    GraphemePhonemizer as GraphemePhonemizer,
+    UnicodeCodepointPhonemizer as UnicodeCodepointPhonemizer,
+)

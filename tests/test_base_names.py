@@ -2,7 +2,9 @@
 
 Consumers import these names from ``base``, and ``isinstance`` and ``except`` must work through both paths.
 """
+import ast
 import importlib
+from pathlib import Path
 
 import pytest
 
@@ -28,6 +30,16 @@ MOVED = {
 def test_base_gives_the_object_of_the_module(module, name):
     source = importlib.import_module(f"scriptconv.phonemizers.{module}")
     assert getattr(base, name) is getattr(source, name)
+
+
+# a package with py.typed re-exports a name for a type checker only in the ``name as name`` form
+EXPLICIT = {alias.name for node in ast.parse(Path(base.__file__).read_bytes()).body
+            if isinstance(node, ast.ImportFrom) for alias in node.names if alias.asname == alias.name}
+
+
+@pytest.mark.parametrize("name", [name for names in MOVED.values() for name in names])
+def test_base_re_exports_the_name_explicitly(name):
+    assert name in EXPLICIT
 
 
 # the names that stay in base and that other packages import
