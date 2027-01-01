@@ -108,8 +108,9 @@ Path: scriptconv/phonemizers/_thirdparty/vosk_g2p.py
 
 Unit: PaddlePaddle Chinese number rules
 Upstream: https://github.com/PaddlePaddle/PaddleSpeech, commit 6f8438818936380dde33d445cabe0e2626e05573
-Licence: Apache-2.0, no notice file
-Path: scriptconv/phonemizers/_thirdparty/zh_num.py
+Licence: Apache-2.0, scriptconv/phonemizers/zh_num/LICENSE
+Path: scriptconv/phonemizers/zh_num/num.py
+Path: scriptconv/phonemizers/zh_num/UPSTREAM.md
 Note: paddlespeech/t2s/frontend/zh_normalization/num.py of that repository.
 
 Unit: Matoub-82M Kabyle rules

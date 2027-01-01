@@ -31,12 +31,15 @@ NOTICE_TEXT = {"MIT": ("MIT License",),
 # third-party file must be under a Path of NOTICE. A file under a Path is
 # third-party in any directory.
 VENDORED = ("scriptconv/data/", "scriptconv/phonemizers/_thirdparty/",
-            "scriptconv/phonemizers/_vendored/", "scriptconv/phonemizers/f5tts/")
+            "scriptconv/phonemizers/_vendored/", "scriptconv/phonemizers/f5tts/",
+            "scriptconv/phonemizers/zh_num/")
 FIRST_PARTY = {
     "scriptconv/data/__init__.py",
     "scriptconv/phonemizers/_thirdparty/__init__.py",
     "scriptconv/phonemizers/_thirdparty/f5tts.py",
     "scriptconv/phonemizers/f5tts/__init__.py",
+    "scriptconv/phonemizers/_thirdparty/zh_num.py",
+    "scriptconv/phonemizers/zh_num/__init__.py",
     "scriptconv/phonemizers/_vendored/__init__.py",
 }
 FIELDS = ("Unit", "Upstream", "Licence", "Path", "Notice-file", "Note")
@@ -152,6 +155,23 @@ def test_each_path_of_notice_exists():
 def test_each_upstream_is_a_url_and_a_commit():
     upstreams = [line for unit in UNITS for line in unit["Upstream"]]
     assert [line for line in upstreams if not UPSTREAM.fullmatch(line)] == []
+
+
+def test_no_path_of_notice_covers_a_first_party_file():
+    assert [name for name in FIRST_PARTY if _path_of(name)] == []
+
+
+# An engine package is phonemizers/<engine>/ with an UPSTREAM.md
+@pytest.mark.parametrize("upstream_md", sorted((ROOT / "scriptconv/phonemizers").glob("*/UPSTREAM.md")),
+                         ids=lambda path: path.parent.name)
+def test_upstream_and_notice_name_the_same_commit(upstream_md):
+    folder = upstream_md.parent.relative_to(ROOT).as_posix() + "/"
+    notice = [UPSTREAM.fullmatch(line)[1] for unit in UNITS
+              if any(path.startswith(folder) for path in unit["Path"]) for line in unit["Upstream"]]
+    commits = re.findall(r"^- Commit: (?:`([0-9a-f]{40})`|commit (not known))$",
+                         upstream_md.read_text(encoding="utf-8"), re.M)
+    assert notice
+    assert [sha or unknown for sha, unknown in commits] == notice
 
 
 def test_the_licences_of_the_built_dizione_files():

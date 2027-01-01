@@ -2,7 +2,6 @@
 import hashlib
 import importlib
 import pickle
-import re
 import tomllib
 from fnmatch import fnmatch
 from importlib.resources import files
@@ -51,13 +50,6 @@ def test_the_old_path_gives_the_same_objects():
 def test_the_size_guard_measures_the_wrapper_and_not_the_copied_file():
     assert "scriptconv/phonemizers/f5tts/__init__.py" in MODULE_SIZES
     assert "scriptconv/phonemizers/f5tts/pinyin_tokens.py" not in MODULE_SIZES
-
-
-def test_upstream_and_notice_name_the_same_commit():
-    notice = (ROOT / "NOTICE").read_text(encoding="utf-8")
-    block = next(b for b in notice.split("\n\n") if b.startswith("Unit: F5-TTS "))
-    upstream = (ROOT / "scriptconv/phonemizers/f5tts/UPSTREAM.md").read_text(encoding="utf-8")
-    assert re.findall(r"^- Commit: `([0-9a-f]{40})`$", upstream, re.M) == re.findall(r"commit ([0-9a-f]+)", block)
 
 
 def test_upstream_md_is_package_data():
