@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a253](https://github.com/TigreGotico/scriptconv/tree/0.0.4a253) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a252...0.0.4a253)
+
+**Merged pull requests:**
+
+- refactor: mul.py is a package with one module for each engine [\#655](https://github.com/TigreGotico/scriptconv/pull/655) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a252](https://github.com/TigreGotico/scriptconv/tree/0.0.4a252) (2027-01-01)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a251...0.0.4a252)
@@ -375,10 +383,6 @@
 ## [0.0.4a204](https://github.com/TigreGotico/scriptconv/tree/0.0.4a204) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a203...0.0.4a204)
-
-**Merged pull requests:**
-
-- refactor: remove duplicate backend methods and dead names [\#532](https://github.com/TigreGotico/scriptconv/pull/532) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a203](https://github.com/TigreGotico/scriptconv/tree/0.0.4a203) (2026-12-02)
 
