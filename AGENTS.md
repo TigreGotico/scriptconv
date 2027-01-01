@@ -14,7 +14,7 @@ core has no dependencies, and each phonemizer engine sits behind an extra.
 | `scriptconv/phonemizers/enums.py` | The `Phonemizer` and `Alphabet` enums |
 | `scriptconv/phonemizers/registry.py` | `PHONEMIZER_REGISTRY`, `LANG_DEFAULTS`, `get_phonemizer` |
 | `scriptconv/phonemizers/_thirdparty/`, `_vendored/` | Vendored engines, each with its licence notice |
-| `scripts/` | The differential harness `differential.py` ([docs/extending.md](docs/extending.md#differential-harness)), the licence check, the backend table generator, the docs page check, the figure generator `docs_figures.py` and measurement scripts |
+| `scripts/` | The differential harness `differential/` ([docs/extending.md](docs/extending.md#differential-harness)), the licence check, the backend table generator, the docs page check, the figure generator `docs_figures.py` and measurement scripts |
 | `examples/` | Runnable examples, run by `tests/test_examples.py` |
 | `docs/` | The documentation. [docs/index.md](docs/index.md) gives the reading order |
 
