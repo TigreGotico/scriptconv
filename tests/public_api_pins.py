@@ -413,3 +413,77 @@ METHODS = {
     "TextFrontend": TEXT_FRONTEND_MEMBERS,
     "UnicodeCodepointPhonemizer": UNICODE_CODEPOINT_PHONEMIZER_MEMBERS,
 }
+
+# The public class attributes of each of these classes, by name.
+ATTRIBUTES = {
+    "BasePhonemizer": [
+        "SUPPORTED_ALPHABETS",
+        "SUPPORTED_LANGS",
+        "accepted_hooks",
+        "clause_mark_langs",
+        "engine_distribution",
+        "keep_punctuation",
+        "owned_stages",
+        "reads_whole_text",
+        "revision_distributions",
+        "script_languages",
+        "stress_mark_langs",
+        "strict",
+    ],
+    "GraphemePhonemizer": [
+        "STRESS_NOTATIONS",
+        "SUPPORTED_ALPHABETS",
+        "SUPPORTED_LANGS",
+        "accepted_hooks",
+        "clause_mark_langs",
+        "drop_chars",
+        "engine_distribution",
+        "in_word_chars",
+        "keep_punctuation",
+        "lowercase",
+        "owned_stages",
+        "reads_whole_text",
+        "replace_chars",
+        "revision_distributions",
+        "script_languages",
+        "stress_mark_langs",
+        "strict",
+        "whitespace_re",
+    ],
+    "UnicodeCodepointPhonemizer": [
+        "SUPPORTED_ALPHABETS",
+        "SUPPORTED_LANGS",
+        "accepted_hooks",
+        "clause_mark_langs",
+        "engine_distribution",
+        "keep_punctuation",
+        "owned_stages",
+        "reads_whole_text",
+        "revision_distributions",
+        "script_languages",
+        "stress_mark_langs",
+        "strict",
+    ],
+}
+
+# The public attributes that an ``__init__`` sets on an instance, by name.
+INSTANCE_ATTRIBUTES = {
+    "BasePhonemizer": [
+        "alphabet",
+        "normalizer",
+    ],
+    "GraphemePhonemizer": [
+        "alphabet",
+        "normalizer",
+        "stress_notation",
+    ],
+    "TextFrontend": [
+        "backend",
+        "config",
+    ],
+    "UnicodeCodepointPhonemizer": [
+        "alphabet",
+        "form",
+        "normalizer",
+    ],
+}
