@@ -88,3 +88,13 @@ def test_the_collections_keyed_by_an_id():
     assert [notation.value for notation in NOTATION_INFO] == NOTATION_INFO_KEYS
     assert [(edge.src, edge.dst) for edge in DEFAULT_GRAPH.edges] == EDGES
     assert DEFAULT_GRAPH.nodes == sorted(row[0] for row in REPRESENTATION_ROWS)
+
+
+def test_the_ids_that_the_definitions_share():
+    # graph: _notation_edges and frontend: TextFrontend.register make graph nodes from these values: one id, one node
+    notation, alphabet, nodes = {m.value for m in Notation}, {m.value for m in Alphabet}, set(REPRESENTATIONS)
+    assert notation & alphabet & nodes == {"ipa", "arpa", "x-sampa", "rfe", "cotovia", "buckwalter", "halabi",
+                                           "misaki"}
+    assert (notation & nodes) - alphabet == {"arabic", "lexique", "kirshenbaum"}
+    assert (alphabet & nodes) - notation == {"hangul", "kana", "hira", "pinyin", "bopomofo", "hanzi", "cangjie"}
+    assert (notation & alphabet) - nodes == set()
