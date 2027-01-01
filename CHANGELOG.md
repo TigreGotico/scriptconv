@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.0.4a239](https://github.com/TigreGotico/scriptconv/tree/0.0.4a239) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a238...0.0.4a239)
+
+**Merged pull requests:**
+
+- test: limit the size of each module and function [\#618](https://github.com/TigreGotico/scriptconv/pull/618) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.4a238](https://github.com/TigreGotico/scriptconv/tree/0.0.4a238) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a237...0.0.4a238)
+
+**Merged pull requests:**
+
+- fix\(phonemizers\): keep the final mark before a closing quote that stands after a space [\#617](https://github.com/TigreGotico/scriptconv/pull/617) ([goldyfruit](https://github.com/goldyfruit))
+- ci: publish the alpha after the merge of a fork pull request [\#616](https://github.com/TigreGotico/scriptconv/pull/616) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a237](https://github.com/TigreGotico/scriptconv/tree/0.0.4a237) (2026-12-30)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a236...0.0.4a237)
@@ -383,11 +400,6 @@
 ## [0.0.4a187](https://github.com/TigreGotico/scriptconv/tree/0.0.4a187) (2026-11-27)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a186...0.0.4a187)
-
-**Merged pull requests:**
-
-- perf: compile the chunk splitter once per delimiter set [\#499](https://github.com/TigreGotico/scriptconv/pull/499) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- refactor: rename OpenJTaklPhonemizer to OpenJTalkPhonemizer [\#498](https://github.com/TigreGotico/scriptconv/pull/498) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a186](https://github.com/TigreGotico/scriptconv/tree/0.0.4a186) (2026-11-27)
 
