@@ -8,7 +8,7 @@ core has no dependencies, and each phonemizer engine sits behind an extra.
 
 | Path | Holds |
 |---|---|
-| `scriptconv/scripts.py`, `notation.py`, `translit.py`, `cangjie.py`, `readings.py`, `conventions.py`, `graph.py` | The core modules, one docs page each |
+| `scriptconv/scripts.py`, `notation/`, `translit.py`, `cangjie.py`, `readings.py`, `conventions.py`, `graph.py` | The core modules, one docs page each |
 | `scriptconv/diacritics.py` | `diacritize` and `strip_diacritics`, and the diacritics graph edges |
 | `scriptconv/frontend.py` | `TextFrontend`, the stage order for a voice |
 | `scriptconv/phonemizers/enums.py` | The `Phonemizer` and `Alphabet` enums |
