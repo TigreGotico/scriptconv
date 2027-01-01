@@ -325,6 +325,19 @@ class DeclaredStub(CapitalStub):
     stress_mark_langs = frozenset({"de-DE"})
 
 
+class FarDeclaredStub(CapitalStub):
+    """Declares one tag for a tag at the largest distance that still matches: ``arz`` is 10 from ``ar-EG``."""
+
+    clause_mark_langs = frozenset({"ar-EG"})
+
+
+class UnderscoreStub(GraphemePhonemizer):
+    """Starts its second sentence with an underscore and then a space."""
+
+    def split_sentences(self, text, lang):
+        return ["one.", "_ two"]
+
+
 class PartBoundedStub(BoundedStub):
     """Bounded segments for each sentence but "one"."""
 
