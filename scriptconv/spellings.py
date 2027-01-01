@@ -21,12 +21,16 @@ def _case_key(word: str) -> tuple:
     return len(word), word.casefold()
 
 
-def _is_mark(char: str) -> bool:
-    return bool(char) and unicodedata.category(char).startswith("M")
+_LANG_TAG = re.compile(r"[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*")
+
+
+def _joins_word(char: str) -> bool:
+    """A combining mark or a joiner (ZWNJ, ZWJ): \\w holds neither, and each is inside a word."""
+    return bool(char) and (char in "\u200c\u200d" or unicodedata.category(char).startswith("M"))
 
 
 def _continues_word(char: str) -> bool:
-    return bool(char) and (char.isalnum() or char == "_" or _is_mark(char))
+    return bool(char) and (char.isalnum() or char == "_" or _joins_word(char))
 
 
 @dataclass(frozen=True)
@@ -62,7 +66,7 @@ class Spellings:
         """
         tag = lang.replace("_", "-")
         rows = {}
-        if not tag or "/" in tag or "\\" in tag:
+        if not _LANG_TAG.fullmatch(tag):  # a name with a path separator or a drive leaves the directory
             return cls(rows)
         for name in dict.fromkeys((tag.split("-")[0], tag)):
             for candidate in dict.fromkeys((name, name.lower())):
@@ -92,8 +96,7 @@ class Spellings:
         pieces, copied, pos = [], 0, 0
         while (match := pattern.search(text, pos)) is not None:
             start, spelling = match.start(), None
-            # \w holds no combining mark, and a mark joins the letter before it
-            if not _is_mark(text[start - 1:start]):
+            if not _joins_word(text[start - 1:start]):
                 # IGNORECASE joins characters that casefold() keeps apart, so a match can have no row.
                 # The pattern gives the longest word first: a shorter word at the same place comes next.
                 while match is not None:

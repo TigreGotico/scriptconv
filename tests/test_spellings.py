@@ -236,3 +236,37 @@ def test_a_directory_with_the_name_of_a_table_is_no_table(tmp_path):
 def test_from_path_strips_the_space_before_the_colon(tmp_path):
     write(tmp_path, "t.txt", "foo : fuh\n")
     assert Spellings.from_path(tmp_path / "t.txt").replacements == {"foo": "fuh"}
+
+
+@pytest.mark.parametrize("table, text, expected", [
+    # three words at one place: a mark follows the first, and the cut of the second is inside a word
+    ({"ab cd": "X", "ab c": "Y", "ab": "Z"}, "ab cd\u0301", "Z cd\u0301"),
+    ({"ab_": "X", "ab": "Y"}, "ab_\u0301", "ab_\u0301"),  # the cut of the shorter word is before `_`
+    ({"a+": "X", "a": "Y"}, "a+\u0301", "Y+\u0301"),  # the shorter word is one character shorter
+    ({"(a b": "X", "a": "Y"}, "(a b\u0301", "(Y b\u0301"),  # the next word starts one character later
+    ({"a+": "X", "-b": "Y"}, "a+-b", "XY"),  # a word starts where the word before it ends
+    ({"a b": "", "a": "X"}, "x a b y", "x  y"),  # an empty spelling is a row
+])
+def test_the_search_at_a_place_and_after_it(table, text, expected):
+    assert Spellings(table).apply(text) == expected
+
+
+@pytest.mark.parametrize("word, text", [
+    ("می", "می\u200cخواهم"),  # ZWNJ after the word
+    ("خواهم", "می\u200cخواهم"),  # ZWNJ before the word
+    ("क", "क\u200dष"),  # ZWJ after the letter
+    ("👩", "👩\u200d💻"),
+])
+def test_a_joiner_is_part_of_its_word(word, text):
+    assert Spellings({word: "X"}).apply(text) == text
+    assert Spellings({text: "X"}).apply(f"a {text}.") == "a X."
+
+
+@pytest.mark.parametrize("lang", ["C:secret", "fr.", "..", "-", "fr-", "fr--CA", "fr CA", "fr\n"])
+def test_a_language_that_is_no_tag_gives_an_empty_table(tmp_path, lang):
+    for name in (f"{lang}.txt", "fr.txt", ".txt", "secret.txt"):
+        try:
+            write(tmp_path, name, "foo: fuh\n")
+        except OSError:
+            pass
+    assert Spellings.from_dir(tmp_path, lang).replacements == {}
