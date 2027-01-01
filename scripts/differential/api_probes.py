@@ -29,6 +29,7 @@ from differential.stubs import (
 )
 from scriptconv import conventions, diacritics, notation, scripts
 from scriptconv.frontend import FrontendConfig, Stages, TextFrontend, spoken_normalizer
+from scriptconv.graph import DEFAULT_GRAPH
 from scriptconv.phonemizers import Alphabet, Phonemizer, Segment, UnreadRun
 from scriptconv.phonemizers.base import (
     BasePhonemizer,
@@ -224,6 +225,8 @@ def _base_edges():
 def _notation_edges():
     converters = [name for name in notation.__all__
                   if "_to_" in name and callable(getattr(notation, name, None))]
+    # the order of the converter lists is the order in which the graph gets its edges
+    yield "graph edges", [[edge.src, edge.dst, edge.lossless, edge.cost] for edge in DEFAULT_GRAPH.edges]
     yield "converter errors", {name: [call(getattr(notation, name), "§ a\t§", errors=errors)
                                       for errors in ("pass", "replace", "strict", "ignore", "bogus")]
                                for name in converters}
