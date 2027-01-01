@@ -1,13 +1,20 @@
 # Changelog
 
+## [0.0.4a247](https://github.com/TigreGotico/scriptconv/tree/0.0.4a247) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a246...0.0.4a247)
+
+**Merged pull requests:**
+
+- test: the code points where the two mark tables differ [\#641](https://github.com/TigreGotico/scriptconv/pull/641) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- refactor: base.py keeps only the base class [\#634](https://github.com/TigreGotico/scriptconv/pull/634) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a246](https://github.com/TigreGotico/scriptconv/tree/0.0.4a246) (2027-01-01)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a245...0.0.4a246)
 
 **Merged pull requests:**
 
-- test: the code points where the two mark tables differ [\#641](https://github.com/TigreGotico/scriptconv/pull/641) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- refactor: base.py keeps only the base class [\#634](https://github.com/TigreGotico/scriptconv/pull/634) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - chore: a NOTICE file names each copied unit, and the licence test reads it [\#631](https://github.com/TigreGotico/scriptconv/pull/631) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a245](https://github.com/TigreGotico/scriptconv/tree/0.0.4a245) (2027-01-01)
