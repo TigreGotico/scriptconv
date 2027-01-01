@@ -32,7 +32,7 @@ import abc
 import logging
 import re
 import unicodedata
-from typing import List
+from typing import Iterable, Iterator, List
 
 from scriptconv.phonemizers.base import BasePhonemizer, UnreadTextError, require_engine
 from scriptconv.phonemizers.zh_num.num import num2str
@@ -40,23 +40,33 @@ from scriptconv.phonemizers.enums import Alphabet
 
 LOG = logging.getLogger(__name__)
 
-_DECIMAL_DIGIT = re.compile(r"\d")
+def _numbers(pieces: Iterable[str]) -> Iterator[str]:
+    """*pieces* of a Jieba cut, with each number as Chinese words.
+
+    Jieba gives a run of ASCII digits as one piece, and a digit of another script
+    as a piece of its own. So a run of pieces of decimal digits is one number.
+    """
+    run = ""
+    for piece in pieces:
+        if piece.isdecimal():
+            run += piece
+            continue
+        if run:
+            yield num2str("".join(str(unicodedata.decimal(digit)) for digit in run))
+            run = ""
+        yield _digit(piece) if piece.isdigit() else piece
+    if run:
+        yield num2str("".join(str(unicodedata.decimal(digit)) for digit in run))
 
 
-def _ascii_digits(text: str) -> str:
-    """*text* with each decimal digit of any script as its ASCII digit. Jieba cuts
-    a run of ASCII digits as one piece, and a run of other digits digit by digit."""
-    return _DECIMAL_DIGIT.sub(lambda digit: str(unicodedata.decimal(digit[0])), text)
+def _digit(piece: str) -> str:
+    """A digit that is no decimal digit, such as "²" or "⒈", as the number that NFKC gives for it.
+    *piece* stays as it is when NFKC gives no number, as for "❶" and "⑴"."""
+    try:
+        return num2str(unicodedata.normalize("NFKC", piece))
+    except KeyError:
+        return piece
 
-
-def _read_number(piece: str) -> str:
-    """*piece* as a Chinese number when NFKC folds it to ASCII digits, as it does
-    for "²" and "①". Another piece, such as "❶", stays as it is."""
-    if piece.isdigit():
-        folded = unicodedata.normalize("NFKC", piece)
-        if folded.isascii() and folded.isdigit():
-            return num2str(folded)
-    return piece
 
 # Pinyin writes ü with its dots only after n and l, and nüe and lüe keep them
 # too (Wikipedia, "Pinyin", revision 1384755350, section "The ⟨ü⟩ sound").
@@ -93,7 +103,7 @@ class JiebaPhonemizer(BasePhonemizer):
         """The words of *text* as Jieba cuts them, with digits read as Chinese numbers."""
         jieba = require_engine("jieba", "Jieba", "zh-phonemizers")
         self.get_lang(lang)
-        return " ".join(_read_number(word) for word in jieba.cut(_ascii_digits(text), cut_all=False))
+        return " ".join(_numbers(jieba.cut(text, cut_all=False)))
 
 
 class BaseChinesePinyinPhonemizer(BasePhonemizer):
@@ -195,10 +205,10 @@ class BaseChinesePinyinPhonemizer(BasePhonemizer):
         self.get_lang(lang)
         if self.jieba:
             import jieba
-            for chunk in jieba.cut(_ascii_digits(text), cut_all=False):
+            for chunk in _numbers(jieba.cut(text, cut_all=False)):
                 if chunk.isspace():
                     continue  # each word already ends in a space
-                phones += self.get_pinyin(_read_number(chunk))
+                phones += self.get_pinyin(chunk)
                 phones += [" "]  # keep jieba whitespace
         else:
             phones = self.get_pinyin(text)

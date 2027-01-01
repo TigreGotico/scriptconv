@@ -69,18 +69,36 @@ class TestVendoredChinese(unittest.TestCase):
         # full-width, Arabic-Indic and Devanagari digits for 123
         for number in ("１２３", "١٢٣", "१२३", "1２٣"):
             self.assertEqual(backend.phonemize_string(f"我有{number}个"), "我 有 一百二十三 个", number)
+        # 50 is 五十, 10 is 十, 12 is 十二, 30 is 三十
+        for text, spoken in (("增长５０%", "增长 五十 %"), ("１０月１日１２点３０分", "十 月 一 日 十二 点 三十 分"),
+                             ("我有３", "我 有 三")):
+            self.assertEqual(backend.phonemize_string(text), spoken, text)
 
-    def test_a_digit_with_no_ascii_form_stays_as_it_is(self):
+    def test_a_space_ends_a_number(self):
+        from scriptconv.phonemizers.zh import JiebaPhonemizer
+        self.assertEqual(JiebaPhonemizer().phonemize_string("１ ２"), "一   二")
+
+    def test_a_digit_beside_ascii_text_keeps_its_reading(self):
+        from scriptconv.phonemizers.zh import JiebaPhonemizer
+        backend = JiebaPhonemizer()
+        # Jieba joins an ASCII digit to an ASCII neighbour in one piece. A digit of
+        # another script stays a piece of its own, and is read.
+        for text, spoken in (("买A４纸", "买 A 四 纸"), ("去１号店", "去 一 号店"), ("版本v２.０", "版本 v 二 . 零")):
+            self.assertEqual(backend.phonemize_string(text), spoken, text)
+
+    def test_a_digit_with_no_number_stays_as_it_is(self):
         from scriptconv.phonemizers.zh import JiebaPhonemizer, PypinyinPhonemizer
-        # "❶" and the Ethiopic digit one pass str.isdigit(), and NFKC gives no ASCII digit for them
-        for digit in ("❶", "፩"):
-            self.assertIn(digit, JiebaPhonemizer().phonemize_string(f"我有{digit}个"))
+        # each one passes str.isdigit(). NFKC gives no ASCII form for "❶" and the Ethiopic
+        # digit one, "(1)" for "⑴" and "0," for "🄁"
+        for digit in ("❶", "፩", "⑴", "🄁"):
+            self.assertEqual(JiebaPhonemizer().phonemize_string(f"我有{digit}个"), f"我 有 {digit} 个")
             self.assertIn(digit, "".join(PypinyinPhonemizer().phonemize_to_list(f"我有{digit}个", "zh")))
 
     def test_a_digit_that_nfkc_folds_reads_as_a_number(self):
         from scriptconv.phonemizers.zh import JiebaPhonemizer
-        for digit in ("²", "①"):
-            self.assertEqual(JiebaPhonemizer().phonemize_string(digit), {"²": "二", "①": "一"}[digit])
+        # superscript two, circled one, and one with a full stop
+        for digit, spoken in (("²", "二"), ("①", "一"), ("⒈", "一")):
+            self.assertEqual(JiebaPhonemizer().phonemize_string(digit), spoken, digit)
 
     def test_pinyin_backend_reads_a_number_in_the_digits_of_another_script(self):
         from scriptconv.phonemizers.zh import PypinyinPhonemizer
