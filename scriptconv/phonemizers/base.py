@@ -25,6 +25,8 @@ from typing import (Callable, ClassVar, Container, Iterable, Iterator, List, Lit
                     Union)
 
 from scriptconv.phonemizers.enums import Alphabet
+from scriptconv.phonemizers.errors import (FrontendError, MissingLanguageError, ModelUnavailableError, StageError,
+                                           UnreadTextError, UnsupportedLanguageError)
 from scriptconv.scripts import char_script
 from scriptconv.version import VERSION_STR
 
@@ -189,33 +191,6 @@ def split_clauses(sentence: str) -> List[Tuple[str, Optional[str]]]:
     return clauses
 
 
-class FrontendError(ValueError):
-    """Text could not become phonemes."""
-
-
-class UnsupportedLanguageError(FrontendError):
-    """A backend has no support for the language it was given."""
-
-
-class StageError(FrontendError):
-    """A text stage failed in strict mode."""
-
-
-class UnreadTextError(FrontendError):
-    """Text reached no phoneme in strict mode.
-
-    ``unread`` holds the pieces of text that gave no phonemes.
-    """
-
-    def __init__(self, message: str, unread: Tuple[str, ...] = ()):
-        super().__init__(message)
-        self.unread = tuple(unread)
-
-
-class ModelUnavailableError(FrontendError):
-    """A model is not cached and cannot be fetched offline."""
-
-
 @dataclasses.dataclass(frozen=True)
 class PhonemizerIdentity:
     """What produced a phoneme sequence, for a voice to record and compare."""
@@ -315,13 +290,6 @@ class Segment:
     """The runs of :attr:`text` that reach the listener as nothing or as raw characters, in text order.
     When :attr:`text` is ``None``, as for a backend that reads whole text, ``start`` and ``end`` index the
     staged text of the cut that the run came from, and only ``text`` identifies it."""
-
-
-class MissingLanguageError(ValueError):
-    """No language reached :meth:`BasePhonemizer.match_lang`: the target was ``None``, ``""`` or ``"und"``.
-
-    This is a defect of the caller, not a language the backend lacks.
-    """
 
 
 def _primary_subtag(lang: str) -> str:
