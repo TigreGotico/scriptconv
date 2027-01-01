@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a241](https://github.com/TigreGotico/scriptconv/tree/0.0.4a241) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a240...0.0.4a241)
+
+**Merged pull requests:**
+
+- test: pin the public API [\#620](https://github.com/TigreGotico/scriptconv/pull/620) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a240](https://github.com/TigreGotico/scriptconv/tree/0.0.4a240) (2027-01-01)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a239...0.0.4a240)
@@ -384,10 +392,6 @@
 ## [0.0.4a191](https://github.com/TigreGotico/scriptconv/tree/0.0.4a191) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a190...0.0.4a191)
-
-**Merged pull requests:**
-
-- ci: add docs standard check [\#505](https://github.com/TigreGotico/scriptconv/pull/505) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a190](https://github.com/TigreGotico/scriptconv/tree/0.0.4a190) (2026-11-27)
 
