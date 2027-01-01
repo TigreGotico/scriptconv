@@ -105,4 +105,4 @@ class Phonemizer(str, Enum):
 
 
 # Last, because the registry rows need the two enums above.
-from scriptconv.phonemizers.registry import PHONEMIZER_SINCE  # noqa: E402
+from scriptconv.phonemizers.registry import PHONEMIZER_SINCE as PHONEMIZER_SINCE  # noqa: E402
