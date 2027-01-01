@@ -10,6 +10,7 @@ core has no dependencies, and each phonemizer engine sits behind an extra.
 |---|---|
 | `scriptconv/scripts.py`, `notation/`, `translit.py`, `cangjie.py`, `readings.py`, `conventions.py`, `graph.py` | The core modules, one docs page each |
 | `scriptconv/diacritics.py` | `diacritize` and `strip_diacritics`, and the diacritics graph edges |
+| `scriptconv/spellings.py` | `Spellings`, the text step that replaces words with their spellings ([docs/spellings.md](docs/spellings.md)) |
 | `scriptconv/frontend.py` | `TextFrontend`, the stage order for a voice |
 | `scriptconv/phonemizers/base.py` | `BasePhonemizer`, the contract of a backend |
 | `scriptconv/phonemizers/builtin.py` | `GraphemePhonemizer` and `UnicodeCodepointPhonemizer` |

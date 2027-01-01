@@ -395,6 +395,7 @@ normalize_script_tag("klingon")      # None
 | `Script`, `SCRIPT_REGISTRY`, `char_script`, `detect_script`, `script_distribution`, `script_runs`, `base_direction`, `lang_to_script`, `script_to_langs` | [scripts.md](scripts.md) |
 | `Notation`, `UnknownSymbolError`, `NotationInfo`, `NOTATION_INFO`, `convert`, `can_convert`, `convert_batch`, `looks_like_ipa` and the `*_to_ipa` and `ipa_to_*` functions | [notation.md](notation.md) |
 | `decompose_hangul`, `hira_to_kana`, `kana_to_hira` | [translit.md](translit.md) |
+| `Spellings` | [spellings.md](spellings.md) |
 | `cangjie_code`, `to_cangjie`, `to_pinyin`, `to_bopomofo` | [translit.md](translit.md) and [readings.md](readings.md) |
 | `Convention`, `Transition`, `CONVENTION_REGISTRY`, `conventions_for`, `restyle`, `strip`, `apply`, `detect_convention` | [conventions.md](conventions.md) |
 | `Representation`, `REPRESENTATIONS` | [graph.md](graph.md) |

@@ -211,4 +211,4 @@ A `revision` of `None` means that scriptconv cannot vouch for the stages, so
 the `version` difference shows.
 
 ---
-[← Prev](diacritics.md) · [Home](index.md) · [Next →](frontend.md)
+[← Prev](spellings.md) · [Home](index.md) · [Next →](frontend.md)
