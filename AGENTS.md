@@ -41,8 +41,7 @@ that moves out of those two folders takes it:
   `scriptconv.phonemizers.<engine>.<Class>`.
 - When the public module has another name (`ru.py` for `vosk_g2p`), it stays
   where it is. The package holds the copied files, the licence and
-  `UPSTREAM.md`. Its `__init__.py` holds the import lines for the names that
-  the copied module defines, and nothing else.
+  `UPSTREAM.md`. Its `__init__.py` holds a docstring and nothing else.
 - The copied files are under the package. Do not edit them.
 - The old path under `_thirdparty/` or `_vendored/` stays importable through one
   line until no package imports it.

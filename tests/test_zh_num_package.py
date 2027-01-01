@@ -1,4 +1,4 @@
-"""The Chinese number rules are the package ``scriptconv.phonemizers.zh_num``, and the old path gives each name."""
+"""The Chinese number rules are in the package ``scriptconv.phonemizers.zh_num``, and the old path gives each name."""
 import hashlib
 import importlib
 import pickle
@@ -28,12 +28,14 @@ NEW = "scriptconv.phonemizers.zh_num.num"
 ROOT = Path(__file__).resolve().parents[1]
 
 
-@pytest.mark.parametrize("path", ["scriptconv.phonemizers.zh_num", OLD])
-def test_each_path_gives_the_objects_of_the_copied_file(path):
-    module, copied = importlib.import_module(path), importlib.import_module(NEW)
-    given = [name for name in vars(module) if not name.startswith("__") and name != "num"]
-    assert sorted(given) == sorted(NAMES)
+def test_the_old_path_gives_the_objects_of_the_copied_file():
+    module, copied = importlib.import_module(OLD), importlib.import_module(NEW)
+    assert sorted(name for name in vars(module) if not name.startswith("__")) == sorted(NAMES)
     assert [name for name in NAMES if getattr(module, name) is not getattr(copied, name)] == []
+
+
+def test_the_package_gives_no_name_of_its_own():
+    assert [name for name in vars(package) if not name.startswith("__")] == ["num"]
 
 
 def test_the_zh_backends_read_numbers_with_the_copied_file():
