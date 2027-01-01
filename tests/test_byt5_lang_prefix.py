@@ -67,7 +67,7 @@ class TestByT5LangPrefix(unittest.TestCase):
 
     def model_input(self, cls, lang, word="w"):
         session = _RecordingSession()
-        with mock.patch("scriptconv.phonemizers.mul.make_session", return_value=session):
+        with mock.patch("scriptconv.phonemizers.mul.byt5.make_session", return_value=session):
             phonemizer = cls(model=self.model, tokenizer_config=self.tokenizer)
         phonemizer.phonemize_string(word, lang)
         (input_ids,) = session.input_ids
@@ -101,14 +101,14 @@ class TestByT5LangPrefix(unittest.TestCase):
 
     def test_decode_phones_skips_added_tokens_and_subtracts_three(self):
         session = _RecordingSession()
-        with mock.patch("scriptconv.phonemizers.mul.make_session", return_value=session):
+        with mock.patch("scriptconv.phonemizers.mul.byt5.make_session", return_value=session):
             phonemizer = ByT5Phonemizer(model=self.model, tokenizer_config=self.tokenizer)
         # 56 is byte '5' (ids 0-2 are added tokens); id 1 is </s>.
         self.assertEqual(phonemizer._decode_phones([56, 1]), "5")
 
     def test_greedy_decode_stops_after_512_steps(self):
         session = _NeverEndingSession()
-        with mock.patch("scriptconv.phonemizers.mul.make_session", return_value=session):
+        with mock.patch("scriptconv.phonemizers.mul.byt5.make_session", return_value=session):
             phonemizer = ByT5Phonemizer(model=self.model, tokenizer_config=self.tokenizer)
         out = phonemizer.phonemize_string("a", "en-US")
         self.assertEqual(session.calls, 512)
