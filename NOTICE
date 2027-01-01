@@ -42,7 +42,7 @@ Licence: LicenseRef-CMUdict, scriptconv/phonemizers/_thirdparty/dizione/built/LI
 Path: scriptconv/phonemizers/_thirdparty/dizione/built/homographs.json
 
 Unit: F5-TTS convert_char_to_pinyin
-Upstream: https://github.com/SWivid/F5-TTS, commit 600e5fd
+Upstream: https://github.com/SWivid/F5-TTS, commit 600e5fdfbf319f84735557aca80a7aaf60d487e6
 Licence: MIT, scriptconv/phonemizers/f5tts/LICENSE
 Path: scriptconv/phonemizers/f5tts/pinyin_tokens.py
 Path: scriptconv/phonemizers/f5tts/UPSTREAM.md

@@ -33,9 +33,18 @@ their own with this layout. A new copied engine has this layout, and a unit
 that moves out of those two folders takes it:
 
 - The engine is a package `scriptconv/phonemizers/<engine>/`.
-- The wrapper is `__init__.py` of that package, so each class keeps the path
+- When the public module is named for the engine
+  (`scriptconv.phonemizers.f5tts`), the wrapper is `__init__.py` of the
+  package, so each class keeps the path
   `scriptconv.phonemizers.<engine>.<Class>`.
+- When the public module has another name (`ru.py` for `vosk_g2p`), it stays
+  where it is. The package holds the copied files, the licence and
+  `UPSTREAM.md`.
 - The copied files are under the package. Do not edit them.
+- The old path under `_thirdparty/` or `_vendored/` stays importable through one
+  line until no package imports it.
+- `tests/test_wheel_licences.py` lists the engine folder in `VENDORED`, and each
+  file of ours in it in `FIRST_PARTY`.
 - `UPSTREAM.md` in the package states the project, the URL, the commit, the
   licence and each local change.
 - When the `Path` of a unit is a whole package folder and the unit has no
