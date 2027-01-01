@@ -2,16 +2,30 @@
 import dataclasses
 import json
 
-from scriptconv.frontend import Chunk, FrontendConfig, Stages, TextFrontend, spoken_normalizer
+from differential.common import call
+from differential.stubs import (
+    BoundedStub,
+    CapitalStub,
+    HookStub,
+    OwnedStub,
+    WholeBoundedStub,
+    WholeStub,
+)
+from scriptconv.frontend import (
+    Chunk,
+    FrontendConfig,
+    Stages,
+    TextFrontend,
+    spoken_normalizer,
+)
 from scriptconv.graph import ConversionGraph
-from scriptconv.phonemizers import Alphabet, Phonemizer, get_phonemizer, get_phonemizer_class
+from scriptconv.phonemizers import (
+    Alphabet,
+    Phonemizer,
+    get_phonemizer,
+    get_phonemizer_class,
+)
 from scriptconv.phonemizers.base import GraphemePhonemizer, UnicodeCodepointPhonemizer
-from scriptconv.version import VERSION_STR
-
-from differential.common import call, plain
-from differential.stubs import (BoundedStub, CapitalStub, HookStub, OwnedStub, WholeBoundedStub,
-                                WholeStub)
-
 
 COMBOS = [(chunk, keep) for chunk in Chunk for keep in (False, True)]
 
@@ -30,7 +44,7 @@ def _config(line_lang, keep, **kwargs):
 
 # name -> (backend factory, FrontendConfig arguments)
 PINNED = {
-    "graphemes": (GraphemePhonemizer, lambda: {}),
+    "graphemes": (GraphemePhonemizer, dict),
     "unicode": (UnicodeCodepointPhonemizer, lambda: {"normalizer": spoken_normalizer(),
                                                      "alphabet": Alphabet.UNICODE}),
     "stub": (CapitalStub, lambda: {"normalizer": spoken_normalizer(),
@@ -40,7 +54,7 @@ PINNED = {
                                        "stages": Stages(diacritizer_model="differential", casing=_casing)}),
     "stub-whole": (WholeStub, lambda: {"normalizer": spoken_normalizer()}),
     "stub-bounded": (BoundedStub, lambda: {"normalizer": spoken_normalizer()}),
-    "stub-whole-bounded": (WholeBoundedStub, lambda: {}),
+    "stub-whole-bounded": (WholeBoundedStub, dict),
 }
 
 # name -> (alphabet, languages it gets; None is every language)
@@ -99,17 +113,6 @@ def _frontend_result(frontend, text, chunk):
     return result
 
 
-def identity_of(source, *lang):
-    """The identity of a frontend, or of a backend for *lang*, with the scriptconv version masked."""
-    identity = source.identity(*lang)
-    if identity.revision is not None:
-        identity = dataclasses.replace(identity, revision=identity.revision.replace(
-            f"scriptconv=={VERSION_STR}", "scriptconv==<version>"))
-    if identity.version == VERSION_STR:
-        identity = dataclasses.replace(identity, version="<version>")
-    return identity
-
-
 def _extras(frontend, text):
     """The frontend paths that one line per backend is enough for.
 
@@ -121,7 +124,7 @@ def _extras(frontend, text):
     frontend.register(graph)
     diacritized = frontend.with_backend(frontend.backend)
     diacritized.config = dataclasses.replace(frontend.config, stages=Stages(diacritize=True, lang="en-US"))
-    results = {"identity": call(identity_of, frontend),
+    results = {"identity": call(frontend.identity),
                "identity_differs_from": call(lambda: list(frontend.identity().differs_from(
                    frontend.backend.identity("en-US")))),
                "flat": call(frontend.phonemize_flat, text),
@@ -129,7 +132,7 @@ def _extras(frontend, text):
                "from_config": call(lambda: TextFrontend(dataclasses.replace(
                    frontend.config, phonemizer=Phonemizer.GRAPHEMES)).phonemize_flat(text)),
                "word_break": call(frontend.backend.word_break)}
-    repeats = (("identity_default_diacritizer", call(identity_of, diacritized), results["identity"]),
+    repeats = (("identity_default_diacritizer", call(diacritized.identity), results["identity"]),
                ("graph", call(lambda: list(graph.convert(text, "text", frontend.config.alphabet.value))),
                 results["phonemize"]),
                ("with_backend", call(frontend.with_backend(frontend.backend).phonemize_flat, text),
@@ -170,7 +173,7 @@ def backend_records(name, factory, make_config, lines, combos_of):
             if (line.lang, keep) not in frontends:
                 try:
                     frontend = TextFrontend(_config(line.lang, keep, **make_config()), factory())
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001 - the error is the recorded result
                     # a backend that cannot be built gives its error as the result of every line
                     frontends[line.lang, keep] = {"error": type(e).__name__, "message": str(e)}
                 else:

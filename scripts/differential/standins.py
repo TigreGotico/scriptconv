@@ -6,12 +6,11 @@ import sys
 import types
 from importlib import metadata
 
-from scriptconv.phonemizers import UnreadRun
-
+from scriptconv.phonemizers import UnreadRun, base
 
 # A closing quote or bracket that stands after a space stays with its sentence.
 _SENTENCE_END = re.compile(r"(?<=[.!?\u2026\u3002\uff01\uff1f\u061f])\s+(?![\s\u00bb\u203a\u201d\u2019)\]])|\n+")
-_DIGITS = "zero one two three four five six seven eight nine".split()
+_DIGITS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
 
 
 def sentence_tokenize(text):
@@ -19,25 +18,33 @@ def sentence_tokenize(text):
     return [part for part in (raw.strip() for raw in _SENTENCE_END.split(text)) if part not in ("", "\u2022")]
 
 
+# every call of a stand-in with each argument it got; a probe clears it and records it
+CALLS = []
+
+
 def _normalize(text, lang, say_as=None, params=None):
+    mapped = vars(params) if params is not None else None
+    CALLS.append(["normalize", text, lang, vars(say_as) if say_as is not None else None, mapped])
     if "\u00a7" in text:
         raise ValueError("no reading for the section sign")
     if say_as is not None:
-        return f"{say_as.interpret_as}/{say_as.format}/{say_as.detail} {text}"
+        return f"{say_as.interpret_as}/{say_as.format}/{say_as.detail}/{lang}/{mapped} {text}"
     text = text.replace("Dr.", "Doctor").replace("%", " percent")
     return re.sub(r"[0-9]", lambda digit: f" {_DIGITS[int(digit[0])]} ", text).replace("  ", " ").strip()
 
 
 def _normalizer_unread(text, lang, params=None):
+    CALLS.append(["unread", text, lang, vars(params) if params is not None else None])
     return [UnreadRun(match[0], match.start(), match.end(), "normalizer")
             for match in re.finditer(r"[$\u20ac\u00a3\u00b0#@]+", text)]
 
 
 class _Diacritizer:
     def __init__(self, model, waqf=False, allow_restoration=False):
-        pass
+        self.arguments = [model, waqf, allow_restoration]
 
     def diacritize(self, text):
+        CALLS.append(["diacritize", text, *self.arguments])
         if "\u0640" in text:
             raise ValueError("no marks for a tatweel")
         return re.sub("([\u0628\u062a\u0643\u0644\u0645])", "\\1\u064e", text)
@@ -75,16 +82,19 @@ def stand_ins():
 
 @contextlib.contextmanager
 def fixed_versions(absent=("differential-absent",)):
-    """``importlib.metadata.version`` gives ``<name>``, and the names of *absent* are not installed."""
-    real = metadata.version
+    """``importlib.metadata.version`` gives ``<name>``, and the names of *absent* are not installed.
+
+    The scriptconv version of an identity reads ``<version>``.
+    """
+    real, real_own = metadata.version, base.VERSION_STR
 
     def version(name):
         if name in absent:
             raise metadata.PackageNotFoundError(name)
         return f"<{name}>"
 
-    metadata.version = version
+    metadata.version, base.VERSION_STR = version, "<version>"
     try:
         yield
     finally:
-        metadata.version = real
+        metadata.version, base.VERSION_STR = real, real_own

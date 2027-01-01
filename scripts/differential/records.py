@@ -1,5 +1,12 @@
 """Every record of one run."""
-from differential.frontends import COMBOS, ENVIRONMENT, PINNED, backend_records, registry_backend, selected
+from differential.frontends import (
+    COMBOS,
+    ENVIRONMENT,
+    PINNED,
+    backend_records,
+    registry_backend,
+    selected,
+)
 from differential.probes import probe_records
 from differential.standins import fixed_versions, stand_ins
 from differential.symbols import symbol_records
@@ -20,7 +27,7 @@ def records(lines, backends=None, pinned=False):
             factory, make_config = PINNED[name]
             yield from backend_records(
                 name, factory, make_config, spoken,
-                lambda line: [combo for combo in COMBOS if selected(name, line, combo, pinned_names)])
+                lambda line, name=name: [combo for combo in COMBOS if selected(name, line, combo, pinned_names)])
     if not pinned:
         yield from readings_records(spoken)
     for name in names:

@@ -22,6 +22,8 @@ def _parser():
     record.add_argument("--backends", help="comma-separated stub names or registry ids")
     record.add_argument("--pinned", action="store_true", help="only what depends on scriptconv and linguatag")
     symbols = commands.add_parser("symbols", help="write the keys of the tables of one tree")
+    symbols.add_argument("--drop", action="append", default=[], metavar="TABLE",
+                         help="a table that is deleted on purpose; without it, no table leaves the file")
     for command in (record, symbols):
         command.add_argument("--out", required=True)
         command.add_argument("--tree", default=REPOSITORY, help="the tree whose scriptconv is read")
@@ -56,8 +58,17 @@ def main(argv=None):
     logging.disable(logging.CRITICAL)
     found = _import_tree(args.tree)
     if args.command == "symbols":
-        from differential.symbols import tables
-        Path(args.out).write_text(json.dumps(tables(), ensure_ascii=False, sort_keys=True, indent=1) + "\n",
+        from differential.symbols import SYMBOLS, tables
+        found_tables = tables()
+        committed = json.loads(SYMBOLS.read_text(encoding="utf-8")) if SYMBOLS.exists() else {}
+        gone = sorted(name for name, keys in committed.items() if keys and not found_tables.get(name) and name not in args.drop)
+        if gone:
+            raise SystemExit(
+                f"differential: {SYMBOLS.name} holds the tables {gone} and the tree does not give them. If a "
+                "table moved or changed its name, point scripts/differential/symbols.py at its new place under "
+                "the same key; do not write the file again. If a table is deleted on purpose, run `symbols` "
+                "with --drop TABLE.")
+        Path(args.out).write_text(json.dumps(found_tables, ensure_ascii=False, sort_keys=True, indent=1) + "\n",
                                   encoding="utf-8")
         print(f"tables of scriptconv from {found}")
         return 0

@@ -9,12 +9,12 @@ reason in ``_NOT_TABLES``. It does not see a table inside a function or a class,
 string or a regular expression, or a table of another module.
 """
 import json
-from collections.abc import Mapping, Set
-
-from scriptconv import notation, scripts
+from collections.abc import Mapping
+from collections.abc import Set as AbstractSet
 
 from differential.common import call
 from differential.corpus import CORPUS
+from scriptconv import notation, scripts
 
 SYMBOLS = CORPUS.with_name("symbols.json")
 
@@ -59,9 +59,10 @@ def tables():
     """``{table: sorted keys}`` of every table; stops at a collection that is not accounted for."""
     found = {name: value for name, value in vars(notation).items()
              if not name.startswith("__") and name not in _NOT_TABLES
-             and isinstance(value, (Mapping, Set, list, tuple))}
+             and isinstance(value, (Mapping, AbstractSet, list, tuple))}
     # a table that lives elsewhere goes under the same key here
-    found["_LABEL_MAP"] = scripts._LABEL_MAP
+    if "_LABEL_MAP" in vars(scripts):
+        found["_LABEL_MAP"] = scripts._LABEL_MAP
     unknown = sorted(found.keys() - _CONVERTER_OF.keys())
     if unknown:
         raise SystemExit(f"differential: no converter is set for {unknown}. Add one to _CONVERTER_OF in "

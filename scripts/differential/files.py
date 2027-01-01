@@ -48,8 +48,9 @@ def read(path):
     rows = text.split("\n")
     if rows.pop() != "":
         raise RecordFileError(f"{path}: the file is truncated, its last line has no end")
-    header = _parse(path, 1, rows[0]).get("header") if rows else None
-    if header is None:
+    first = _parse(path, 1, rows[0]) if rows else None
+    header = first.get("header") if isinstance(first, dict) else None
+    if not isinstance(header, dict) or not {"records", "linguatag"} <= header.keys():
         raise RecordFileError(f"{path}: the first line is no header")
     if len(rows) - 1 != header["records"]:
         raise RecordFileError(f"{path}: the file is truncated or changed, its header says "
@@ -57,6 +58,9 @@ def read(path):
     found = {}
     for number, row in enumerate(rows[1:], 2):
         record = _parse(path, number, row)
+        if not (isinstance(record, dict) and isinstance(record.get("k"), list) and "r" in record
+                and len(record["k"]) == len(KEY_FIELDS)):
+            raise RecordFileError(f"{path}: line {number} is no record")
         key = tuple(record["k"])
         if key in found:
             raise RecordFileError(f"{path}: line {number} repeats the key {list(key)}")

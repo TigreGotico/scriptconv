@@ -31,5 +31,5 @@ def call(function, *args, **kwargs):
     """The result of *function*, or the exception it raises, as JSON types."""
     try:
         return plain(function(*args, **kwargs))
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - the error is the recorded result
         return {"error": type(e).__name__, "message": re.sub(r"0x[0-9a-f]+", "0x", str(e))}

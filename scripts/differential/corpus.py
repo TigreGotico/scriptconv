@@ -3,7 +3,6 @@ import dataclasses
 import re
 from pathlib import Path
 
-
 CORPUS = Path(__file__).resolve().parent.parent.parent / "tests" / "differential" / "corpus.tsv"
 
 

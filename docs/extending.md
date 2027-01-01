@@ -150,9 +150,15 @@ of symbols has its reason in `_NOT_TABLES` of `symbols.py`. The command does not
 see a table inside a function or a class, a table written as a string or a
 regular expression, or a table of another module.
 
-A pull request that moves a table keeps the keys of `symbols.json` equal. It
-changes only the place in `scripts/differential/symbols.py` that the command
-reads the table from.
+The command does not write the file when a table of the committed
+`symbols.json` is gone from the tree. This occurs when a table moves or changes
+its name. Do not write the file again. Point `scripts/differential/symbols.py`
+at the new place of the table, under the same key. When a table is deleted on
+purpose, name it with `--drop`:
+
+```bash
+python scripts/differential symbols --drop _TABLE --out tests/differential/symbols.json
+```
 
 ---
 [← Prev](sentence-gate.md) · [Home](index.md) · [Next →](cli.md)

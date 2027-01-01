@@ -46,7 +46,7 @@ def test_the_pinned_backends_give_the_golden_records(tmp_path):
 def test_the_symbols_file_holds_the_tables_of_the_tree(tmp_path):
     found_path = tmp_path / "symbols.json"
     run = subprocess.run([sys.executable, str(SCRIPT), "symbols", "--tree", str(TREE), "--out", str(found_path)],
-                         capture_output=True, text=True)
+                         capture_output=True, text=True, check=False)
     assert run.returncode == 0, run.stderr
     committed = json.loads(SYMBOLS.read_text(encoding="utf-8"))
     found = json.loads(found_path.read_text(encoding="utf-8"))

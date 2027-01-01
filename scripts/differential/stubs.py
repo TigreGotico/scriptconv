@@ -1,11 +1,15 @@
 """Stub backends that reach the paths of the frontend and of the base class."""
+import dataclasses
 import re
-
-from scriptconv.phonemizers import Alphabet, Segment, UnreadRun
-from scriptconv.phonemizers.base import BasePhonemizer, GraphemePhonemizer, split_clauses
+from typing import ClassVar
 
 from differential.standins import sentence_tokenize
-
+from scriptconv.phonemizers import Alphabet, Segment, UnreadRun
+from scriptconv.phonemizers.base import (
+    BasePhonemizer,
+    GraphemePhonemizer,
+    split_clauses,
+)
 
 # What the hook, table and unread stubs cannot read: Greek letters and emoji.
 _UNREADABLE = re.compile("[\u0370-\u03ff\U0001f300-\U0001faff]+")
@@ -26,7 +30,7 @@ def _table(marks):
 class CapitalStub(BasePhonemizer):
     """The text in capitals; the base class does the rest."""
 
-    script_languages = {"Latn": "en"}
+    script_languages: ClassVar = {"Latn": "en"}
     clause_mark_langs = frozenset({"en-US"})
 
     def phonemize_string(self, text, lang):
@@ -197,3 +201,125 @@ class UnreadStub(CapitalStub):
     def unread(self, text, lang):
         return tuple(UnreadRun(match[0], match.start(), match.end(), "backend")
                      for match in _UNREADABLE.finditer(text))
+
+
+class EmptyStub(CapitalStub):
+    """Gives no phonemes."""
+
+    def phonemize_string(self, text, lang):
+        return ""
+
+
+class OrderStub(CapitalStub):
+    """Two installed data distributions, whose order the revision keeps."""
+
+    revision_distributions = ("differential-z", "differential-a")
+
+
+class ResolvingStub(CapitalStub):
+    """Reads every tag as ``ru``, the one language where it reads the clause mark."""
+
+    clause_mark_langs = frozenset({"ru"})
+
+    @classmethod
+    def get_lang(cls, target_lang):
+        return "ru"
+
+
+class LoggedWholeStub(WholeStub):
+    """A whole-text backend with a log of the length of each read."""
+
+    def __init__(self):
+        super().__init__()
+        self.log = []
+
+    def phonemize_segments(self, text, lang):
+        self.log.append(len(text))
+        yield from super().phonemize_segments(text, lang)
+
+
+class NoSegmentsStub(CapitalStub):
+    """Reads whole text and gives no segments of its own."""
+
+    reads_whole_text = True
+
+
+class MixedStub(BoundedStub):
+    """A bounded clause that ends no sentence, then a segment that is not bounded, then an empty one."""
+
+    reads_whole_text = True
+    owned_stages = frozenset({"normalize"})
+
+    def phonemize_segments(self, text, lang):
+        for clause in text.split(","):
+            yield _bounded(clause.strip(), ",", clause.endswith("."))
+            yield Segment(tuple(clause.upper()), None, False, text=clause)
+            yield _bounded(clause.strip(), None, False)
+        yield Segment(())
+
+
+class FactoryStub(CapitalStub):
+    """What a factory builds: it keeps the arguments it got."""
+
+    def __init__(self, alphabet=Alphabet.IPA, model=None):
+        super().__init__(alphabet)
+        self.model = model
+
+
+class ArbtokFactory(FactoryStub):
+    pass
+
+
+class EuskaphoneFactory(FactoryStub):
+    pass
+
+
+class MirandeseFactory(FactoryStub):
+    pass
+
+
+class EspeakFactory(FactoryStub):
+    pass
+
+
+class UnreadBoundedStub(WholeBoundedStub):
+    """Bounded segments with no source text, and unread runs."""
+
+    def phonemize_segments(self, text, lang):
+        for segment in super().phonemize_segments(text, lang):
+            yield dataclasses.replace(segment, text=None)
+
+    def unread(self, text, lang):
+        return tuple(UnreadRun(match[0], match.start(), match.end(), "backend")
+                     for match in _UNREADABLE.finditer(text))
+
+
+class TrailingStub(CapitalStub):
+    """Reads whole text and ends no sentence."""
+
+    reads_whole_text = True
+
+    def phonemize_segments(self, text, lang):
+        for word in text.split():
+            yield Segment(tuple(word.upper()), None, False, text=word)
+
+
+class WordBreakStub(CapitalStub):
+    """A word break that is not a space."""
+
+    def word_break(self):
+        return Segment(("_",))
+
+
+class SplitStub(CapitalStub):
+    """Gives a blank sentence after the text."""
+
+    def split_sentences(self, text, lang):
+        return [text, " "]
+
+
+class DeclaredStub(CapitalStub):
+    """Declares one regional tag, for a tag that is near it and not equal."""
+
+    clause_mark_langs = frozenset({"de-DE"})
+    stress_mark_langs = frozenset({"de-DE"})

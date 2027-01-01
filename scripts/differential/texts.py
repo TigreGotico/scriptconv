@@ -1,13 +1,16 @@
 """The records of the functions that need no backend."""
 import scriptconv
+from differential.common import call
+from differential.stubs import CapitalStub
 from scriptconv import conventions, diacritics, notation, scripts
 from scriptconv.frontend import Stages
 from scriptconv.graph import ConversionGraph
-from scriptconv.phonemizers.base import BasePhonemizer, GraphemePhonemizer, join_sentences, split_clauses
-
-from differential.common import call
-from differential.stubs import CapitalStub
-
+from scriptconv.phonemizers.base import (
+    BasePhonemizer,
+    GraphemePhonemizer,
+    join_sentences,
+    split_clauses,
+)
 
 _CONVERTERS = [name for name in notation.__all__ if name.endswith("_to_ipa") or name.startswith("ipa_to_")
                or name in ("buckwalter_to_arabic", "arabic_to_buckwalter")]

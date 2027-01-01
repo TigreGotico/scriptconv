@@ -6,23 +6,46 @@ import dataclasses
 import re
 import sys
 
-from scriptconv.frontend import Chunk, FrontendConfig, Stages, TextFrontend, spoken_normalizer
+from differential.api_probes import API_PROBES
+from differential.common import call
+from differential.standins import fixed_versions
+from differential.stubs import (
+    BoundedStub,
+    BreakStub,
+    CapitalStub,
+    DataStub,
+    EngineDataStub,
+    EngineStub,
+    HookStub,
+    MissingEngineStub,
+    NearStub,
+    OwnedStub,
+    SisterStub,
+    StressStub,
+    SubGraphemeStub,
+    TraceStub,
+    UnreadStub,
+    WholeBoundedStub,
+    WholeStub,
+)
+from scriptconv.frontend import (
+    Chunk,
+    FrontendConfig,
+    Stages,
+    TextFrontend,
+    spoken_normalizer,
+)
 from scriptconv.graph import ConversionGraph
 from scriptconv.phonemizers import Alphabet
-from scriptconv.phonemizers.base import (BasePhonemizer, GraphemePhonemizer,
-                                         UnicodeCodepointPhonemizer)
-
-from differential.common import call
-from differential.frontends import identity_of
-from differential.standins import fixed_versions
-from differential.stubs import (BoundedStub, BreakStub, CapitalStub, DataStub, EngineDataStub,
-                                EngineStub, HookStub, MissingEngineStub, NearStub, OwnedStub,
-                                SisterStub, StressStub, SubGraphemeStub, TraceStub, UnreadStub,
-                                WholeBoundedStub, WholeStub)
+from scriptconv.phonemizers.base import (
+    BasePhonemizer,
+    GraphemePhonemizer,
+    UnicodeCodepointPhonemizer,
+)
 
 _ARABIC = "كتب الولد درسا، ثم ذهب."
 _TEXT = f"Dr. Lo pays 5%, goes. {_ARABIC} Ok?\n\nNo: yes."
-_UNREAD = ("😀, 😀, ok, fine.", "ok, 😀, 😀.", "Ωμέγα; Ω, Ω, yes. Ω!", "Ω, Ω, Ω, ok? Ω, ok.", "5$ 😀, #, ok.")
+_UNREAD = ("😀, 😀, ok, fine.", "ok, 😀, 😀.", "Ωμέγα; Ω, Ω, yes. Ω!", "Ω, Ω, Ω, ok? Ω, ok.", "5$ 😀, #, ok.", "5 $Ω ok. Ω$ no.")
 _TAGS = (None, "", "und", "en-US", "en-IN", "gsw", "de-AT", "pt-BR", "pt", "es-MX", "arz", "fr")
 
 
@@ -67,6 +90,8 @@ _VARIANTS = {
     "casing": Stages(casing=_tilde),
     "casing clause": Stages(casing=_caret, chunk="clause"),
     "paragraph": Stages(chunk="paragraph", lang="en-GB"),
+    "empty": Stages(),
+    "model": Stages(lang="ar", diacritizer_model="other"),
 }
 
 
@@ -77,7 +102,9 @@ def _stage_probes():
                           ("graphemes", GraphemePhonemizer)):
         for label, own in (("own", Stages(diacritizer_model="differential")),
                            ("off", Stages(diacritizer_model="differential", normalize=False,
-                                          diacritize=False, casing=_caret, lang="en-US"))):
+                                          diacritize=False, casing=_caret, lang="en-US")),
+                           ("sized", Stages(diacritizer_model="own", lang="pt-PT", chunk="clause")),
+                           ("arabic", Stages(diacritizer_model="own", lang="ar", chunk="paragraph"))):
             frontend = TextFrontend(FrontendConfig("en-US", stages=own, normalizer=_tag), factory())
             yield f"stages {name} {label}", {variant: _all_outputs(frontend, stages)
                                              for variant, stages in _VARIANTS.items()}
@@ -119,7 +146,7 @@ def _strict_and_say_as():
     sys.modules["text2tashkeel"] = None
     try:
         yield "strict without diacritizer", {
-            f"{lang} {strict}": call(lambda: type(TextFrontend(
+            f"{lang} {strict}": call(lambda lang=lang, strict=strict: type(TextFrontend(
                 FrontendConfig(lang, strict=strict), CapitalStub())).__name__)
             for lang in ("ar", "en-US") for strict in (False, True)}
     finally:
@@ -152,7 +179,7 @@ def _languages():
         "match_lang": call(NearStub.match_lang, tag, list(NearStub.SUPPORTED_LANGS)),
         "match_lang one": call(BasePhonemizer.match_lang, tag, "pt-PT"),
         "match_lang arabic": call(BasePhonemizer.match_lang, tag, ["ar", "de"]),
-        "frontend": call(lambda: TextFrontend(FrontendConfig(tag), NearStub()).phonemize_flat("ok")),
+        "frontend": call(lambda tag=tag: TextFrontend(FrontendConfig(tag), NearStub()).phonemize_flat("ok")),
     } for tag in _TAGS}
     stressed = "за\u0301мок, мо\u0301ре. café"
     yield "stress marks", {tag: [call(backend.phonemize_string, stressed, tag),
@@ -177,8 +204,8 @@ def _direct_calls():
         frontend = TextFrontend(FrontendConfig("en-US", keep_punctuation=keep), BreakStub())
         results[f"breaks frontend {int(keep)}"] = _all_outputs(frontend, None, text)
     yield "direct", results
-    yield "alphabet", {alphabet.value: [call(lambda: BoundedStub(alphabet=alphabet).alphabet),
-                                        call(lambda: CapitalStub(alphabet=alphabet).alphabet)]
+    yield "alphabet", {alphabet.value: [call(lambda alphabet=alphabet: BoundedStub(alphabet=alphabet).alphabet),
+                                        call(lambda alphabet=alphabet: CapitalStub(alphabet=alphabet).alphabet)]
                        for alphabet in Alphabet}
 
 
@@ -191,7 +218,7 @@ def _grapheme_rules():
     rules = ({}, {"lowercase": False}, {"in_word_chars": ""}, {"in_word_chars": ":"},
              {"replace_chars": {"a": "@"}}, {"drop_chars": "l_"}, {"stress_notation": "none"},
              {"stress_notation": "sideways"})
-    results = [call(lambda: GraphemePhonemizer(**rule).phonemize_string(text, "en-US")) for rule in rules]
+    results = [call(lambda rule=rule: GraphemePhonemizer(**rule).phonemize_string(text, "en-US")) for rule in rules]
     results.append(call(_Underscores().phonemize_string, text, "en-US"))
     yield "grapheme rules", results
     yield "unicode forms", [call(UnicodeCodepointPhonemizer(form).phonemize_string, "é ﬁ ² Å", "en-US")
@@ -228,7 +255,7 @@ _IDENTITY_BACKENDS = (CapitalStub, SisterStub, EngineStub, DataStub, EngineDataS
 def _identities():
     results = {}
     for factory in _IDENTITY_BACKENDS:
-        results[factory.__name__] = [call(lambda: identity_of(factory(), tag))
+        results[factory.__name__] = [call(lambda factory=factory, tag=tag: factory().identity(tag))
                                      for tag in ("en-US", "gsw", "arz", "ru")]
     yield "identity backend", results
     stages = {"plain": Stages(), "diacritize": Stages(diacritize=True), "no normalize": Stages(normalize=False),
@@ -243,17 +270,17 @@ def _identities():
                         config = FrontendConfig(lang, stages=own, normalizer=normalizer,
                                                 keep_punctuation=label == "plain")
                         results[f"{lang} {label} {name}"] = call(
-                            lambda: identity_of(TextFrontend(config, CapitalStub())))
+                            lambda config=config: TextFrontend(config, CapitalStub()).identity())
         yield f"identity frontend absent={list(absent)}", results
     strict = TextFrontend(FrontendConfig("en-US", phonemizer_lang="gsw"), DataStub())
-    yield "identity phonemizer lang", [call(identity_of, strict),
-                                       call(identity_of, strict.with_backend(EngineDataStub()))]
+    yield "identity phonemizer lang", [call(strict.identity),
+                                       call(lambda: strict.with_backend(EngineDataStub()).identity())]
     yield "identity differs", call(lambda: dataclasses.replace(
         SisterStub().identity("en-US"), version="0").differs_from(EngineStub().identity("ru")))
 
 
 def probe_records():
     for probes in (_stage_probes, _reader_cache, _unread_and_whole, _strict_and_say_as, _caller_backend,
-                   _languages, _direct_calls, _grapheme_rules, _lazy, _identities):
+                   _languages, _direct_calls, _grapheme_rules, _lazy, _identities, *API_PROBES):
         for name, result in probes():
             yield {"type": "probe", "backend": name, "result": result}
