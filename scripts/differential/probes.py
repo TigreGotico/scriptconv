@@ -36,7 +36,7 @@ from scriptconv.frontend import (
     spoken_normalizer,
 )
 from scriptconv.graph import ConversionGraph
-from scriptconv.phonemizers import Alphabet
+from scriptconv.phonemizers import PHONEMIZER_REGISTRY, PHONEMIZER_SINCE, Alphabet
 from scriptconv.phonemizers.base import (
     BasePhonemizer,
     GraphemePhonemizer,
@@ -279,8 +279,14 @@ def _identities():
         SisterStub().identity("en-US"), version="0").differs_from(EngineStub().identity("ru")))
 
 
+def _registry_table():
+    yield "registry table", [[[member.value, *row] for member, row in PHONEMIZER_REGISTRY.items()],
+                             sorted([member.value, since] for member, since in PHONEMIZER_SINCE.items())]
+
+
 def probe_records():
     for probes in (_stage_probes, _reader_cache, _unread_and_whole, _strict_and_say_as, _caller_backend,
-                   _languages, _direct_calls, _grapheme_rules, _lazy, _identities, *API_PROBES):
+                   _languages, _direct_calls, _grapheme_rules, _lazy, _identities, _registry_table,
+                   *API_PROBES):
         for name, result in probes():
             yield {"type": "probe", "backend": name, "result": result}

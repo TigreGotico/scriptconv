@@ -10,14 +10,15 @@ and the member table of each family page, ``docs/backends-<family>.md``.
 two markers. ``--check`` also prints how many backends the enum holds and how
 many the family pages name, and fails unless each backend is named once.
 
-The rows come from ``Phonemizer`` (enums.py), ``PHONEMIZER_REGISTRY`` and
-``LANG_DEFAULTS`` (registry.py) and ``PHONEMIZER_SINCE`` (enums.py), in the order of the enum.
+The rows come from the backend rows and ``LANG_DEFAULTS`` of registry.py, in the order of the
+``Phonemizer`` enum.
 """
 import sys
 from pathlib import Path
 
-from scriptconv.phonemizers.enums import PHONEMIZER_SINCE, Phonemizer
-from scriptconv.phonemizers.registry import COPYLEFT, LANG_DEFAULTS, NONFREE, PHONEMIZER_REGISTRY
+from scriptconv.phonemizers.enums import Phonemizer
+from scriptconv.phonemizers.registry import (_BACKENDS, COPYLEFT, LANG_DEFAULTS, NONFREE,
+                                              PHONEMIZER_REGISTRY)
 from scriptconv.scripts import lang_to_script
 
 DOC = Path(__file__).resolve().parent.parent / "docs" / "backends.md"
@@ -57,16 +58,16 @@ def table(values=None) -> str:
     """The rows of the members named in *values*, or of every member."""
     rows = ["| Backend | Class | Extra | Package | Since | Language default |",
             "|---|---|---|---|---|---|"]
+    by_member = {row.member: row for row in _BACKENDS}
     for member in Phonemizer:
         if values is not None and member.value not in values:
             continue
-        module, cls, extra = PHONEMIZER_REGISTRY[member]
-        package = next((name for prefix, name in PACKAGES.items()
-                        if module.startswith(prefix)), "scriptconv")
+        row = by_member[member]
+        package = PACKAGES.get(row.package, "scriptconv")
         langs = ", ".join(f"`{lang}`" for lang, chain in LANG_DEFAULTS.items()
                           if member in chain)
-        rows.append(f"| `{member.value}` | `{cls}` | `{extra or 'phonemizers'}` "
-                    f"| {package} | {PHONEMIZER_SINCE[member]} | {langs} |")
+        rows.append(f"| `{member.value}` | `{row.cls}` | `{row.extra or 'phonemizers'}` "
+                    f"| {package} | {row.since} | {langs} |")
     return "\n".join(rows) + "\n"
 
 
