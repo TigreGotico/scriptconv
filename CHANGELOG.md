@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a252](https://github.com/TigreGotico/scriptconv/tree/0.0.4a252) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a251...0.0.4a252)
+
+**Merged pull requests:**
+
+- refactor: the F5-TTS unit is an engine package [\#653](https://github.com/TigreGotico/scriptconv/pull/653) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a251](https://github.com/TigreGotico/scriptconv/tree/0.0.4a251) (2027-01-01)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a250...0.0.4a251)
@@ -376,17 +384,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a202...0.0.4a203)
 
-**Merged pull requests:**
-
-- feat: join the bounded clauses of a sentence in TextFrontend.segments [\#531](https://github.com/TigreGotico/scriptconv/pull/531) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.4a202](https://github.com/TigreGotico/scriptconv/tree/0.0.4a202) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a201...0.0.4a202)
-
-**Merged pull requests:**
-
-- fix: dizione revision covers a custom data directory; docs stop claiming a code hash [\#529](https://github.com/TigreGotico/scriptconv/pull/529) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a201](https://github.com/TigreGotico/scriptconv/tree/0.0.4a201) (2026-12-02)
 
