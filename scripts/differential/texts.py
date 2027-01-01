@@ -5,6 +5,7 @@ from differential.stubs import CapitalStub
 from scriptconv import conventions, diacritics, notation, scripts
 from scriptconv.frontend import Stages
 from scriptconv.graph import ConversionGraph
+from scriptconv.phonemizers import Alphabet
 from scriptconv.phonemizers.base import (
     BasePhonemizer,
     GraphemePhonemizer,
@@ -135,6 +136,9 @@ def pure_records(lines):
         yield {"type": "text", "line": line.number, "lang": line.lang, "result": text_results(line)}
         if any(tag.startswith("notation:") for tag in line.tags):
             yield {"type": "notation", "line": line.number, "result": notation_results(line)}
+    yield {"type": "representation ids", "result": {
+        "Alphabet": [member.value for member in Alphabet],
+        "REPRESENTATIONS": call(lambda: [[key, value] for key, value in scriptconv.REPRESENTATIONS.items()])}}
     yield {"type": "tables", "result": {
         "can_convert": [f"{a.value}>{b.value}" for a in notation.Notation for b in notation.Notation
                         if scriptconv.can_convert(a, b)],
