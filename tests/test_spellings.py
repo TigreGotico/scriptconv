@@ -180,3 +180,59 @@ def test_the_pattern_is_compiled_once():
     with patch("scriptconv.spellings.re.compile", wraps=re.compile) as compile_:
         assert [spellings.apply("foo bar") for _ in range(3)] == ["fuh bahr"] * 3
     assert compile_.call_count == 1
+
+
+NFD_E = unicodedata.normalize("NFD", "é")
+NFD_C = unicodedata.normalize("NFD", "ć")
+NFD_B = "b\u0301"
+
+
+@pytest.mark.parametrize("table, text, expected", [
+    ({"a": "X", "a b": "Y"}, f"a {NFD_B}", f"X {NFD_B}"),  # a mark follows the longer word
+    ({"a b c": "X", "b": "Y"}, f"a b {NFD_C}", f"a Y {NFD_C}"),  # a word inside the longer word
+    ({"fe fi": "X", "fi": "Y"}, f"{NFD_E}fe fi", f"{NFD_E}fe Y"),  # a mark comes before the longer word
+    ({"राम": "RAM", "राम कुमार": "RAMKUMAR"}, "राम कुमारी", "RAM कुमारी"),
+    ({"राम": "RAM", "राम कुमार": "RAMKUMAR"}, "राम कुमार है", "RAMKUMAR है"),
+    ({"ısı var": "X", "isi": "Y"}, "isi var", "Y var"),  # the longer word matches, and its lookup misses
+    ({"istanbul boğazı": "X", "boğazı": "Y"}, "İstanbul Boğazı", "İstanbul Y"),
+])
+def test_a_longer_word_that_does_not_apply_leaves_the_shorter_words(table, text, expected):
+    assert Spellings(table).apply(text) == expected
+
+
+def test_dotted_and_dotless_i_are_two_words():
+    assert Spellings({"ısı": "X", "isi": "Y"}).apply("ısı isi") == "X Y"
+
+
+def test_the_lookup_folds_a_final_sigma():
+    assert Spellings({"ΟΔΟΣ": "X"}).apply("οδοσ οδος") == "X X"
+
+
+@pytest.mark.parametrize("table", [{"": "X"}, {"": "X", "a": "Y"}])
+def test_an_empty_word_replaces_nothing(table):
+    assert Spellings(table).apply("a, b.") == ("Y, b." if "a" in table else "a, b.")
+
+
+@pytest.mark.parametrize("lang", ["", "../other", "..\\other", "other/fr", "/etc/fr"])
+def test_a_language_that_is_not_a_file_name_gives_an_empty_table(tmp_path, lang):
+    (tmp_path / "in").mkdir()
+    for name in ("other.txt", ".txt", "fr.txt"):
+        write(tmp_path, name, "foo: fuh\n")
+    assert Spellings.from_dir(tmp_path / "in", lang).replacements == {}
+    assert Spellings.from_dir(tmp_path, lang).replacements == {}
+
+
+def test_a_tag_of_three_letters_is_its_own_primary_language(tmp_path):
+    write(tmp_path, "mwl.txt", "foo: fuh\n")
+    write(tmp_path, "mw.txt", "foo: no\n")
+    assert Spellings.from_dir(tmp_path, "mwl-PT").replacements == {"foo": "fuh"}
+
+
+def test_a_directory_with_the_name_of_a_table_is_no_table(tmp_path):
+    (tmp_path / "es.txt").mkdir()
+    assert Spellings.from_dir(tmp_path, "es").replacements == {}
+
+
+def test_from_path_strips_the_space_before_the_colon(tmp_path):
+    write(tmp_path, "t.txt", "foo : fuh\n")
+    assert Spellings.from_path(tmp_path / "t.txt").replacements == {"foo": "fuh"}

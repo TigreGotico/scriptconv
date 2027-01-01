@@ -25,6 +25,10 @@ def _is_mark(char: str) -> bool:
     return bool(char) and unicodedata.category(char).startswith("M")
 
 
+def _continues_word(char: str) -> bool:
+    return bool(char) and (char.isalnum() or char == "_" or _is_mark(char))
+
+
 @dataclass(frozen=True)
 class Spellings:
     """A table of words and the spelling that replaces each one."""
@@ -58,6 +62,8 @@ class Spellings:
         """
         tag = lang.replace("_", "-")
         rows = {}
+        if not tag or "/" in tag or "\\" in tag:
+            return cls(rows)
         for name in dict.fromkeys((tag.split("-")[0], tag)):
             for candidate in dict.fromkeys((name, name.lower())):
                 path = os.path.join(directory, f"{candidate}.txt")
@@ -74,20 +80,33 @@ class Spellings:
 
     @cached_property
     def _compiled(self) -> tuple:
-        table = {_case_key(word): spelling for word, spelling in self.replacements.items()}
-        words = "|".join(map(re.escape, sorted(self.replacements, key=len, reverse=True)))
+        table = {_case_key(word): spelling for word, spelling in self.replacements.items() if word}
+        words = "|".join(map(re.escape, sorted(filter(None, self.replacements), key=len, reverse=True)))
         return re.compile(rf"(?<!\w)(?:{words})(?!\w)", re.IGNORECASE), table
 
     def apply(self, text: str) -> str:
         """Replace each whole word of the table in *text*, ignoring case, in one pass."""
-        if not self.replacements:
+        pattern, table = self._compiled if self.replacements else (None, None)
+        if not table:
             return text
-        pattern, table = self._compiled
-
-        def spelling(match: re.Match) -> str:
-            # \w does not hold a combining mark, and a mark joins the letter before it
-            if _is_mark(text[match.start() - 1:match.start()]) or _is_mark(text[match.end():match.end() + 1]):
-                return match[0]
-            return table.get(_case_key(match[0]), match[0])
-
-        return pattern.sub(spelling, text)
+        pieces, copied, pos = [], 0, 0
+        while (match := pattern.search(text, pos)) is not None:
+            start, spelling = match.start(), None
+            # \w holds no combining mark, and a mark joins the letter before it
+            if not _is_mark(text[start - 1:start]):
+                # IGNORECASE joins characters that casefold() keeps apart, so a match can have no row.
+                # The pattern gives the longest word first: a shorter word at the same place comes next.
+                while match is not None:
+                    end = match.end()
+                    if not _continues_word(text[end:end + 1]):
+                        spelling = table.get(_case_key(match[0]))
+                        if spelling is not None:
+                            break
+                    match = pattern.match(text, start, end - 1)
+            if spelling is None:
+                pos = start + 1
+                continue
+            pieces += (text[copied:start], spelling)
+            copied = pos = end
+        pieces.append(text[copied:])
+        return "".join(pieces)
