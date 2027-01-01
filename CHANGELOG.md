@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a250](https://github.com/TigreGotico/scriptconv/tree/0.0.4a250) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a249...0.0.4a250)
+
+**Merged pull requests:**
+
+- refactor: the registry holds one row for each backend [\#640](https://github.com/TigreGotico/scriptconv/pull/640) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a249](https://github.com/TigreGotico/scriptconv/tree/0.0.4a249) (2027-01-01)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a248...0.0.4a249)
@@ -381,17 +389,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a199...0.0.4a200)
 
-**Merged pull requests:**
-
-- fix: dizione revision names the active override table [\#525](https://github.com/TigreGotico/scriptconv/pull/525) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.4a199](https://github.com/TigreGotico/scriptconv/tree/0.0.4a199) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a198...0.0.4a199)
-
-**Merged pull requests:**
-
-- fix: give bifonia a pt primary subtag for por tags [\#526](https://github.com/TigreGotico/scriptconv/pull/526) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a198](https://github.com/TigreGotico/scriptconv/tree/0.0.4a198) (2026-12-01)
 
