@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a256](https://github.com/TigreGotico/scriptconv/tree/0.0.4a256) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a255...0.0.4a256)
+
+**Merged pull requests:**
+
+- fix: a joiner is part of its word, and only a language tag names a spellings file [\#663](https://github.com/TigreGotico/scriptconv/pull/663) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a255](https://github.com/TigreGotico/scriptconv/tree/0.0.4a255) (2027-01-01)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a254...0.0.4a255)
