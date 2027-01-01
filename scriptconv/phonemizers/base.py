@@ -69,8 +69,9 @@ _DASH_RUN = _HYPHENS | _DASHES
 # the first clause-ending mark of the run through the end of the run.
 _CLAUSE_BREAK = re.compile(
     r"(?<![^\w\s])(?=[^\w\s]*+\s)[^\w\s]*?((?:\.\.|\u2026|[,:;!?|\u060c\u061b\u061f])[^\w\s]*+)")
-# Starts only where a run of marks starts, so a long run is read once.
-_TRAILING_PUNCTUATION = re.compile(r"(?<![^\w\s])[^\w\s]++\s*+$")
+# Starts only where a run of marks starts, so a long run is read once. Up to three closing quotes or brackets can
+# follow with a space before each, as French writes them: "« Il est là. »".
+_TRAILING_PUNCTUATION = re.compile(r"(?<![^\w\s])[^\w\s]++(?:\s++[\u00bb\u203a\u201d\u2019)\]]++){0,3}+\s*+$")
 # A run of letters and digits, which ``remove_punctuation`` keeps, or one other character.
 _WORD_OR_MARK = re.compile(r"(?P<word>[^\W_]+)|(?P<mark>[\W_])", re.DOTALL)
 # One or more blank lines: a paragraph break.
