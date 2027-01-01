@@ -14,7 +14,7 @@ from scriptconv.phonemizers.mul import GruutPhonemizer
 
 @pytest.fixture(autouse=True)
 def empty_cache():
-    with patch.object(mul, "_GRUUT", mul._GruutProcessors()):
+    with patch.object(mul.gruut, "_GRUUT", mul._GruutProcessors()):
         yield
 
 
@@ -49,7 +49,7 @@ def test_missing_language_data_raises_the_install_hint(lang, text):
     with patch.object(gruut.lang, "find_lang_dir", return_value=None):
         with pytest.raises(RuntimeError, match=rf"did you install gruut\[{lang}\] \?"):
             GruutPhonemizer().phonemize_string(text, lang)
-    assert mul._GRUUT.processors == {}
+    assert mul.gruut._GRUUT.processors == {}
 
 
 def test_missing_data_that_gruut_reports_with_a_key_error_raises_the_install_hint():
@@ -58,7 +58,7 @@ def test_missing_data_that_gruut_reports_with_a_key_error_raises_the_install_hin
     with patch.dict(sys.modules, {"gruut": fake}):
         with pytest.raises(RuntimeError, match=r"did you install gruut\[ca\] \?"):
             GruutPhonemizer().phonemize_string("bon dia", "ca")
-    assert mul._GRUUT.processors == {}
+    assert mul.gruut._GRUUT.processors == {}
 
 
 @pytest.mark.parametrize("data, phonemes", [
