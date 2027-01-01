@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: which backends and stages download a model, where each file goes, how to fetch it before a run offline, and what each one raises when no copy exists
-source: scriptconv/diacritics.py (_default_phonikud_model, _nakdimon_model), scriptconv/phonemizers/g2pw.py (_hub_file), leokani.py, nemo_ipa.py, lir.py, en.py, mul.py
+source: scriptconv/diacritics.py (_default_phonikud_model, _nakdimon_model), scriptconv/phonemizers/g2pw.py (_hub_file), leokani.py, nemo_ipa.py, lir.py, en.py, mul/
 generated: no
 verify: python scripts/check_doc_page.py docs/offline.md
 see: docs/backends.md, docs/diacritics.md, docs/troubleshooting.md
