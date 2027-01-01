@@ -21,6 +21,7 @@ core has no dependencies, and each phonemizer engine sits behind an extra.
 | `scriptconv/phonemizers/enums.py` | The `Phonemizer` and `Alphabet` enums |
 | `scriptconv/phonemizers/registry.py` | `PHONEMIZER_REGISTRY`, `LANG_DEFAULTS`, `get_phonemizer` |
 | `scriptconv/phonemizers/f5tts/` | The F5-TTS backends and their copied engine |
+| `scriptconv/phonemizers/zh_num/` | The copied Chinese number rules that `zh.py` uses |
 | `scriptconv/phonemizers/_thirdparty/`, `_vendored/` | Copied engines, each named in `NOTICE` |
 | `scripts/` | The differential harness `differential/` ([docs/extending.md](docs/extending.md#differential-harness)), the licence check, the backend table generator, the docs page check, the figure generator `docs_figures.py` and measurement scripts |
 | `examples/` | Runnable examples, run by `tests/test_examples.py` |
@@ -41,12 +42,12 @@ that moves out of those two folders takes it:
   `scriptconv.phonemizers.<engine>.<Class>`.
 - When the public module has another name (`ru.py` for `vosk_g2p`), it stays
   where it is. The package holds the copied files, the licence and
-  `UPSTREAM.md`.
+  `UPSTREAM.md`. Its `__init__.py` holds a docstring and nothing else.
 - The copied files are under the package. Do not edit them.
 - The old path under `_thirdparty/` or `_vendored/` stays importable through one
   line until no package imports it.
 - `tests/test_wheel_licences.py` lists the engine folder in `VENDORED`, and each
-  file of ours in it in `FIRST_PARTY`.
+  Python file of ours in it in `FIRST_PARTY`.
 - `UPSTREAM.md` in the package states the project, the URL, the commit, the
   licence and each local change.
 - When the `Path` of a unit is a whole package folder and the unit has no

@@ -35,7 +35,7 @@ import unicodedata
 from typing import List
 
 from scriptconv.phonemizers.base import BasePhonemizer, UnreadTextError, require_engine
-from scriptconv.phonemizers._thirdparty.zh_num import num2str
+from scriptconv.phonemizers.zh_num.num import num2str
 from scriptconv.phonemizers.enums import Alphabet
 
 LOG = logging.getLogger(__name__)
