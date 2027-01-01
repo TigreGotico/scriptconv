@@ -36,6 +36,39 @@ class TestVendoredChinese(unittest.TestCase):
             num2str("123"),
         )
 
+    # the values are the standard Chinese readings of each number
+    def test_zh_num_units_zero_and_decimal_point(self):
+        from scriptconv.phonemizers._thirdparty.zh_num import num2str
+        for digits, spoken in (("0", "零"), ("10", "十"), ("105", "一百零五"), ("10000", "一万"),
+                               ("100000000", "一亿"), ("3.14", "三点一四"), ("0.5", "零点五")):
+            self.assertEqual(num2str(digits), spoken, digits)
+
+    def test_zh_num_replacements(self):
+        from scriptconv.phonemizers._thirdparty import zh_num
+        for pattern, replace, text, spoken in (
+                (zh_num.RE_NUMBER, zh_num.replace_number, "-5", "负五"),
+                (zh_num.RE_INTEGER, zh_num.replace_negative_num, "-10", "负十"),
+                (zh_num.RE_FRAC, zh_num.replace_frac, "-1/3", "负三分之一"),
+                (zh_num.RE_PERCENTAGE, zh_num.replace_percentage, "-50%", "负百分之五十"),
+                (zh_num.RE_RANGE, zh_num.replace_range, "3-5", "三到五"),
+                (zh_num.RE_DEFAULT_NUM, zh_num.replace_default_num, "110", "幺幺零"),
+                (zh_num.RE_POSITIVE_QUANTIFIERS, zh_num.replace_positive_quantifier, "3+个", "三多个")):
+            self.assertEqual(pattern.sub(replace, text), spoken, text)
+
+    def test_jieba_reads_digits_as_numbers(self):
+        from scriptconv.phonemizers.zh import JiebaPhonemizer
+        backend = JiebaPhonemizer()
+        # Jieba cuts full-width digits one by one, so one digit is given
+        for text, spoken in (("我有123个", "我 有 一百二十三 个"), ("我有３个", "我 有 三 个")):
+            self.assertEqual(backend.phonemize_string(text), spoken, text)
+
+    def test_pinyin_backend_reads_digits_as_numbers(self):
+        from scriptconv.phonemizers.zh import PypinyinPhonemizer
+        backend = PypinyinPhonemizer()
+        # 一 has the fourth tone before a third tone (yì bǎi)
+        for digits, tokens in (("123", ["yì", "bǎi", "èr", "shí", "sān", " "]), ("３", ["sān", " "])):
+            self.assertEqual(backend.phonemize_to_list(digits, "zh"), tokens, digits)
+
 
 class TestPinyinRetone(unittest.TestCase):
     def test_retone_tone_marks(self):
