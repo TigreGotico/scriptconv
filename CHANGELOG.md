@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.0.4a254](https://github.com/TigreGotico/scriptconv/tree/0.0.4a254) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a253...0.0.4a254)
+
+**Merged pull requests:**
+
+- feat: a text step that replaces words with their spellings [\#661](https://github.com/TigreGotico/scriptconv/pull/661) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- docs: a text step is code of scriptconv [\#657](https://github.com/TigreGotico/scriptconv/pull/657) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a253](https://github.com/TigreGotico/scriptconv/tree/0.0.4a253) (2027-01-01)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a252...0.0.4a253)
@@ -371,10 +380,6 @@
 ## [0.0.4a206](https://github.com/TigreGotico/scriptconv/tree/0.0.4a206) (2026-12-02)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a205...0.0.4a206)
-
-**Merged pull requests:**
-
-- docs: split the phonemizer reference; CLI, identity, diacritics, offline and troubleshooting pages [\#534](https://github.com/TigreGotico/scriptconv/pull/534) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a205](https://github.com/TigreGotico/scriptconv/tree/0.0.4a205) (2026-12-02)
 
