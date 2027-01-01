@@ -60,7 +60,7 @@ not exist, gives an empty table.
   `New York` takes the row `New York`.
 - **One pass.** A spelling is not matched again. In the example above, `cat`
   gives `dog`, and the row `dog` does not change that `dog`.
-- **Whole words.** No letter, digit or `_` can touch the match. So `cab` does
+- **Whole words.** No letter, digit, `_` or combining mark can touch the match. So `cab` does
   not match inside `cabin`, and a word with a mark at its edge, such as `C++`,
   `St.` or `AT&T`, does match.
 
@@ -68,9 +68,9 @@ The spelling is literal text: `\1` stays `\1`. Of two rows whose words differ
 only in case, the later one wins. An empty spelling removes the word.
 
 The step does not normalise text. A table word in one Unicode form (NFC or NFD)
-does not match the other form. A combining mark does not count as a letter, so
-the row `cafe` matches the start of an NFD `café` and leaves the accent on the
-spelling. Where Python ignores case between two characters that `casefold()`
+does not match the other form. A combining mark is part of the word of its
+letter. So the row `cafe` does not match an NFD `café`, and the row `क` does
+not match inside `का`. Where Python ignores case between two characters that `casefold()`
 keeps apart, such as `i` and `İ`, the text stays as written.
 
 ---

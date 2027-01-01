@@ -149,8 +149,19 @@ def test_the_text_and_the_table_are_not_normalised():
     assert Spellings({nfd: "X"}).apply(f"{nfc} {nfd}") == f"{nfc} X"
 
 
-def test_a_combining_mark_is_not_part_of_a_word():
-    assert Spellings({"cafe": "X"}).apply(unicodedata.normalize("NFD", "café")) == "X\u0301"
+@pytest.mark.parametrize("word, text", [
+    ("cafe", unicodedata.normalize("NFD", "café")),  # the mark follows the word
+    ("क", "का"),  # a vowel sign follows the letter
+    ("क", "काक"),  # the second letter follows a vowel sign
+    ("fe", unicodedata.normalize("NFD", "éfe")),  # the word follows a mark
+])
+def test_a_combining_mark_is_part_of_its_word(word, text):
+    assert Spellings({word: "X"}).apply(text) == text
+
+
+def test_a_word_that_ends_in_a_combining_mark_matches():
+    nfd = unicodedata.normalize("NFD", "café")
+    assert Spellings({nfd: "X", "क": "Y"}).apply(f"a {nfd}, क.") == "a X, Y."
 
 
 def test_a_match_that_casefold_does_not_find_stays_as_written():

@@ -6,6 +6,7 @@ phonemizer reads the text. scriptconv ships no table.
 import logging
 import os
 import re
+import unicodedata
 from dataclasses import dataclass
 from functools import cached_property
 from typing import Mapping, Union
@@ -18,6 +19,10 @@ __all__ = ["Spellings"]
 def _case_key(word: str) -> tuple:
     # IGNORECASE matches one character with one character, and casefold() alone joins "straße" and "strasse"
     return len(word), word.casefold()
+
+
+def _is_mark(char: str) -> bool:
+    return bool(char) and unicodedata.category(char).startswith("M")
 
 
 @dataclass(frozen=True)
@@ -78,4 +83,11 @@ class Spellings:
         if not self.replacements:
             return text
         pattern, table = self._compiled
-        return pattern.sub(lambda match: table.get(_case_key(match[0]), match[0]), text)
+
+        def spelling(match: re.Match) -> str:
+            # \w does not hold a combining mark, and a mark joins the letter before it
+            if _is_mark(text[match.start() - 1:match.start()]) or _is_mark(text[match.end():match.end() + 1]):
+                return match[0]
+            return table.get(_case_key(match[0]), match[0])
+
+        return pattern.sub(spelling, text)
