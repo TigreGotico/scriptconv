@@ -10,6 +10,7 @@ readme = "README.md"
 license = "Apache-2.0 AND MIT AND LicenseRef-CMUdict"
 license-files = [
     "LICENSE",
+    "NOTICE",
     "scriptconv/data/LICENSE.cangjie5",
     "scriptconv/phonemizers/_thirdparty/LICENSE.f5tts",
     "scriptconv/phonemizers/_thirdparty/LICENSE.hangul_to_ipa",

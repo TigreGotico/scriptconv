@@ -11,12 +11,34 @@ core has no dependencies, and each phonemizer engine sits behind an extra.
 | `scriptconv/scripts.py`, `notation/`, `translit.py`, `cangjie.py`, `readings.py`, `conventions.py`, `graph.py` | The core modules, one docs page each |
 | `scriptconv/diacritics.py` | `diacritize` and `strip_diacritics`, and the diacritics graph edges |
 | `scriptconv/frontend.py` | `TextFrontend`, the stage order for a voice |
+| `scriptconv/phonemizers/base.py` | `BasePhonemizer`, the contract of a backend |
+| `scriptconv/phonemizers/builtin.py` | `GraphemePhonemizer` and `UnicodeCodepointPhonemizer` |
+| `scriptconv/phonemizers/errors.py`, `segments.py`, `identity.py` | The errors, `Segment` and `UnreadRun`, and `PhonemizerIdentity` |
+| `scriptconv/phonemizers/marks.py` | The clause marks: `split_clauses`, `join_sentences` and the chunk types |
+| `scriptconv/phonemizers/engines.py` | `require_engine`, the import of an optional engine |
 | `scriptconv/phonemizers/enums.py` | The `Phonemizer` and `Alphabet` enums |
 | `scriptconv/phonemizers/registry.py` | `PHONEMIZER_REGISTRY`, `LANG_DEFAULTS`, `get_phonemizer` |
-| `scriptconv/phonemizers/_thirdparty/`, `_vendored/` | Vendored engines, each with its licence notice |
+| `scriptconv/phonemizers/_thirdparty/`, `_vendored/` | Copied engines, each named in `NOTICE` |
 | `scripts/` | The differential harness `differential/` ([docs/extending.md](docs/extending.md#differential-harness)), the licence check, the backend table generator, the docs page check, the figure generator `docs_figures.py` and measurement scripts |
 | `examples/` | Runnable examples, run by `tests/test_examples.py` |
 | `docs/` | The documentation. [docs/index.md](docs/index.md) gives the reading order |
+
+## A copied engine
+
+`NOTICE` names each copied unit and its paths. `tests/test_wheel_licences.py`
+reads its licence table from `NOTICE`. The copied engines of the package are
+in `scriptconv/phonemizers/_thirdparty/` and `_vendored/`, or in a package of
+their own with this layout. A new copied engine has this layout, and a unit
+that moves out of those two folders takes it:
+
+- The engine is a package `scriptconv/phonemizers/<engine>/`.
+- The wrapper is the public module of that package.
+- The copied files are under the package. Do not edit them.
+- `UPSTREAM.md` in the package states the project, the URL, the commit, the
+  licence and each local change.
+- When the `Path` of a unit is a whole package folder and the unit has no
+  notice file, each file of the folder, the wrapper included, names the
+  licence.
 
 ## Setup and tests
 

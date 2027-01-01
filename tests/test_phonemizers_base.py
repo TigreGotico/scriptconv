@@ -15,7 +15,7 @@ from scriptconv.phonemizers import (
     get_phonemizer_class,
     phonemizer_for_lang,
 )
-from scriptconv.phonemizers import base
+from scriptconv.phonemizers import base, marks as marks_module
 
 
 class TestEnums(unittest.TestCase):
@@ -388,7 +388,8 @@ class TestRemovePunctuationSeparatesWords(unittest.TestCase):
                     raise AssertionError(f"over {3 * len(text)} mark lookups for {len(text)} characters")
                 return super().__contains__(c)
 
-        with mock.patch.object(base, "unicodedata", mock.Mock(category=category)), \
+        counted = mock.Mock(category=category)
+        with mock.patch.object(base, "unicodedata", counted), mock.patch.object(marks_module, "unicodedata", counted), \
                 mock.patch.object(base, "_SEPARATING_MARKS", ScannedMarks(base._SEPARATING_MARKS)):
             self.assertEqual(BasePhonemizer.remove_punctuation(text), "a" + "\u0301" * marks + " b")
 
@@ -423,7 +424,8 @@ class TestRemovePunctuationAfterStressMark(unittest.TestCase):
                 raise AssertionError(f"over {3 * len(text)} category lookups for {len(text)} characters")
             return unicodedata.category(c)
 
-        with mock.patch.object(base, "unicodedata", mock.Mock(category=category)):
+        counted = mock.Mock(category=category)
+        with mock.patch.object(base, "unicodedata", counted), mock.patch.object(marks_module, "unicodedata", counted):
             self.assertEqual(BasePhonemizer.remove_punctuation(text), text)
 
 
