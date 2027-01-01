@@ -43,8 +43,9 @@ Path: scriptconv/phonemizers/_thirdparty/dizione/built/homographs.json
 
 Unit: F5-TTS convert_char_to_pinyin
 Upstream: https://github.com/SWivid/F5-TTS, commit 600e5fd
-Licence: MIT, scriptconv/phonemizers/_thirdparty/LICENSE.f5tts
-Path: scriptconv/phonemizers/_thirdparty/f5tts.py
+Licence: MIT, scriptconv/phonemizers/f5tts/LICENSE
+Path: scriptconv/phonemizers/f5tts/pinyin_tokens.py
+Path: scriptconv/phonemizers/f5tts/UPSTREAM.md
 
 Unit: g2pW converter and tables
 Upstream: https://github.com/GitYCC/g2pW, commit b9328ce8129c4717a70f16a2688542a0197541dd

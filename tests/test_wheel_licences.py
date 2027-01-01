@@ -35,6 +35,7 @@ VENDORED = ("scriptconv/data/", "scriptconv/phonemizers/_thirdparty/",
 FIRST_PARTY = {
     "scriptconv/data/__init__.py",
     "scriptconv/phonemizers/_thirdparty/__init__.py",
+    "scriptconv/phonemizers/_thirdparty/f5tts.py",
     "scriptconv/phonemizers/_vendored/__init__.py",
 }
 FIELDS = ("Unit", "Upstream", "Licence", "Path", "Notice-file", "Note")
