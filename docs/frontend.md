@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: every option of TextFrontend: the stage order, whole-text backends, chunk sizes, inline blocks, configuration, stages, methods, failures and the identity
-source: scriptconv/frontend.py, scriptconv/phonemizers/base.py (Segment, join_sentences)
+source: scriptconv/frontend.py, scriptconv/phonemizers/segments.py (Segment, UnreadRun), marks.py (join_sentences), errors.py (the error classes), identity.py (PhonemizerIdentity)
 generated: no
 verify: python scripts/check_doc_page.py docs/frontend.md
 see: docs/stack.md, docs/phonemizers.md, docs/ovos.md

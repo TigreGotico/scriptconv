@@ -11,6 +11,11 @@ core has no dependencies, and each phonemizer engine sits behind an extra.
 | `scriptconv/scripts.py`, `notation/`, `translit.py`, `cangjie.py`, `readings.py`, `conventions.py`, `graph.py` | The core modules, one docs page each |
 | `scriptconv/diacritics.py` | `diacritize` and `strip_diacritics`, and the diacritics graph edges |
 | `scriptconv/frontend.py` | `TextFrontend`, the stage order for a voice |
+| `scriptconv/phonemizers/base.py` | `BasePhonemizer`, the contract of a backend |
+| `scriptconv/phonemizers/builtin.py` | `GraphemePhonemizer` and `UnicodeCodepointPhonemizer` |
+| `scriptconv/phonemizers/errors.py`, `segments.py`, `identity.py` | The errors, `Segment` and `UnreadRun`, and `PhonemizerIdentity` |
+| `scriptconv/phonemizers/marks.py` | The clause marks: `split_clauses`, `join_sentences` and the chunk types |
+| `scriptconv/phonemizers/engines.py` | `require_engine`, the import of an optional engine |
 | `scriptconv/phonemizers/enums.py` | The `Phonemizer` and `Alphabet` enums |
 | `scriptconv/phonemizers/registry.py` | `PHONEMIZER_REGISTRY`, `LANG_DEFAULTS`, `get_phonemizer` |
 | `scriptconv/phonemizers/_thirdparty/`, `_vendored/` | Copied engines, each named in `NOTICE` |
