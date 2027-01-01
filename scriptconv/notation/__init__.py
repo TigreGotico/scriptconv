@@ -2,7 +2,7 @@
 IPA ↔ Lexique, IPA ↔ Kirshenbaum, Buckwalter ↔ Arabic script.
 
 All tables are pure Python data; zero runtime dependencies.  Each notation has
-its own module, whose docstring cites the source of its table.  ``core`` holds
+its own module, which names the source of its table.  ``core`` holds
 what they share.  This module lists which converters exist and the fidelity
 metadata of each notation.
 """

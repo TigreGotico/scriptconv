@@ -5,6 +5,8 @@ import re
 
 from scriptconv.notation.core import _transcode
 
+__all__ = ["cotovia_to_ipa", "ipa_to_cotovia"]
+
 
 # ---------------------------------------------------------------------------
 # Cotovía ↔ IPA

@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from scriptconv.notation.core import _WHITE_SPACE, _WHITE_SPACE_RE, _unknown
 
+__all__ = ["halabi_to_ipa", "iqra_halabi_to_ipa"]
+
 
 # ---------------------------------------------------------------------------
 # Halabi → IPA

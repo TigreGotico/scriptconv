@@ -7,6 +7,15 @@ import re
 from collections.abc import Generator, Iterable
 from enum import Enum
 
+__all__ = [
+    "Notation",
+    "UnknownSymbolError",
+    "convert",
+    "can_convert",
+    "convert_batch",
+    "looks_like_ipa",
+]
+
 
 class Notation(str, Enum):
     """Supported phoneme notation systems."""

@@ -12,6 +12,8 @@ import re
 
 from scriptconv.notation.core import _transcode, _unknown
 
+__all__ = ["lexique_to_ipa", "ipa_to_lexique"]
+
 
 # ---------------------------------------------------------------------------
 # Lexique ↔ IPA

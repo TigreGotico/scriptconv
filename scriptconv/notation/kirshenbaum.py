@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from scriptconv.notation.core import _unknown
 
+__all__ = ["kirshenbaum_to_ipa", "ipa_to_kirshenbaum"]
+
 
 # ---------------------------------------------------------------------------
 # Kirshenbaum (ASCII-IPA) ↔ IPA

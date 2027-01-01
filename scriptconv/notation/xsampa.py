@@ -10,6 +10,8 @@ import unicodedata
 
 from scriptconv.notation.core import _unknown
 
+__all__ = ["xsampa_to_ipa", "ipa_to_xsampa"]
+
 
 # ---------------------------------------------------------------------------
 # X-SAMPA ↔ IPA

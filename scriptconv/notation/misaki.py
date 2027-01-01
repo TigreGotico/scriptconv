@@ -11,6 +11,8 @@ Misaki table from hexgrad/misaki, EN_PHONES.md
 """
 from __future__ import annotations
 
+__all__ = ["misaki_to_ipa"]
+
 
 _MISAKI_TO_IPA = str.maketrans({
     "A": "eɪ", "I": "aɪ", "W": "aʊ", "Y": "ɔɪ", "O": "oʊ", "Q": "əʊ",

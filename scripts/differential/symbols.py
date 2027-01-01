@@ -60,7 +60,7 @@ _NOT_TABLES = {
 def tables():
     """``{table: sorted keys}`` of every table; stops at a collection that is not accounted for."""
     modules = [notation] + [importlib.import_module(f"scriptconv.notation.{module.name}")
-                            for module in pkgutil.iter_modules(notation.__path__)]
+                            for module in pkgutil.iter_modules(vars(notation).get("__path__", []))]
     found = {name: value for module in modules for name, value in vars(module).items()
              if not name.startswith("__") and name not in _NOT_TABLES
              and isinstance(value, (Mapping, AbstractSet, list, tuple))}

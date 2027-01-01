@@ -14,6 +14,8 @@ from typing import Optional
 
 from scriptconv.notation.core import _WHITE_SPACE, _WHITE_SPACE_RE, UnknownSymbolError, _unknown
 
+__all__ = ["arpa_to_ipa", "ipa_to_arpa"]
+
 
 # ---------------------------------------------------------------------------
 # ARPABET ↔ IPA

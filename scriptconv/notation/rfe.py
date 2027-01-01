@@ -5,6 +5,8 @@ import re
 
 from scriptconv.notation.core import _transcode
 
+__all__ = ["rfe_to_ipa", "ipa_to_rfe"]
+
 
 # ---------------------------------------------------------------------------
 # RFE (Revista de Filología Española) ↔ IPA

@@ -8,6 +8,8 @@ import unicodedata
 
 from scriptconv.notation.core import _unknown
 
+__all__ = ["buckwalter_to_arabic", "arabic_to_buckwalter"]
+
 
 # ---------------------------------------------------------------------------
 # Buckwalter ↔ Arabic script
