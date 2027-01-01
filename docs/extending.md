@@ -1,8 +1,8 @@
 # Add a backend
 
 <!-- agent-hint
-covers: how to run your own phonemizer inside TextFrontend, and the steps to add a backend to the registry
-source: BasePhonemizer in scriptconv/phonemizers/base.py, scriptconv/phonemizers/enums.py and registry.py, scripts/backend_table.py, tests/test_phonemizers_base.py
+covers: how to run your own phonemizer inside TextFrontend, the steps to add a backend to the registry, and the differential harness
+source: BasePhonemizer in scriptconv/phonemizers/base.py, scriptconv/phonemizers/enums.py and registry.py, scripts/backend_table.py, scripts/differential.py, tests/test_phonemizers_base.py
 generated: no
 verify: python scripts/check_doc_page.py docs/extending.md
 see: docs/phonemizers.md, docs/backends.md, docs/frontend.md
@@ -84,6 +84,40 @@ from scriptconv.phonemizers import Phonemizer, get_phonemizer_class
 
 get_phonemizer_class(Phonemizer.UNICODE).__name__   # 'UnicodeCodepointPhonemizer'
 ```
+
+## Differential harness
+
+`scripts/differential.py` shows whether two versions of the code give the same
+output. It reads the lines of `tests/differential/corpus.tsv` through
+`TextFrontend` with each backend, each chunk size and `keep_punctuation` off and
+on. It records the segments, the unread runs, the identity and the errors. It
+also records the notation converters and the text functions.
+
+The pinned backends are `graphemes`, `unicode` and the stubs of the script.
+Their output depends on scriptconv and linguatag only, and
+`tests/differential/golden.jsonl` holds it. `tests/test_differential.py`
+compares a new record with the golden. The environment backends, such as
+orthography2ipa and epitran, depend on the installed engines and have no golden.
+
+To compare two trees, record each one in the same environment and compare the
+two files. `PYTHONPATH` selects the tree. Without `--pinned`, the record holds
+the environment backends also. `--backends` names the backends to record.
+
+```bash
+PYTHONPATH=../other-tree python scripts/differential.py record --out before.jsonl
+PYTHONPATH=. python scripts/differential.py record --out after.jsonl
+python scripts/differential.py compare before.jsonl after.jsonl
+```
+
+Write the golden again only in a pull request that changes output on purpose.
+The diff of the golden then shows the change:
+
+```bash
+PYTHONPATH=. python scripts/differential.py record --pinned --out tests/differential/golden.jsonl
+```
+
+Add a corpus line at the end of the file, because a record is keyed by its line
+number.
 
 ---
 [← Prev](sentence-gate.md) · [Home](index.md) · [Next →](cli.md)
