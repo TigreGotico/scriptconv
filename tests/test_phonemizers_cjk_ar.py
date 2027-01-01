@@ -40,7 +40,8 @@ class TestVendoredChinese(unittest.TestCase):
     def test_zh_num_units_zero_and_decimal_point(self):
         from scriptconv.phonemizers._thirdparty.zh_num import num2str
         for digits, spoken in (("0", "零"), ("10", "十"), ("105", "一百零五"), ("10000", "一万"),
-                               ("100000000", "一亿"), ("3.14", "三点一四"), ("0.5", "零点五")):
+                               ("100000000", "一亿"), ("3.14", "三点一四"), ("0.5", "零点五"),
+                               ("6789", "六千七百八十九"), ("007", "七")):
             self.assertEqual(num2str(digits), spoken, digits)
 
     def test_zh_num_replacements(self):
@@ -61,6 +62,31 @@ class TestVendoredChinese(unittest.TestCase):
         # Jieba cuts full-width digits one by one, so one digit is given
         for text, spoken in (("我有123个", "我 有 一百二十三 个"), ("我有３个", "我 有 三 个")):
             self.assertEqual(backend.phonemize_string(text), spoken, text)
+
+    def test_jieba_reads_a_number_in_the_digits_of_another_script(self):
+        from scriptconv.phonemizers.zh import JiebaPhonemizer
+        backend = JiebaPhonemizer()
+        # full-width, Arabic-Indic and Devanagari digits for 123
+        for number in ("１２３", "١٢٣", "१२३", "1２٣"):
+            self.assertEqual(backend.phonemize_string(f"我有{number}个"), "我 有 一百二十三 个", number)
+
+    def test_a_digit_with_no_ascii_form_stays_as_it_is(self):
+        from scriptconv.phonemizers.zh import JiebaPhonemizer, PypinyinPhonemizer
+        # "❶" and the Ethiopic digit one pass str.isdigit(), and NFKC gives no ASCII digit for them
+        for digit in ("❶", "፩"):
+            self.assertIn(digit, JiebaPhonemizer().phonemize_string(f"我有{digit}个"))
+            self.assertIn(digit, "".join(PypinyinPhonemizer().phonemize_to_list(f"我有{digit}个", "zh")))
+
+    def test_a_digit_that_nfkc_folds_reads_as_a_number(self):
+        from scriptconv.phonemizers.zh import JiebaPhonemizer
+        for digit in ("²", "①"):
+            self.assertEqual(JiebaPhonemizer().phonemize_string(digit), {"²": "二", "①": "一"}[digit])
+
+    def test_pinyin_backend_reads_a_number_in_the_digits_of_another_script(self):
+        from scriptconv.phonemizers.zh import PypinyinPhonemizer
+        backend = PypinyinPhonemizer()
+        for number in ("１２３", "١٢٣"):
+            self.assertEqual(backend.phonemize_to_list(number, "zh"), ["yì", "bǎi", "èr", "shí", "sān", " "], number)
 
     def test_pinyin_backend_reads_digits_as_numbers(self):
         from scriptconv.phonemizers.zh import PypinyinPhonemizer

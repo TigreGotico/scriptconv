@@ -40,6 +40,24 @@ from scriptconv.phonemizers.enums import Alphabet
 
 LOG = logging.getLogger(__name__)
 
+_DECIMAL_DIGIT = re.compile(r"\d")
+
+
+def _ascii_digits(text: str) -> str:
+    """*text* with each decimal digit of any script as its ASCII digit. Jieba cuts
+    a run of ASCII digits as one piece, and a run of other digits digit by digit."""
+    return _DECIMAL_DIGIT.sub(lambda digit: str(unicodedata.decimal(digit[0])), text)
+
+
+def _read_number(piece: str) -> str:
+    """*piece* as a Chinese number when NFKC folds it to ASCII digits, as it does
+    for "²" and "①". Another piece, such as "❶", stays as it is."""
+    if piece.isdigit():
+        folded = unicodedata.normalize("NFKC", piece)
+        if folded.isascii() and folded.isdigit():
+            return num2str(folded)
+    return piece
+
 # Pinyin writes ü with its dots only after n and l, and nüe and lüe keep them
 # too (Wikipedia, "Pinyin", revision 1384755350, section "The ⟨ü⟩ sound").
 # g2pc and g2pM write ü as "u:", as CC-CEDICT does, and xpinyin writes "nue".
@@ -75,10 +93,7 @@ class JiebaPhonemizer(BasePhonemizer):
         """The words of *text* as Jieba cuts them, with digits read as Chinese numbers."""
         jieba = require_engine("jieba", "Jieba", "zh-phonemizers")
         self.get_lang(lang)
-        seg_list = jieba.cut(text, cut_all=False)
-        # NFKC folds a full-width digit such as "３" to the ASCII digit that num2str reads.
-        seg_list = [num2str(unicodedata.normalize("NFKC", w)) if w.isdigit() else w for w in seg_list]
-        return " ".join(seg_list)
+        return " ".join(_read_number(word) for word in jieba.cut(_ascii_digits(text), cut_all=False))
 
 
 class BaseChinesePinyinPhonemizer(BasePhonemizer):
@@ -180,12 +195,10 @@ class BaseChinesePinyinPhonemizer(BasePhonemizer):
         self.get_lang(lang)
         if self.jieba:
             import jieba
-            for chunk in jieba.cut(text, cut_all=False):
+            for chunk in jieba.cut(_ascii_digits(text), cut_all=False):
                 if chunk.isspace():
                     continue  # each word already ends in a space
-                if chunk.isdigit():  # NFKC folds a full-width digit for num2str
-                    chunk = num2str(unicodedata.normalize("NFKC", chunk))
-                phones += self.get_pinyin(chunk)
+                phones += self.get_pinyin(_read_number(chunk))
                 phones += [" "]  # keep jieba whitespace
         else:
             phones = self.get_pinyin(text)
