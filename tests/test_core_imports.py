@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 CORE = ["scriptconv", "scriptconv.scripts", "scriptconv.notation", "scriptconv.translit",
         "scriptconv.readings", "scriptconv.conventions", "scriptconv.graph",
-        "scriptconv.cangjie", "scriptconv.diacritics", "scriptconv.frontend",
+        "scriptconv.cangjie", "scriptconv.spellings", "scriptconv.diacritics", "scriptconv.frontend",
         "scriptconv.phonemizers", "scriptconv.phonemizers.base",
         "scriptconv.phonemizers.enums", "scriptconv.phonemizers.registry"]
 

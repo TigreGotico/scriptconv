@@ -68,44 +68,46 @@ representation, how to add or remove its optional marks, and how it sounds.
 11. **[diacritics.md](diacritics.md)**: the `diacritize` stage: the languages
     that have a diacritizer, what each one adds, the hooks of a frontend and a
     backend, and the stress marks.
-12. **[identity.md](identity.md)**: `identity(lang)`: its fields, the
+12. **[spellings.md](spellings.md)**: the `Spellings` text step: a table
+    that gives a word another spelling before the phonemizer reads it.
+13. **[identity.md](identity.md)**: `identity(lang)`: its fields, the
     `revision` string, what changes it and how to compare two identities.
-13. **[frontend.md](frontend.md)**: every option of `TextFrontend`: inline
+14. **[frontend.md](frontend.md)**: every option of `TextFrontend`: inline
     phoneme blocks, chunk sizes, say-as, strict mode and its identity.
-14. **[ovos.md](ovos.md)**: scriptconv phonemizers in OVOS through
+15. **[ovos.md](ovos.md)**: scriptconv phonemizers in OVOS through
     `ovos-scriptconv-g2p-plugin`.
-15. **[backends.md](backends.md)**: every phonemizer backend with its class,
+16. **[backends.md](backends.md)**: every phonemizer backend with its class,
     extra, package and language default, the backends by extra in a figure,
     and the models that download on first use.
-16. **[backends-multilingual.md](backends-multilingual.md)**: the character
+17. **[backends-multilingual.md](backends-multilingual.md)**: the character
     backends, the engine wrappers and orthography2ipa.
-17. **[backends-english.md](backends-english.md)**: English and Liberian
+18. **[backends-english.md](backends-english.md)**: English and Liberian
     English: kolokwa, dizione, Leokani G2P, NeMo IPA and the others.
-18. **[backends-europe.md](backends-europe.md)**: Portuguese, Basque,
+19. **[backends-europe.md](backends-europe.md)**: Portuguese, Basque,
     Galician, Mirandese, Russian and Lithuanian backends.
-19. **[backends-east-asia.md](backends-east-asia.md)**: Chinese, Japanese,
+20. **[backends-east-asia.md](backends-east-asia.md)**: Chinese, Japanese,
     Korean, Thai and Vietnamese backends, and the F5-TTS tokens.
-20. **[backends-middle-east-africa.md](backends-middle-east-africa.md)**:
+21. **[backends-middle-east-africa.md](backends-middle-east-africa.md)**:
     Arabic, Hebrew, Persian, Levantine and African backends: arbtok, the
     Halabi edges, Shami and africa-g2p.
-21. **[languages.md](languages.md)**: the default backend, its extra and the
+22. **[languages.md](languages.md)**: the default backend, its extra and the
     script of each leader language, then of each other language that the
     registry names.
-22. **[offline.md](offline.md)**: which backends download a model, where it
+23. **[offline.md](offline.md)**: which backends download a model, where it
     goes, how to fetch it first and what fails offline.
-23. **[performance.md](performance.md)**: what the first call and a warm call
+24. **[performance.md](performance.md)**: what the first call and a warm call
     cost, how time grows with text length, and the timing of the backends that
     read whole text.
-24. **[sentence-gate.md](sentence-gate.md)**: how to measure whether a
+25. **[sentence-gate.md](sentence-gate.md)**: how to measure whether a
     frontend stage beats orthography2ipa alone.
-25. **[extending.md](extending.md)**: run your own backend in `TextFrontend`,
+26. **[extending.md](extending.md)**: run your own backend in `TextFrontend`,
     and the steps that add a backend to the registry.
-26. **[cli.md](cli.md)**: every subcommand and flag of `python -m scriptconv`,
+27. **[cli.md](cli.md)**: every subcommand and flag of `python -m scriptconv`,
     with one real call each.
-27. **[troubleshooting.md](troubleshooting.md)**: the errors that scriptconv
+28. **[troubleshooting.md](troubleshooting.md)**: the errors that scriptconv
     raises, with the exact message and the fix: a missing extra, an unknown
     language, an alphabet mismatch, a missing model and strict mode.
-28. **[reference.md](reference.md)**: the signature and an example of each
+29. **[reference.md](reference.md)**: the signature and an example of each
     name that a voice engine imports, and the page of every other public name.
 
 The command line, `python -m scriptconv`, has these subcommands: `convert`,

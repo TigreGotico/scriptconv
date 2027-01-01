@@ -1,0 +1,171 @@
+"""``scriptconv.spellings``: the file format, the directory rule and the replacement."""
+import logging
+import re
+import unicodedata
+from unittest.mock import patch
+
+import pytest
+
+from scriptconv import Spellings
+
+
+def write(directory, name, content):
+    (directory / name).write_text(content, encoding="utf-8")
+
+
+def test_from_path_skips_blank_lines_and_comments_and_splits_at_the_first_colon(tmp_path):
+    write(tmp_path, "t.txt", "foo: fuh\n\n# a comment: no row\n  # indented: no row\nbar:bahr\nurl: a:b\ngone:\n")
+    assert Spellings.from_path(tmp_path / "t.txt").replacements == {
+        "foo": "fuh", "bar": "bahr", "url": "a:b", "gone": ""}
+
+
+def test_from_path_keeps_the_words_as_written(tmp_path):
+    write(tmp_path, "t.txt", "OpenVoiceOS: open voice O S\n")
+    assert Spellings.from_path(str(tmp_path / "t.txt")).replacements == {"OpenVoiceOS": "open voice O S"}
+
+
+@pytest.mark.parametrize("line", ["this line has no colon", ": no word"])
+def test_from_path_skips_a_malformed_line_and_warns(tmp_path, caplog, line):
+    write(tmp_path, "t.txt", f"foo: fuh\n{line}\nbar: bahr\n")
+    with caplog.at_level(logging.WARNING, logger="scriptconv.spellings"):
+        spellings = Spellings.from_path(tmp_path / "t.txt")
+    assert spellings.replacements == {"foo": "fuh", "bar": "bahr"}
+    assert "malformed" in caplog.text and line in caplog.text
+
+
+def test_from_path_reads_a_file_with_a_byte_order_mark(tmp_path):
+    (tmp_path / "t.txt").write_bytes("zzword: zed word\n".encode("utf-8-sig"))
+    assert Spellings.from_path(tmp_path / "t.txt").apply("say zzword") == "say zed word"
+
+
+def test_the_full_tag_wins_over_the_primary_language(tmp_path):
+    write(tmp_path, "en.txt", "tomato: generic\nfoo: only primary\n")
+    write(tmp_path, "en-US.txt", "tomato: american\n")
+    assert Spellings.from_dir(tmp_path, "en-US").replacements == {"tomato": "american", "foo": "only primary"}
+    assert Spellings.from_dir(tmp_path, "en_US").replacements["tomato"] == "american"
+    assert Spellings.from_dir(tmp_path, "en-GB").replacements["tomato"] == "generic"
+
+
+def test_a_file_name_in_lower_case_is_found(tmp_path):
+    write(tmp_path, "en-us.txt", "tomato: american\n")
+    assert Spellings.from_dir(tmp_path, "en-US").replacements == {"tomato": "american"}
+
+
+def test_the_name_as_given_comes_before_the_lower_case_name(tmp_path):
+    write(tmp_path, "en-US.txt", "tomato: as given\n")
+    write(tmp_path, "en-us.txt", "tomato: lower\n")
+    assert Spellings.from_dir(tmp_path, "en-US").replacements == {"tomato": "as given"}
+
+
+def test_a_language_with_one_file_only(tmp_path):
+    write(tmp_path, "xx.txt", "hello: bonjour\n")
+    assert Spellings.from_dir(str(tmp_path), "xx-YY").replacements == {"hello": "bonjour"}
+
+
+def test_a_word_of_a_later_file_replaces_an_earlier_one_that_differs_in_case(tmp_path):
+    write(tmp_path, "en.txt", "OpenVoiceOS: primary\n")
+    write(tmp_path, "en-US.txt", "openvoiceos: full tag wins\n")
+    spellings = Spellings.from_dir(tmp_path, "en-US")
+    assert spellings.replacements == {"openvoiceos": "full tag wins"}
+    assert spellings.apply("I use OpenVoiceOS daily") == "I use full tag wins daily"
+
+
+def test_words_that_casefold_joins_but_the_match_does_not_stay_apart(tmp_path):
+    write(tmp_path, "de.txt", "Straße: Schtrasse\n")
+    write(tmp_path, "de-DE.txt", "STRASSE: Strasse\n")
+    spellings = Spellings.from_dir(tmp_path, "de-DE")
+    assert spellings.replacements == {"Straße": "Schtrasse", "STRASSE": "Strasse"}
+    assert spellings.apply("die Straße, die strasse") == "die Schtrasse, die Strasse"
+
+
+def test_the_last_row_wins_among_rows_that_differ_in_case(tmp_path):
+    write(tmp_path, "t.txt", "foo: one\nFoo: two\nfoo: three\n")
+    assert Spellings.from_path(tmp_path / "t.txt").apply("FOO") == "three"
+
+
+def test_a_file_that_is_not_utf8_is_skipped_and_the_other_file_stays(tmp_path, caplog):
+    write(tmp_path, "en.txt", "foo: fuh\n")
+    (tmp_path / "en-US.txt").write_bytes(b"caf\xe9: kafay\n")
+    with caplog.at_level(logging.WARNING, logger="scriptconv.spellings"):
+        spellings = Spellings.from_dir(tmp_path, "en-US")
+    assert spellings.replacements == {"foo": "fuh"}
+    assert "not UTF-8" in caplog.text and "en-US.txt" in caplog.text
+
+
+@pytest.mark.parametrize("directory", ["", "nowhere"])
+def test_no_file_for_the_language_gives_an_empty_table(tmp_path, directory):
+    write(tmp_path, "fr.txt", "foo: fuh\n")
+    spellings = Spellings.from_dir(tmp_path / directory, "en-US")
+    assert spellings.replacements == {}
+    assert spellings.apply("foo") == "foo"
+
+
+def test_the_match_ignores_case_and_the_spelling_is_literal():
+    assert Spellings({"Thalovant": r"Ta\1 \g<0>"}).apply("Say THALOVANT now") == r"Say Ta\1 \g<0> now"
+
+
+def test_the_longest_word_wins():
+    spellings = Spellings({"New": "Nu", "New York": "Noo Yawk"})
+    assert spellings.apply("New York is new") == "Noo Yawk is Nu"
+    assert spellings.apply("New Yorker") == "Nu Yorker"
+
+
+def test_a_spelling_is_not_matched_again():
+    assert Spellings({"cat": "big dog", "dog": "hound"}).apply("cat and dog") == "big dog and hound"
+
+
+@pytest.mark.parametrize("word, text, expected", [
+    ("C++", "I write C++.", "I write X."),
+    ("St.", "on St. Paul", "on X Paul"),
+    ("AT&T", "call at&t now", "call X now"),
+    (".NET", "use .NET here", "use X here"),
+])
+def test_a_word_with_a_mark_at_its_edge(word, text, expected):
+    assert Spellings({word: "X"}).apply(text) == expected
+
+
+@pytest.mark.parametrize("text", ["cabin", "scab", "cab2", "a_cab"])
+def test_no_match_inside_a_longer_word(text):
+    assert Spellings({"cab": "X"}).apply(text) == text
+
+
+def test_a_word_next_to_punctuation_and_at_the_ends_of_the_text():
+    assert Spellings({"cab": "X"}).apply('cab, (cab) "cab"? cab-cab') == 'X, (X) "X"? X-X'
+
+
+@pytest.mark.parametrize("word, text, expected", [
+    ("Привет", "ну ПРИВЕТ, приветы", "ну X, приветы"),
+    ("οδός", "ΟΔΌΣ Ερμού, οδός.", "X Ερμού, X."),
+    ("नमस्ते", "जी नमस्ते।", "जी X।"),
+])
+def test_non_latin_words(word, text, expected):
+    assert Spellings({word: "X"}).apply(text) == expected
+
+
+def test_the_text_and_the_table_are_not_normalised():
+    nfc = unicodedata.normalize("NFC", "café")
+    nfd = unicodedata.normalize("NFD", "café")
+    assert Spellings({nfc: "X"}).apply(f"{nfc} {nfd}") == f"X {nfd}"
+    assert Spellings({nfd: "X"}).apply(f"{nfc} {nfd}") == f"{nfc} X"
+
+
+def test_a_combining_mark_is_not_part_of_a_word():
+    assert Spellings({"cafe": "X"}).apply(unicodedata.normalize("NFD", "café")) == "X\u0301"
+
+
+def test_a_match_that_casefold_does_not_find_stays_as_written():
+    # IGNORECASE matches the dotted capital I with "i"; casefold() gives two characters for it
+    assert re.fullmatch("kim", "KİM", re.IGNORECASE)
+    assert Spellings({"kim": "X"}).apply("KİM kim") == "KİM X"
+
+
+def test_an_empty_table_compiles_nothing():
+    with patch("scriptconv.spellings.re.compile", side_effect=AssertionError("compiled")):
+        assert Spellings({}).apply("any text") == "any text"
+
+
+def test_the_pattern_is_compiled_once():
+    spellings = Spellings({"foo": "fuh", "bar": "bahr"})
+    with patch("scriptconv.spellings.re.compile", wraps=re.compile) as compile_:
+        assert [spellings.apply("foo bar") for _ in range(3)] == ["fuh bahr"] * 3
+    assert compile_.call_count == 1

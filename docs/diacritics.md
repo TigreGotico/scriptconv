@@ -229,4 +229,4 @@ languages in the same attribute.
 The goruut backend removes these marks too, and no key of goruut maps them. See [goruut and stress marks](backends-multilingual.md#goruut-and-stress-marks).
 
 ---
-[← Prev](phonemizers.md) · [Home](index.md) · [Next →](identity.md)
+[← Prev](phonemizers.md) · [Home](index.md) · [Next →](spellings.md)

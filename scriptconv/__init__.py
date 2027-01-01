@@ -23,6 +23,9 @@ readings:
     extra; Chinese hanzi → pinyin/bopomofo via the ``zh`` extra).  The
     Japanese names (``tokens``, ``to_hiragana``, ``to_katakana``,
     ``ReadingToken``) are in scriptconv-copyleft and import on first use.
+spellings:
+    A text step that replaces words with the spellings of a table
+    (``Spellings``).
 cangjie:
     Hanzi → Cangjie5 input codes (shape decomposition, vendored table).
 graph:
@@ -103,6 +106,7 @@ from scriptconv.cangjie import (
     cangjie_code,
     to_cangjie,
 )
+from scriptconv.spellings import Spellings
 
 __all__ = [
     # scripts
@@ -164,6 +168,8 @@ __all__ = [
     "to_cangjie",
     "to_pinyin",
     "to_bopomofo",
+    # spellings (text step)
+    "Spellings",
 ]
 
 

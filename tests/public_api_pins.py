@@ -58,6 +58,9 @@ CORE = {
         ("reference", "''"),
     ],
     "SCRIPT_REGISTRY": None,
+    "Spellings": [
+        ("replacements", "required"),
+    ],
     "Script": [
         ("iso15924", "required"),
         ("name", "required"),
@@ -404,12 +407,19 @@ UNICODE_CODEPOINT_PHONEMIZER_MEMBERS = {
     "word_break": "(self)",
 }
 
+SPELLINGS_MEMBERS = {
+    "apply": "(self, text)",
+    "from_dir": "(directory, lang)",
+    "from_path": "(path)",
+}
+
 METHODS = {
     "BasePhonemizer": BASE_PHONEMIZER_MEMBERS,
     "Convention": CONVENTION_MEMBERS,
     "ConversionGraph": CONVERSION_GRAPH_MEMBERS,
     "GraphemePhonemizer": GRAPHEME_PHONEMIZER_MEMBERS,
     "PhonemizerIdentity": PHONEMIZER_IDENTITY_MEMBERS,
+    "Spellings": SPELLINGS_MEMBERS,
     "TextFrontend": TEXT_FRONTEND_MEMBERS,
     "UnicodeCodepointPhonemizer": UNICODE_CODEPOINT_PHONEMIZER_MEMBERS,
 }
