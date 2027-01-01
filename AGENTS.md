@@ -31,6 +31,9 @@ that moves out of those two folders takes it:
 - The copied files are under the package. Do not edit them.
 - `UPSTREAM.md` in the package states the project, the URL, the commit, the
   licence and each local change.
+- When the `Path` of a unit is a whole package folder and the unit has no
+  notice file, each file of the folder, the wrapper included, names the
+  licence.
 
 ## Setup and tests
 

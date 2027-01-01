@@ -1,7 +1,7 @@
 scriptconv: copied third-party units
 
-This file names each unit of third-party code or data that this repository
-holds a copy of. The licence of scriptconv itself is in LICENSE.
+This file names each copied unit of the package scriptconv/, and the test data
+that it lists. The licence of scriptconv itself is in LICENSE.
 
 One block names one unit, and an empty line ends the block:
 
@@ -125,5 +125,8 @@ Licence: CC-BY-SA-4.0, no notice file
 Path: tests/data/g2pw_parity_zh.jsonl
 Path: tests/data/nakdimon_parity_he.jsonl
 Path: tests/data/f5tts_parity.jsonl
-Note: test data, not in the built distributions. The licence is that of the
-  FLORES-200 sentences. The other sources gave the expected values.
+Path: tests/test_phonemizers_espeak_lt_accent.py
+Path: tests/test_phonemizers_copyleft_he_ja_th.py
+Note: test data. The three .jsonl files are in no built distribution, and the
+  two test modules are in the source distribution only. The licence is that of
+  the FLORES-200 sentences. The other sources gave the expected values.

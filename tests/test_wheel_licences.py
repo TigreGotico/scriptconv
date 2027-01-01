@@ -9,7 +9,6 @@ import re
 import shutil
 import subprocess
 import sys
-import tomllib
 import zipfile
 from email.parser import Parser
 from pathlib import Path
@@ -87,7 +86,8 @@ RESTRICTED_TEXT = re.compile(
 # A restricted licence named in a licence file.
 RESTRICTED_NAME = re.compile(r"\b[AL]?GPL\b|\bGPL-|CC[- ]BY-NC|non-?commercial", re.IGNORECASE)
 # The address of a repository: its name is not a statement of a licence.
-REPOSITORY_URL = re.compile(r"https://(github\.com|huggingface\.co)/[\w.-]+/[\w.-]+")
+REPOSITORY_URL = re.compile(
+    r"https://(github\.com|huggingface\.co(/(datasets|spaces|models))?)/[\w.-]+/[\w.-]+")
 
 
 @pytest.fixture(scope="module")
@@ -177,10 +177,7 @@ def _is_licence_file(name):
 
 
 def test_each_licence_file_of_the_tree_is_named():
-    """NOTICE names it; for a file under a Path, ``license-files`` is enough."""
-    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
-    assert [name for name in _tree() if _is_licence_file(name) and name not in NOTICES
-            and not (_path_of(name) and name in project["license-files"])] == []
+    assert [name for name in _tree() if _is_licence_file(name) and name not in NOTICES] == []
 
 
 def test_a_copied_file_is_under_a_path():
@@ -189,7 +186,8 @@ def test_a_copied_file_is_under_a_path():
               if name.endswith("/UPSTREAM.md")
               or any(COPY_MARK.search(line) and "TigreGotico" not in line
                      for line in (ROOT / name).read_text(encoding="utf-8", errors="ignore").splitlines()[:30])]
-    assert marked == []
+    assert marked == [], (f"{marked}: add the file to a Path of NOTICE, "
+                          "or reword the line if the code is the project's own")
 
 
 def test_the_metadata_declares_the_licence_expression(wheel):
@@ -253,6 +251,9 @@ def _restricted(name, text):
 
 def test_a_repository_url_is_not_a_restricted_licence():
     assert _restricted("NOTICE", "Upstream: https://github.com/OHF-Voice/piper1-gpl, commit d76f335") is None
+    for kind in ("datasets", "spaces", "models"):
+        assert _restricted("NOTICE", f"https://huggingface.co/{kind}/owner/name-gpl") is None
+    assert _restricted("NOTICE", "https://huggingface.co/datasets/owner/name/blob/main/LICENSE-GPL-3.0.txt")
     assert _restricted("NOTICE", "https://www.gnu.org/licenses/gpl-3.0.html")
     assert _restricted("NOTICE", "https://github.com/OHF-Voice/piper1-gpl is GPL-3.0")
 
