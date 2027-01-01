@@ -103,6 +103,10 @@ To compare two trees, record each one in the same environment and compare the
 two files. `PYTHONPATH` selects the tree. Without `--pinned`, the record holds
 the environment backends also. `--backends` names the backends to record.
 
+An environment backend whose engine is older than the floor of `pyproject.toml`
+records an error in place of its output. The two records are then equal and
+prove nothing for that backend, so install the floors before the two records.
+
 ```bash
 PYTHONPATH=../other-tree python scripts/differential.py record --out before.jsonl
 PYTHONPATH=. python scripts/differential.py record --out after.jsonl
