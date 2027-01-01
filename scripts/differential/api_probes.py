@@ -32,9 +32,14 @@ from scriptconv.frontend import FrontendConfig, Stages, TextFrontend, spoken_nor
 from scriptconv.phonemizers import Alphabet, Phonemizer, Segment, UnreadRun
 from scriptconv.phonemizers.base import (
     BasePhonemizer,
+    FrontendError,
     GraphemePhonemizer,
+    MissingLanguageError,
+    ModelUnavailableError,
     PhonemizerIdentity,
+    StageError,
     UnreadTextError,
+    UnsupportedLanguageError,
     clause_breaks,
     join_sentences,
     letter_runs_outside,
@@ -316,5 +321,22 @@ def _rare_paths():
         call(lambda: dataclasses.asdict(notation.NotationInfo(notation.Notation.ARPA, True, False, False, "r")))]
 
 
-API_PROBES = (_empty_diacritizer, _dataclasses, _rare_paths, _stand_in_arguments, _factory, _blocks, _frontend_edges, _chunk_text, _base_edges,
+def _error_contracts():
+    """What a caller can catch, and what an error and a class rule hold beside the message."""
+    errors = (FrontendError, UnsupportedLanguageError, StageError, UnreadTextError, ModelUnavailableError,
+              MissingLanguageError)
+    yield "error bases", {error.__name__: [base.__name__ for base in error.__mro__[1:]] for error in errors}
+    causes = []
+    for module in ("differential_absent", "differential_absent.sub"):
+        try:
+            require_engine(module, "Label", "extra")
+        except ImportError as e:
+            causes.append([str(e), type(e.__cause__).__name__])
+    yield "engine causes", causes
+    yield "error values", [type(UnreadTextError("message", ["a"]).unread).__name__,
+                           type(GraphemePhonemizer.replace_chars).__name__]
+    yield "joiner breaks", [call(split_clauses, text) for text in ("ab\u200c,cd", "ab\u200d;cd")]
+
+
+API_PROBES = (_error_contracts, _empty_diacritizer, _dataclasses, _rare_paths, _stand_in_arguments, _factory, _blocks, _frontend_edges, _chunk_text, _base_edges,
               _notation_edges, _convention_edges)
