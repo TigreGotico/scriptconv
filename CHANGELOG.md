@@ -1,8 +1,20 @@
 # Changelog
 
+## [0.0.4a249](https://github.com/TigreGotico/scriptconv/tree/0.0.4a249) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a248...0.0.4a249)
+
+**Merged pull requests:**
+
+- fix: UnknownSymbolError loads from a pickle [\#646](https://github.com/TigreGotico/scriptconv/pull/646) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a248](https://github.com/TigreGotico/scriptconv/tree/0.0.4a248) (2027-01-01)
 
-[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a246...0.0.4a248)
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a247...0.0.4a248)
+
+## [0.0.4a247](https://github.com/TigreGotico/scriptconv/tree/0.0.4a247) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a246...0.0.4a247)
 
 **Merged pull requests:**
 
@@ -372,7 +384,6 @@
 **Merged pull requests:**
 
 - fix: dizione revision names the active override table [\#525](https://github.com/TigreGotico/scriptconv/pull/525) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: a clause mark between two letters ends a clause [\#524](https://github.com/TigreGotico/scriptconv/pull/524) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a199](https://github.com/TigreGotico/scriptconv/tree/0.0.4a199) (2026-12-02)
 
@@ -385,10 +396,6 @@
 ## [0.0.4a198](https://github.com/TigreGotico/scriptconv/tree/0.0.4a198) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a197...0.0.4a198)
-
-**Merged pull requests:**
-
-- feat: tiny\_vanya registry row for the Tiny Vanya Russian frontend [\#522](https://github.com/TigreGotico/scriptconv/pull/522) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a197](https://github.com/TigreGotico/scriptconv/tree/0.0.4a197) (2026-12-01)
 
