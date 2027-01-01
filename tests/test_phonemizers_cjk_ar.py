@@ -75,8 +75,23 @@ class TestVendoredChinese(unittest.TestCase):
             self.assertEqual(backend.phonemize_string(text), spoken, text)
 
     def test_a_space_ends_a_number(self):
-        from scriptconv.phonemizers.zh import JiebaPhonemizer
+        from scriptconv.phonemizers.zh import JiebaPhonemizer, PypinyinPhonemizer
         self.assertEqual(JiebaPhonemizer().phonemize_string("１ ２"), "一   二")
+        self.assertEqual(PypinyinPhonemizer().phonemize_to_list("１ ２", "zh"), ["yī", " ", "èr", " "])
+
+    def test_a_run_that_starts_with_zero_reads_each_digit(self):
+        from scriptconv.phonemizers.zh import JiebaPhonemizer
+        backend = JiebaPhonemizer()
+        # a code, a room number and the digits after a point are no cardinal numbers: 3.05 is not 3.5
+        for text, spoken in (("００７", "零 零 七"), ("３.０５", "三 . 零 五"), ("房间０１２号", "房间 零 一 二 号"),
+                             ("１，０００", "一 ， 零 零 零"), ("０", "零"), ("１００", "一百")):
+            self.assertEqual(backend.phonemize_string(text), spoken, text)
+
+    def test_a_digit_that_is_not_decimal_joins_no_number(self):
+        from scriptconv.phonemizers.zh import JiebaPhonemizer
+        # superscript two after 10, and the circled number ten, which is no digit
+        self.assertEqual(JiebaPhonemizer().phonemize_string("10²"), "十 二")
+        self.assertEqual(JiebaPhonemizer().phonemize_string("⑩"), "⑩")
 
     def test_a_digit_beside_ascii_text_keeps_its_reading(self):
         from scriptconv.phonemizers.zh import JiebaPhonemizer

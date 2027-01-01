@@ -46,17 +46,25 @@ def _numbers(pieces: Iterable[str]) -> Iterator[str]:
     Jieba gives a run of ASCII digits as one piece, and a digit of another script
     as a piece of its own. So a run of pieces of decimal digits is one number.
     """
-    run = ""
+    run: List[str] = []
     for piece in pieces:
         if piece.isdecimal():
-            run += piece
+            run.append(piece)
             continue
         if run:
-            yield num2str("".join(str(unicodedata.decimal(digit)) for digit in run))
-            run = ""
+            yield from _read_run(run)
+            run.clear()
         yield _digit(piece) if piece.isdigit() else piece
-    if run:
-        yield num2str("".join(str(unicodedata.decimal(digit)) for digit in run))
+    yield from _read_run(run)
+
+
+def _read_run(run: List[str]) -> List[str]:
+    """The words of a run of decimal-digit pieces: one number, or each piece by itself when the
+    run starts with zero. Such a run is a code or the digits after a point, and is no cardinal number."""
+    numbers = ["".join(str(unicodedata.decimal(digit)) for digit in piece) for piece in run]
+    if len(numbers) > 1 and numbers[0][0] != "0":
+        numbers = ["".join(numbers)]
+    return [num2str(number) for number in numbers]
 
 
 def _digit(piece: str) -> str:
