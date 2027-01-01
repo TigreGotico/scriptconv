@@ -1,12 +1,19 @@
 # Changelog
 
+## [0.0.4a245](https://github.com/TigreGotico/scriptconv/tree/0.0.4a245) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a244...0.0.4a245)
+
+**Merged pull requests:**
+
+- refactor: one module for each notation [\#633](https://github.com/TigreGotico/scriptconv/pull/633) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a244](https://github.com/TigreGotico/scriptconv/tree/0.0.4a244) (2027-01-01)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a243...0.0.4a244)
 
 **Merged pull requests:**
 
-- refactor: one module for each notation [\#633](https://github.com/TigreGotico/scriptconv/pull/633) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 - fix\(gruut\): a clause with no readable word gives no phonemes [\#627](https://github.com/TigreGotico/scriptconv/pull/627) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a243](https://github.com/TigreGotico/scriptconv/tree/0.0.4a243) (2027-01-01)
