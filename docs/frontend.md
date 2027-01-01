@@ -520,8 +520,10 @@ is `run.text`. Two sources report runs:
 - **The backend.** The `reason` is `"backend"`. The orthography2ipa backend
   reports each digit run. It also reports each run of letters in a script other
   than the script of the language, when the engine gives no symbol for the run.
-  With a `normalize` hook it reports no digit. The dizione backend reports each
-  run of letters outside the Latin script.
+  With a `normalize` hook it reports no digit. The gruut backend reports each
+  run of letters in a script other than the script of the language, when gruut
+  gives no phonemes for the run. The dizione backend reports each run of letters
+  outside the Latin script.
 
 A stretch that both sources report appears once, with the reason
 `"normalizer"`. Every other backend reports nothing, because its engine gives
@@ -544,8 +546,8 @@ one, and its text joins the text of that clause. A text that gives no segment
 at all, such as `12.` for an engine that drops digits, gives no run in
 non-strict mode.
 
-The orthography2ipa backend reports runs, so it gives a clause chunk after it
-reads the next clause of the same sentence. A backend that reads whole text,
+The orthography2ipa and gruut backends report runs, so each gives a clause chunk
+after it reads the next clause of the same sentence. A backend that reads whole text,
 such as dizione, reads the text before its first chunk at every size. The frontend
 with `spoken_normalizer()` does the same when a later clause of the sentence
 holds a digit or one of the symbols above. The wait stops at the end of the
