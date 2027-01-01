@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: the four ideas of scriptconv, a tour of each module with examples, and the related projects
-source: `__all__` in scriptconv/__init__.py, scriptconv/scripts.py, scriptconv/notation.py, scriptconv/graph.py, scriptconv/phonemizers/__init__.py
+source: `__all__` in scriptconv/__init__.py, scriptconv/scripts.py, scriptconv/notation/, scriptconv/graph.py, scriptconv/phonemizers/__init__.py
 generated: no
 verify: python scripts/check_doc_page.py docs/overview.md
 see: index.md, stack.md, reference.md
