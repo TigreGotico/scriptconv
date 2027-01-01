@@ -150,9 +150,9 @@ python scripts/differential symbols --out tests/differential/symbols.json
 ```
 
 The command sees each module-level mapping, set, list and tuple of
-`notation.py`, and `_LABEL_MAP` of `scripts.py`. A collection that is no table
-of symbols has its reason in `_NOT_TABLES` of `symbols.py`. The command does not
-see a table inside a function or a class, a table written as a string or a
+`scriptconv.notation` and of each module in it, and `_LABEL_MAP` of
+`scripts.py`. A collection that is no table of symbols has its reason in
+`_NOT_TABLES` of `symbols.py`. The command does not see a table inside a function or a class, a table written as a string or a
 regular expression, or a table of another module.
 
 The command does not write the file when a table of the committed
