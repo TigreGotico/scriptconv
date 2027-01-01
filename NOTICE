@@ -1,0 +1,109 @@
+scriptconv: copied third-party units
+
+This file names each unit of third-party code or data that this repository
+holds a copy of. The licence of scriptconv itself is in LICENSE.
+
+One block names one unit, and an empty line ends the block:
+
+  Unit:        the name of the unit
+  Upstream:    a source URL and the commit of the copy, one line for each source
+  Licence:     an SPDX identifier (or LicenseRef-...), then the file that holds
+               its text, or "no notice file" when only the copied files name it
+  Path:        a file, or a folder that ends in "/", of this repository
+  Notice-file: one more notice file that goes with the unit
+  Note:        anything else
+
+Each field except Unit can repeat. For a file that two paths hold, the longer
+path counts. tests/test_wheel_licences.py reads these blocks.
+
+Unit: Cangjie5 code table
+Upstream: https://github.com/Jackchows/Cangjie5, commit not known
+Licence: MIT, scriptconv/data/LICENSE.cangjie5
+Path: scriptconv/data/cangjie5_tc.tsv.gz
+
+Unit: dizione English phonemizer
+Upstream: https://github.com/n4ze3m/dizione, commit 8cd889e4de7be6bd1dd2e6891344a0729fa14dd4
+Licence: Apache-2.0, scriptconv/phonemizers/_thirdparty/dizione/LICENSE
+Path: scriptconv/phonemizers/_thirdparty/dizione/
+Path: scriptconv/phonemizers/_thirdparty/dizione/built/sources.json
+
+Unit: dizione dictionary, alignment table and model
+Upstream: https://huggingface.co/n4ze3m/tiny-voca, commit e5f9b11651a4db525fb207a56a91e4df2d1dd387
+Upstream: https://github.com/cmusphinx/cmudict, commit 74790861f652b15e4ac49015a90074ad62a27690
+Licence: LicenseRef-CMUdict, scriptconv/phonemizers/_thirdparty/dizione/built/LICENSE.cmudict
+Path: scriptconv/phonemizers/_thirdparty/dizione/built/
+
+Unit: dizione homograph weights
+Upstream: https://github.com/google-research-datasets/WikipediaHomographData, commit 8f008f021e88f8b71118a27ae655f1f3121162bc
+Upstream: https://github.com/cmusphinx/cmudict, commit 74790861f652b15e4ac49015a90074ad62a27690
+Licence: Apache-2.0, scriptconv/phonemizers/_thirdparty/dizione/built/LICENSE.homograph-data
+Licence: LicenseRef-CMUdict, scriptconv/phonemizers/_thirdparty/dizione/built/LICENSE.cmudict
+Path: scriptconv/phonemizers/_thirdparty/dizione/built/homographs.json
+
+Unit: F5-TTS convert_char_to_pinyin
+Upstream: https://github.com/SWivid/F5-TTS, commit 600e5fd
+Licence: MIT, scriptconv/phonemizers/_thirdparty/LICENSE.f5tts
+Path: scriptconv/phonemizers/_thirdparty/f5tts.py
+
+Unit: g2pW converter and tables
+Upstream: https://github.com/GitYCC/g2pW, commit b9328ce8129c4717a70f16a2688542a0197541dd
+Licence: Apache-2.0, scriptconv/phonemizers/_thirdparty/g2pw/LICENSE
+Path: scriptconv/phonemizers/_thirdparty/g2pw/
+Note: parts of the converter follow a second source, which
+  scriptconv/phonemizers/_thirdparty/g2pw/__init__.py names with its commit.
+
+Unit: hangul_to_ipa converter and tables
+Upstream: https://github.com/stannam/hangul_to_ipa, commit not known
+Licence: MIT, scriptconv/phonemizers/_thirdparty/LICENSE.hangul_to_ipa
+Path: scriptconv/phonemizers/_thirdparty/hangul2ipa.py
+Path: scriptconv/phonemizers/_thirdparty/ko_tables/
+
+Unit: Leokani G2P
+Upstream: https://huggingface.co/milliwattlabs/leokani-g2p, commit a819acc86471a04a01ba3d3f30f3765e4675c7ca
+Upstream: https://github.com/Milliwatt-Labs/leokani-g2p, commit df8bc119c0b45bc8bf885b1f5f8a6c19f3dee82c
+Licence: MIT, scriptconv/phonemizers/_thirdparty/leokani/LICENSE
+Path: scriptconv/phonemizers/_thirdparty/leokani/
+Notice-file: scriptconv/phonemizers/_thirdparty/leokani/NOTICE
+Notice-file: scriptconv/phonemizers/_thirdparty/leokani/LICENSE-CC-BY-4.0.txt
+Note: the model files are CC BY 4.0. This repository does not hold them.
+
+Unit: Nakdimon character tables and output merge
+Upstream: https://github.com/elazarg/nakdimon, commit 5b73cdd6a43ad465faabc8c1118933592df356c8
+Licence: MIT, scriptconv/phonemizers/_thirdparty/nakdimon/LICENSE
+Path: scriptconv/phonemizers/_thirdparty/nakdimon/
+
+Unit: NeMo IpaG2p logic
+Upstream: https://github.com/NVIDIA/NeMo, commit fd6a877539710e2b98f28c43272ff81312f83417
+Licence: Apache-2.0, scriptconv/phonemizers/_thirdparty/nemo/NOTICE
+Path: scriptconv/phonemizers/_thirdparty/nemo/
+Note: no NeMo file is copied. scriptconv/phonemizers/nemo_ipa.py writes the logic again.
+
+Unit: Shami front-end (hams_tts.text)
+Upstream: https://github.com/Al-aminI/hams-levantine-tts, commit not known
+Licence: Apache-2.0, no notice file
+Path: scriptconv/phonemizers/_thirdparty/shami/
+Note: the 88-symbol inventory is as at upstream commit d7a3602, and the
+  90-symbol inventory and the pause reading are as at commit 80d79d0.
+
+Unit: tiny-voca-ru Russian front-end
+Upstream: https://github.com/yilbegan/tiny-voca-ru, commit ce5da767253437bc7dba4c1bf1d6cfc11091b865
+Upstream: https://github.com/n4ze3m/tiny-voca, commit db851f75c6287a15be4c4e995f931bce3a86b47b
+Licence: Apache-2.0, scriptconv/phonemizers/_thirdparty/tiny_voca_ru/NOTICE
+Licence: Apache-2.0, scriptconv/phonemizers/_thirdparty/tiny_voca_ru/LICENSE
+Path: scriptconv/phonemizers/_thirdparty/tiny_voca_ru/
+
+Unit: Vosk-TTS Russian rules
+Upstream: https://github.com/alphacep/vosk-tts, commit not known
+Licence: Apache-2.0, no notice file
+Path: scriptconv/phonemizers/_thirdparty/vosk_g2p.py
+
+Unit: PaddlePaddle Chinese number rules
+Upstream: https://github.com/PaddlePaddle/PaddleSpeech, commit not known
+Licence: Apache-2.0, no notice file
+Path: scriptconv/phonemizers/_thirdparty/zh_num.py
+Note: paddlespeech/t2s/frontend/zh_normalization/num.py of that repository.
+
+Unit: Matoub-82M Kabyle rules
+Upstream: https://huggingface.co/agbalu/Matoub-82M, commit 3d00056f3663d4d1d364e9b12c21230685a0ba9a
+Licence: Apache-2.0, scriptconv/phonemizers/_vendored/matoub_kab/LICENSE.md
+Path: scriptconv/phonemizers/_vendored/matoub_kab/
