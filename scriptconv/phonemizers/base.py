@@ -14,7 +14,6 @@ import abc
 import copy
 import dataclasses
 import functools
-import importlib
 import inspect
 import re
 import string
@@ -24,6 +23,7 @@ from types import MappingProxyType
 from typing import (Callable, ClassVar, Container, Iterable, Iterator, List, Literal, Mapping, Optional, Sequence, Tuple,
                     Union)
 
+from scriptconv.phonemizers.engines import require_engine
 from scriptconv.phonemizers.enums import Alphabet
 from scriptconv.phonemizers.identity import PhonemizerIdentity
 from scriptconv.phonemizers.marks import (
@@ -60,25 +60,6 @@ def _check_alphabet(phonemizer, alphabet: Alphabet,
             f"{type(phonemizer).__name__} cannot emit "
             f"{Alphabet(alphabet).value!r}; supported alphabets are "
             f"{[Alphabet(a).value for a in supported]}")
-
-
-def require_engine(module: str, label: str, extra: str, package: Optional[str] = None):
-    """The imported *module* of an optional engine.
-
-    Raises:
-        ImportError: If it is missing; the message names *package*, the
-            top-level package of *module* by default, for the *label*
-            phonemizer, and the *extra* that installs it.
-    """
-    try:
-        return importlib.import_module(module)
-    except ImportError as e:
-        package = package or module.split(".")[0]
-        raise ImportError(
-            f"{package} is required for the {label} phonemizer. "
-            f"Install it with 'pip install {package}' "
-            f"(or 'pip install scriptconv[{extra}]')."
-        ) from e
 
 
 # The packages that hold the wrappers under a copyleft or a non-commercial
