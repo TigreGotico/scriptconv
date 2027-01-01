@@ -86,10 +86,10 @@ installed (`.github/workflows/build-tests.yml`).
   checks the wheel. See [docs/install.md](docs/install.md).
 - scriptconv does not normalise text. Normalisation is the caller's hook. See
   [docs/stack.md](docs/stack.md).
-- A step that takes text and gives text, and that needs no voice and no
-  audio, is code of this repo and not of phoonnx: a sentence split, a rule for
-  a line break, a repair of quotes. The spoken form of a number or a date
-  stays in the normalisation hook.
+- A text step is code of this repo and not of phoonnx. A text step takes
+  text and gives text, and needs no voice and no audio: a sentence split, a
+  rule for a line break, a repair of quotes. The spoken form of a number or a
+  date stays in the normalisation hook.
 - ByT5, Charsiu and phonetisaurus never download a model. See
   [docs/backends.md](docs/backends.md#model-files).
 - A backend reports a `revision` that lists the versions of the distributions
