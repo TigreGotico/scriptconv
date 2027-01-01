@@ -1,8 +1,8 @@
 # Add a backend
 
 <!-- agent-hint
-covers: how to run your own phonemizer inside TextFrontend, and the steps to add a backend to the registry
-source: BasePhonemizer in scriptconv/phonemizers/base.py, scriptconv/phonemizers/enums.py and registry.py, scripts/backend_table.py, tests/test_phonemizers_base.py
+covers: how to run your own phonemizer inside TextFrontend, the steps to add a backend to the registry, and the differential harness
+source: BasePhonemizer in scriptconv/phonemizers/base.py, scriptconv/phonemizers/enums.py and registry.py, scripts/backend_table.py, scripts/differential, tests/test_phonemizers_base.py
 generated: no
 verify: python scripts/check_doc_page.py docs/extending.md
 see: docs/phonemizers.md, docs/backends.md, docs/frontend.md
@@ -83,6 +83,81 @@ resolves the name of your backend:
 from scriptconv.phonemizers import Phonemizer, get_phonemizer_class
 
 get_phonemizer_class(Phonemizer.UNICODE).__name__   # 'UnicodeCodepointPhonemizer'
+```
+
+## Differential harness
+
+`scripts/differential` shows whether two versions of the code give the same
+output. It reads the lines of `tests/differential/corpus.tsv` through
+`TextFrontend` with each backend, and it records the segments, the unread runs,
+the identity and the errors. It also records these:
+
+- every key of the notation tables through its converter
+- the notation converters, the text functions, the script functions, the
+  conventions and `strip_diacritics`
+- calls that the corpus does not make, such as per-call `Stages`, direct backend
+  calls and the identity of stub backends
+
+The pinned backends are `graphemes`, `unicode` and the stubs of the harness. The
+harness replaces quebra-frases, text2tashkeel, text2spoken and the installed
+versions with stand-ins for them. Their output depends on scriptconv and
+linguatag only, and `tests/differential/golden.jsonl` holds it.
+`tests/test_differential.py` compares a new record with the golden. The
+environment backends, such as orthography2ipa and epitran, depend on the
+installed engines and have no golden.
+
+The harness gives the frontend no real text2spoken normaliser and no real
+text2tashkeel diacritizer. The environment backends get `diacritize=False` and
+no normaliser.
+
+To compare two trees, record each one in the same environment and compare the
+two files. `--tree` names the tree. Without `--tree`, `record` reads the
+repository of the harness. It stops when Python imports another copy of
+scriptconv. Without `--pinned`, the record holds the environment backends also.
+`--backends` names the backends to record.
+
+An environment backend whose engine is older than the floor of `pyproject.toml`
+records an error in place of its output. The two records are then equal and
+prove nothing for that backend, so install the floors before the two records.
+
+```bash
+python scripts/differential record --tree ../other-tree --out before.jsonl
+python scripts/differential record --out after.jsonl
+python scripts/differential compare before.jsonl after.jsonl
+```
+
+Write the golden again only in a pull request that changes output on purpose.
+The diff of the golden then shows the change:
+
+```bash
+python scripts/differential record --pinned --out tests/differential/golden.jsonl
+```
+
+Add a corpus line at the end of the file, because a record is keyed by its line
+number.
+
+`tests/differential/symbols.json` holds the keys of the notation tables and of
+the script labels, and `tests/test_differential.py` fails when it does not
+agree with the tree. Write it again, and then record the golden again:
+
+```bash
+python scripts/differential symbols --out tests/differential/symbols.json
+```
+
+The command sees each module-level mapping, set, list and tuple of
+`notation.py`, and `_LABEL_MAP` of `scripts.py`. A collection that is no table
+of symbols has its reason in `_NOT_TABLES` of `symbols.py`. The command does not
+see a table inside a function or a class, a table written as a string or a
+regular expression, or a table of another module.
+
+The command does not write the file when a table of the committed
+`symbols.json` is gone from the tree. This occurs when a table moves or changes
+its name. Do not write the file again. Point `scripts/differential/symbols.py`
+at the new place of the table, under the same key. When a table is deleted on
+purpose, name it with `--drop`:
+
+```bash
+python scripts/differential symbols --drop _TABLE --out tests/differential/symbols.json
 ```
 
 ---
