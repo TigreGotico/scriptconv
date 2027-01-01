@@ -18,6 +18,16 @@ core has no dependencies, and each phonemizer engine sits behind an extra.
 | `examples/` | Runnable examples, run by `tests/test_examples.py` |
 | `docs/` | The documentation. [docs/index.md](docs/index.md) gives the reading order |
 
+## A copied engine
+
+- A copied engine is a package `scriptconv/phonemizers/<engine>/`.
+- The wrapper is the public module of that package.
+- The copied files are under the package. Do not edit them.
+- `UPSTREAM.md` in the package states the project, the URL, the commit, the
+  licence and each local change.
+- Each copied unit has a block in `NOTICE`. `tests/test_wheel_licences.py`
+  reads its licence table from these blocks.
+
 ## Setup and tests
 
 ```bash
