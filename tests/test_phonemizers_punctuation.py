@@ -210,6 +210,19 @@ class TestKeepPunctuation:
         phonemizer.keep_punctuation = True
         assert phonemizer.phonemize_to_list(text, "en") == expected
 
+    @pytest.mark.parametrize("text, mark", [
+        ("« Il est là. »", "."),
+        ("« Il est là.\u00a0»", "."),
+        ("« Il est là.\u202f»", "."),
+        ("« Il dit : \u201cOui. \u201d »", "."),
+        ("(« Il est là. »)", "."),
+        ("« Il est là »", None),
+        ("« Il est là... »", None),
+        ("Il est là. « Oui", None),
+    ])
+    def test_the_last_mark_counts_before_a_spaced_closing_quote(self, text, mark):
+        assert split_clauses(text)[-1][1] == mark
+
     def test_sentences_stay_separate_for_synthesis(self):
         phonemizer = CliLike()
         phonemizer.keep_punctuation = True
@@ -363,6 +376,14 @@ class TestSplitClauses:
                 "s = 'a' + '\"' * 1_000_000 + ', b'\n"
                 "print(split_clauses(s) == [('a' + '\"' * 1_000_000, ','), (' b', None)])")
         assert self._run_within(code) == "True"
+
+    def test_a_long_run_of_spaced_closing_quotes_is_read_in_linear_time(self):
+        # The search can start at each quote, because a space stands before it. So
+        # it must not read the rest of the run from every start. Quadratic time
+        # takes about a minute here, so the limit is shorter than that.
+        code = ("from scriptconv.phonemizers.base import split_clauses\n"
+                "print(split_clauses('.' + ' »' * 100_000 + ' a')[-1][1])")
+        assert self._run_within(code, seconds=10) == "None"
 
     def test_many_clause_breaks_split_in_linear_time(self):
         code = ("from scriptconv.frontend import _clauses\n"
