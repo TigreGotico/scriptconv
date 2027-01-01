@@ -87,6 +87,7 @@ class FrontendConfig:
     keep_punctuation: bool = False
     strict: bool = False
     whole_text_limit: Optional[int] = 1750
+    pause_at_all_marks: bool = False
 ```
 
 `Stages.chunk` takes a `Chunk` or its value. Another value raises
@@ -137,8 +138,8 @@ def get_phonemizer(phonemizer, alphabet=Alphabet.IPA, model=None, **kwargs)
 ```
 
 `get_phonemizer` builds an instance of the backend. It passes `alphabet` and
-`model` to the constructor parameters of those names, and sets `normalizer=`
-and `keep_punctuation=` on the instance. It raises `ValueError` when you give
+`model` to the constructor parameters of those names, and sets `normalizer=`,
+`keep_punctuation=` and `pause_at_all_marks=` on the instance. It raises `ValueError` when you give
 a non-empty `model` to a backend that has no model parameter.
 
 ```python
@@ -208,8 +209,10 @@ len(Alphabet)   # 24
 | `phonemize_segments(text, lang)` | `Segment` values; a whole-text backend overrides it |
 | `identity(lang)` | The `PhonemizerIdentity` of the backend for the language |
 | `match_lang(target, valid_langs)` | The closest supported language, or an error |
-| `keep_punctuation`, `strict` | Flags that the frontend sets on the instance |
+| `keep_punctuation`, `pause_at_all_marks`, `strict` | Flags that the frontend sets on the instance |
 | `owned_stages`, `reads_whole_text`, `engine_distribution` | Class attributes that tell the frontend what the backend runs itself |
+| `marks_phrases` | Class attribute that tells how the backend reads marks with `keep_punctuation` |
+| `split_clauses(sentence)`, `open_clause(clause, after="")` | The clauses that the backend reads one by one, and a clause as the backend reads it alone when the text goes on |
 | `clause_mark_langs`, `reads_clause_mark(lang)` | The languages in which the backend gets the mark that ends each clause |
 
 `match_lang` raises `MissingLanguageError` when the target is `None`, `""` or

@@ -18,6 +18,7 @@ class GraphemePhonemizer(BasePhonemizer):
     U+0301, ``"plus"`` writes ``+`` before the stressed vowel (``прив+ет``),
     and ``"none"`` removes it. In any other language an acute is spelling and stays.
     """
+    marks_phrases = False
     STRESS_NOTATIONS = ("acute", "plus", "none")
     whitespace_re = re.compile(r"\s+")
 
@@ -74,6 +75,7 @@ class GraphemePhonemizer(BasePhonemizer):
 
 class UnicodeCodepointPhonemizer(BasePhonemizer):
     """The codepoints of the text in a Unicode normal form; NFD splits accents into their own codepoints."""
+    marks_phrases = False
 
     def __init__(self, form: Literal["NFC", "NFD", "NFKC", "NFKD"] = "NFD"):
         self.form = form

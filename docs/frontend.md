@@ -314,11 +314,12 @@ A backend can still cut inside a chunk that is too long for its own limit.
 | `keep_punctuation` | `False` | Keep clause punctuation, as the voice was trained |
 | `strict` | `False` | Raise on a failure, instead of a warning |
 | `whole_text_limit` | `WHOLE_TEXT_LIMIT` | Above this many characters, a whole-text backend reads each paragraph alone. `None` turns the cut off |
+| `pause_at_all_marks` | `False` | With `keep_punctuation`, give a symbol to brackets, ellipses, list bullets and each dash too. See [phonemizers.md](phonemizers.md) |
 
 `TextFrontend(config, backend=None)` builds the backend from the
 configuration. Give `backend=` an instance to use that instance. The backend
-reads with the `keep_punctuation` and the `strict` of the configuration. When
-the instance has other values, the frontend uses a shallow copy with the
+reads with the `keep_punctuation`, the `pause_at_all_marks` and the `strict` of
+the configuration. When the instance has other values, the frontend uses a shallow copy with the
 configured values, and the instance that you gave does not change.
 
 A voice trained with an espeak voice that is not its text language sets

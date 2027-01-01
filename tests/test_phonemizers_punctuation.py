@@ -386,8 +386,8 @@ class TestSplitClauses:
         assert self._run_within(code, seconds=10) == "None"
 
     def test_many_clause_breaks_split_in_linear_time(self):
-        code = ("from scriptconv.frontend import _clauses\n"
-                "print(len(_clauses('a, ' * 300_000)))")
+        code = ("from scriptconv.phonemizers.marks import clause_texts\n"
+                "print(len(clause_texts('a, ' * 300_000)))")
         assert self._run_within(code) == "300001"
 
 

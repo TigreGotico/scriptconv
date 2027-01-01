@@ -65,6 +65,7 @@ from scriptconv.phonemizers.errors import (
     UnreadTextError as UnreadTextError,
     UnsupportedLanguageError as UnsupportedLanguageError,
 )
+from scriptconv.phonemizers.phrases import open_phrase, split_phrases
 from scriptconv.phonemizers.segments import (
     Segment as Segment,
     UnreadRun as UnreadRun,
@@ -133,6 +134,13 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
     clause by clause and append each clause's symbol the way Piper does. A
     backend that overrides either method ignores the flag, so training and
     synthesis never disagree.
+    """
+
+    pause_at_all_marks: bool = False
+    """With :attr:`keep_punctuation`, an ellipsis, a bracket, a list bullet and each dash give a clause symbol.
+
+    When off, only the clause marks and a dash with a space on both sides do
+    (:func:`~scriptconv.phonemizers.phrases.split_phrases`).
     """
 
     strict: bool = False
@@ -210,6 +218,14 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
     as :data:`CLAUSE_PUNCTUATION` writes it. So ``Cumo te chamas?`` reaches the
     backend with its ``?``. The revision of :meth:`identity` then ends in
     ``;clause_mark``.
+    """
+
+    marks_phrases: ClassVar[bool] = True
+    """With :attr:`keep_punctuation`, a dash gives a clause symbol, and so do the marks of :attr:`pause_at_all_marks`.
+
+    ``False`` for a backend whose output is the text, where the voice learned
+    the marks as written. A backend that owns ``normalize`` cuts at the clause
+    marks only, because its own rules read the other marks.
     """
 
     def __init_subclass__(cls, **kwargs):
@@ -414,6 +430,22 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
         text = self.remove_punctuation(clause)
         return text + mark if text and mark and self.reads_clause_mark(lang) else text
 
+    def split_clauses(self, sentence: str) -> List[Tuple[str, Optional[str]]]:
+        """*sentence* as the ``(clause, mark)`` pairs that this backend reads one by one with ``keep_punctuation``."""
+        return split_phrases(sentence, self.pause_at_all_marks) if self._cuts_phrases() else split_clauses(sentence)
+
+    def open_clause(self, clause: str, after: str = "") -> str:
+        """*clause* as this backend must read it alone, when *after*, or a word, follows it in its sentence.
+
+        The marks at its end become the symbol that they give inside the
+        sentence (:func:`~scriptconv.phonemizers.phrases.open_phrase`).
+        """
+        return open_phrase(clause, after, self.pause_at_all_marks) if self._cuts_phrases() else clause
+
+    def _cuts_phrases(self) -> bool:
+        """True when this backend reads each phrase of a sentence alone, and not only each clause."""
+        return self.marks_phrases and self._keeps_punctuation() and "normalize" not in self.owned_stages
+
     def _keeps_punctuation(self) -> bool:
         cls = type(self)
         return (self.keep_punctuation
@@ -436,7 +468,7 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
             cursor = start + len(sentence)
             phonemes: List[str] = []
             ends_in_token = False
-            for clause, mark in split_clauses(sentence):
+            for clause, mark in self.split_clauses(sentence):
                 clause = (clause.strip() if self._reads_punctuation(lang)
                           else self._without_punctuation(clause, mark, lang))
                 if not clause:

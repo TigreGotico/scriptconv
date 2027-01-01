@@ -76,7 +76,6 @@ from typing import Callable, Dict, Iterable, Iterator, List, Mapping, Optional, 
 from scriptconv.diacritics import _DIACRITIZER_PACKAGES, _diacritizer_family, diacritize
 from scriptconv.graph import ConversionGraph, Edge
 from scriptconv.phonemizers.base import (
-    clause_breaks,
     _CLAUSE_TOKENS,
     _HYPHENS,
     _PARAGRAPH_BREAK,
@@ -89,9 +88,9 @@ from scriptconv.phonemizers.base import (
     StageError,
     UnreadRun,
     UnreadTextError,
-    split_clauses,
 )
 from scriptconv.phonemizers.enums import Alphabet, Phonemizer
+from scriptconv.phonemizers.marks import clause_texts
 from scriptconv.phonemizers.registry import get_phonemizer, phonemizer_for_lang
 
 __all__ = ["Chunk", "Stages", "FrontendConfig", "TextFrontend", "spoken_normalizer",
@@ -135,7 +134,6 @@ def _space_before_block(text):
 # The quotes and apostrophes that can open a word besides the categories of
 # opening and closing quotes (Pi, Pf).
 _OPENING_MARKS = frozenset("\"'\u2019\u2018\u201a\u201e\u00ab\u00bb\u2039\u203a\u00a1\u00bf")
-_SPACES = re.compile(r"\s*")
 # A text with none of these has nothing for the normaliser to leave unread.
 _UNREAD_CANDIDATE = re.compile(r"[\d%$€£¥°²³½+=<>@#&/§]")
 # The text after the closing marks that follow a block, up to the end of the next word.
@@ -245,6 +243,8 @@ class FrontendConfig:
     """Above this many characters, the frontend cuts the text at its paragraph
     breaks before a ``reads_whole_text`` backend reads it. ``None`` turns the
     cut off."""
+    pause_at_all_marks: bool = False
+    """With :attr:`keep_punctuation`, the marks that are no clause marks give a symbol too, as a bracket and ``…``."""
 
 
 def _sentence_tokenize(text: str) -> List[str]:
@@ -281,23 +281,6 @@ def _with_gaps(text: str, chunks: List[str]) -> List[Tuple[str, str]]:
 def _paragraphs(text: str) -> List[str]:
     """*text* cut at its blank-line breaks."""
     return _PARAGRAPH_BREAK.split(text)[::2]
-
-
-def _clauses(sentence: str) -> List[str]:
-    """*sentence* cut after each clause break of :func:`~scriptconv.phonemizers.base.split_clauses`.
-
-    Each clause keeps the marks that end it and the whitespace after them, so
-    the backend reads the break as it reads it inside the sentence: ``|``
-    and an ellipsis give no symbol, and the next clause starts at a word.
-    """
-    clauses = []
-    start = 0
-    for _, end in clause_breaks(sentence):
-        end = _SPACES.match(sentence, end).end()
-        clauses.append(sentence[start:end])
-        start = end
-    clauses.append(sentence[start:])
-    return clauses
 
 
 def _paragraph_sentences(text: str) -> List[List[str]]:
@@ -626,9 +609,10 @@ class TextFrontend:
 
     ``backend`` takes a phonemizer instance. ``None`` builds the one that
     ``config`` names. The frontend reads the backend with
-    ``config.keep_punctuation`` and ``config.strict``. When an instance holds
-    other values, the frontend reads a shallow copy with the configured values,
-    so the caller's instance does not change.
+    ``config.keep_punctuation``, ``config.pause_at_all_marks`` and
+    ``config.strict``. When an instance holds other values, the frontend reads
+    a shallow copy with the configured values, so the caller's instance does
+    not change.
 
     Raises:
         UnsupportedLanguageError: If the backend does not support the language.
@@ -643,10 +627,11 @@ class TextFrontend:
                                               model=config.model)
             else:
                 backend = get_phonemizer(config.phonemizer, config.alphabet, config.model)
-        if (backend.keep_punctuation, backend.strict) != (config.keep_punctuation, config.strict):
+        settings = {name: getattr(config, name) for name in ("keep_punctuation", "pause_at_all_marks", "strict")}
+        if any(getattr(backend, name) != value for name, value in settings.items()):
             backend = copy.copy(backend)
-            backend.keep_punctuation = config.keep_punctuation
-            backend.strict = config.strict
+            for name, value in settings.items():
+                setattr(backend, name, value)
         self.config = config
         self.backend = backend
         self._space = backend.word_break()
@@ -826,7 +811,8 @@ class TextFrontend:
         """What phonemizes this frontend's language, with :data:`FRONTEND_VERSION`.
 
         ``revision`` is the revision of the backend, then ``;keep_punctuation``
-        when the frontend keeps punctuation, then one ``;<name>==V``
+        when the frontend keeps punctuation, then ``;pause_at_all_marks`` when
+        it also pauses at the other marks, then one ``;<name>==V``
         for each name in ``text2spoken.distributions(lang)``, text2spoken first,
         when the normaliser is :func:`spoken_normalizer` and normalisation is
         on, then ``;<diacritizer>==V`` when the frontend diacritizes with the
@@ -852,7 +838,7 @@ class TextFrontend:
             return None
         revision = backend_revision
         if self.config.keep_punctuation:
-            revision += ";keep_punctuation"
+            revision += ";keep_punctuation" + (";pause_at_all_marks" if self.config.pause_at_all_marks else "")
         if stages.normalize and self.config.normalizer is not None:
             try:
                 from text2spoken import distributions, normalize
@@ -939,7 +925,7 @@ class TextFrontend:
         if len(parts) == 1:
             yield from self._text_pieces(parts[0], stages, clauses)
             return
-        reads = [self._text_pieces(part, stages, clauses) if index % 2 == 0 else iter(())
+        reads = [self._text_pieces(part, stages, clauses, index + 1 < len(parts)) if index % 2 == 0 else iter(())
                  for index, part in enumerate(parts)]
         # A block can extend the piece before it, so that piece is held
         # until the next part is known.
@@ -1081,7 +1067,8 @@ class TextFrontend:
                 held.pop()
             held.ends_in_token = True
 
-    def _text_pieces(self, text: str, stages: Stages, clauses: bool) -> Iterator[_Piece]:
+    def _text_pieces(self, text: str, stages: Stages, clauses: bool,
+                     block_follows: bool = False) -> Iterator[_Piece]:
         """Steps 2 to 5 on text with no block, one piece per sentence, or per clause with *clauses*."""
         if not text.strip():
             return
@@ -1097,12 +1084,15 @@ class TextFrontend:
         # where the last sentence that gave pieces ends in the text
         end: Optional[int] = None
         cursor = 0
-        for sentences in self._sentences(text, stages):
+        paragraphs = self._sentences(text, stages)
+        for count, sentences in enumerate(paragraphs, 1):
             for number, sentence in enumerate(sentences, 1):
                 start = text.find(sentence, cursor)
                 cursor = start + len(sentence)
+                continues = (block_follows and count == len(paragraphs) and number == len(sentences)
+                             and self._continues(text[start:], stages))
                 for piece in self._sentence_pieces(sentence, stages, clauses, tokens,
-                                                   ends_paragraph=number == len(sentences)):
+                                                   ends_paragraph=number == len(sentences), continues=continues):
                     # Only the first piece of a sentence follows the gap
                     # before it. The gap is read only for a sentence that
                     # gives pieces, so each character is read once.
@@ -1112,18 +1102,25 @@ class TextFrontend:
                         end = cursor
                     yield piece
 
+    def _continues(self, sentence: str, stages: Stages) -> bool:
+        """Whether *sentence*, the last one before a block, goes on in the block, as read with a plain word there."""
+        read = self._sentences(sentence + _BLOCK_WORD, stages)
+        return len(read) == 1 and len(read[0]) == 1
+
     def _sentences(self, text: str, stages: Stages) -> List[List[str]]:
         """The sentences of each paragraph of *text*, as the backend cuts them (``split_sentences``)."""
         lang = self._backend_lang(stages.lang)
         return [self.backend.split_sentences(paragraph, lang) for paragraph in _paragraphs(text) if paragraph.strip()]
 
     def _sentence_pieces(self, sentence: str, stages: Stages, clauses: bool, tokens: bool,
-                         ends_paragraph: bool) -> Iterator[_Piece]:
+                         ends_paragraph: bool, continues: bool = False) -> Iterator[_Piece]:
         """Step 5 on one sentence of a backend that does not read whole text, one piece per sentence or clause.
 
-        *tokens* tells whether the backend appends clause symbols.
+        *tokens* tells whether the backend appends clause symbols, and
+        *continues* whether the sentence goes on in the block after it.
         """
-        texts = _clauses(sentence) if clauses else [sentence]
+        texts = clause_texts(sentence) if clauses else [sentence]
+        last_with_words = max((index for index, part in enumerate(texts) if any(c.isalnum() for c in part)), default=-1)
         # The text and runs of the clauses that gave no piece, which the next clause, or the last one, carries.
         carried, carried_runs = "", ()
         held: List[_Piece] = []
@@ -1134,7 +1131,10 @@ class TextFrontend:
             # keeps the spaces it reads.
             part = self._diacritize(part, stages).lstrip()
             unread = self._unread(part, stages)
-            segments = self._reader(stages).phonemize_segments(part, self._backend_lang(stages.lang))
+            words_follow = index < last_with_words
+            spoken = (self.backend.open_clause(part, "".join(texts[index + 1:index + 2]))
+                      if words_follow or continues else part)
+            segments = self._reader(stages).phonemize_segments(spoken, self._backend_lang(stages.lang))
             read = [piece for piece in map(_Piece.of, segments) if piece.phonemes]
             self._check_read(part, [p for piece in read for p in piece.phonemes], stages)
             if not read:
@@ -1142,7 +1142,6 @@ class TextFrontend:
                     carried_runs += _shifted(unread, len(carried) + 1 if carried else 0)
                     carried = f"{carried} {part.strip()}" if carried else part.strip()
                 continue
-            words_follow = clauses and any(c.isalnum() for c in "".join(texts[index + 1:]))
             for count, piece in enumerate(read, 1):
                 piece.text = part.strip() if count == 1 else ""
                 piece.unread = unread if count == 1 else ()
@@ -1239,7 +1238,7 @@ class TextFrontend:
             return _paragraphs(text)
         sentences = [sentence for paragraph in _paragraph_sentences(text) for sentence in paragraph]
         if chunk == Chunk.CLAUSE:
-            return [clause for sentence in sentences for clause in _clauses(sentence)]
+            return [clause for sentence in sentences for clause in clause_texts(sentence)]
         return sentences
 
     def _whole_text_pieces(self, text: str) -> List[str]:
@@ -1327,7 +1326,7 @@ class TextFrontend:
         if block_follows:
             text += _BLOCK_WORD
         sentence = self._diacritize(_sentence_tokenize(self._read(text, stages))[0], stages)
-        (clause, mark), *rest = split_clauses(sentence)
+        (clause, mark), *rest = self.backend.split_clauses(sentence)
         if not mark or self.backend.remove_punctuation(clause).casefold() != _BLOCK_WORD:
             return None
         if mark in _PAUSE_PUNCTUATION or any(self.backend.remove_punctuation(c) for c, _ in rest):
@@ -1370,7 +1369,7 @@ class TextFrontend:
         gives none either, so these are the clauses that the backend reads.
         """
         return [(clause, mark) for sentence in sentences
-                for clause, mark in split_clauses(sentence)
+                for clause, mark in self.backend.split_clauses(sentence)
                 if self.backend.remove_punctuation(clause).strip()]
 
     def _read(self, text: str, stages: Stages, hooked: bool = False) -> str:
