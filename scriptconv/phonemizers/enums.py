@@ -8,30 +8,32 @@ configuration files store them as plain strings — and must never change.
 """
 from enum import Enum
 
+from scriptconv import _representation_ids as _ids
+
 
 class Alphabet(str, Enum):
     UNICODE = "unicode"
-    IPA = "ipa"
-    ARPA = "arpa"  # en
+    IPA = _ids.IPA
+    ARPA = _ids.ARPA  # en
     SAMPA = "sampa"
-    XSAMPA = "x-sampa"
-    RFE = "rfe"  # https://en.wikipedia.org/wiki/RFE_Phonetic_Alphabet
-    HANGUL = "hangul"  # ko
-    KANA = "kana"  # ja
-    HIRA = "hira"  # ja
+    XSAMPA = _ids.XSAMPA
+    RFE = _ids.RFE  # https://en.wikipedia.org/wiki/RFE_Phonetic_Alphabet
+    HANGUL = _ids.HANGUL  # ko
+    KANA = _ids.KANA  # ja
+    HIRA = _ids.HIRA  # ja
     HEPBURN = "hepburn"  # ja romanization
     KUNREI = "kunrei"  # ja romanization
     NIHON = "nihon"  # ja romanization
-    PINYIN = "pinyin"  # zh
-    BOPOMOFO = "bopomofo"  # zh (zhuyin) — misaki v1.1 representation
+    PINYIN = _ids.PINYIN  # zh
+    BOPOMOFO = _ids.BOPOMOFO  # zh (zhuyin) — misaki v1.1 representation
     ERAAB = "eraab"  # fa
-    COTOVIA = "cotovia"  # gl
-    HANZI = "hanzi"  # zh
-    BUCKWALTER = "buckwalter"
-    HALABI = "halabi"  # ar — Halabi Arabic-Phonetiser phoneme notation
-    CANGJIE = "cangjie"  # zh (Cangjie input method)
+    COTOVIA = _ids.COTOVIA  # gl
+    HANZI = _ids.HANZI  # zh
+    BUCKWALTER = _ids.BUCKWALTER
+    HALABI = _ids.HALABI  # ar — Halabi Arabic-Phonetiser phoneme notation
+    CANGJIE = _ids.CANGJIE  # zh (Cangjie input method)
     VOSK = "vosk"  # ru — vosk-tts phoneme inventory (a0, bj, sch ...)
-    MISAKI = "misaki"  # en — misaki and Kokoro codes: IPA with A I O Q W Y for diphthongs
+    MISAKI = _ids.MISAKI  # en — misaki and Kokoro codes: IPA with A I O Q W Y for diphthongs
     GRAPHEMES = "graphemes"  # plain text / grapheme input (user-side)
     AFRICA_G2P = "africa_g2p"  # africa-g2p native-orthography phoneme units (400+ African languages)
 

@@ -35,6 +35,8 @@ import heapq
 from dataclasses import dataclass, field
 from typing import Callable, Dict, List, Optional, Tuple
 
+from scriptconv import _representation_ids as _ids
+
 __all__ = ["Representation", "Edge", "ConversionGraph", "DEFAULT_GRAPH",
            "REPRESENTATIONS"]
 
@@ -171,36 +173,36 @@ class ConversionGraph:
 # ---------------------------------------------------------------------------
 
 REPRESENTATIONS: Dict[str, Representation] = {r.id: r for r in (
-    Representation("ipa", "notation", reference="International Phonetic Alphabet"),
-    Representation("arpa", "notation", reference="ARPABET"),
-    Representation("x-sampa", "notation", reference="X-SAMPA"),
-    Representation("lexique", "notation", reference="Lexique 383"),
-    Representation("kirshenbaum", "notation", reference="Kirshenbaum ASCII-IPA"),
-    Representation("cotovia", "notation", reference="Cotovía (Galician TTS)"),
-    Representation("rfe", "notation", reference="Revista de Filología Española"),
-    Representation("halabi", "notation", system="halabi",
+    Representation(_ids.IPA, "notation", reference="International Phonetic Alphabet"),
+    Representation(_ids.ARPA, "notation", reference="ARPABET"),
+    Representation(_ids.XSAMPA, "notation", reference="X-SAMPA"),
+    Representation(_ids.LEXIQUE, "notation", reference="Lexique 383"),
+    Representation(_ids.KIRSHENBAUM, "notation", reference="Kirshenbaum ASCII-IPA"),
+    Representation(_ids.COTOVIA, "notation", reference="Cotovía (Galician TTS)"),
+    Representation(_ids.RFE, "notation", reference="Revista de Filología Española"),
+    Representation(_ids.HALABI, "notation", system="halabi",
                    reference="Halabi Arabic-Phonetiser phoneme inventory"),
-    Representation("misaki", "notation", system="misaki",
+    Representation(_ids.MISAKI, "notation", system="misaki",
                    reference="misaki and Kokoro phoneme codes"),
-    Representation("buckwalter", "notation", script="Latn",
+    Representation(_ids.BUCKWALTER, "notation", script="Latn",
                    reference="Buckwalter Arabic transliteration"),
-    Representation("arabic", "orthography", script="Arab",
+    Representation(_ids.ARABIC, "orthography", script="Arab",
                    reference="Arabic script"),
     Representation("japanese", "orthography", script="Jpan", system="japanese",
                    reference="ordinary mixed Japanese orthography (kanji+kana)"),
-    Representation("hira", "orthography", script="Hira", reference="Hiragana"),
-    Representation("kana", "orthography", script="Kana", reference="Katakana"),
-    Representation("hangul", "orthography", script="Hang",
+    Representation(_ids.HIRA, "orthography", script="Hira", reference="Hiragana"),
+    Representation(_ids.KANA, "orthography", script="Kana", reference="Katakana"),
+    Representation(_ids.HANGUL, "orthography", script="Hang",
                    reference="Hangul syllable blocks"),
     Representation("jamo", "orthography", script="Hang",
                    reference="decomposed jamo (form is the jamo-form convention)"),
-    Representation("hanzi", "orthography", script="Hani",
+    Representation(_ids.HANZI, "orthography", script="Hani",
                    reference="Chinese characters"),
-    Representation("cangjie", "orthography", script="Hani",
+    Representation(_ids.CANGJIE, "orthography", script="Hani",
                    reference="Cangjie5 input codes (glyph shape)"),
-    Representation("pinyin", "orthography", script="Latn", system="pinyin",
+    Representation(_ids.PINYIN, "orthography", script="Latn", system="pinyin",
                    reference="Hanyu Pinyin romanization"),
-    Representation("bopomofo", "orthography", script="Bopo",
+    Representation(_ids.BOPOMOFO, "orthography", script="Bopo",
                    reference="Zhuyin fuhao"),
 )}
 
