@@ -194,11 +194,9 @@ no-break space (U+202F) before a mark changes nothing, so French spacing reads
 as any other. `split_phrases(sentence)` in `scriptconv.phonemizers.base` gives
 the pairs of phrase and symbol.
 
-Two class attributes change this. `marks_phrases = False` keeps the clause
-marks only, for a backend whose output is the text (`graphemes`, `unicode`). A
-backend that owns `normalize` does the same, because its rules read the marks.
-`writes_marks = True` gives the engine each sentence with its punctuation, and
-the voice gets the marks that the engine writes, for an engine such as misaki.
+The class attribute `marks_phrases = False` keeps the clause marks only, for a
+backend whose output is the text (`graphemes`, `unicode`). A backend that owns
+`normalize` does the same, because its rules read the marks.
 
 With the flag set, `phonemize_to_list(text)` equals the sentences of `phonemize(text)` joined, so
 a voice trains on the same sequence that it reads later. A backend that

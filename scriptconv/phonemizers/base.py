@@ -221,15 +221,6 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
     marks only, because its own rules read the other marks.
     """
 
-    writes_marks: ClassVar[bool] = False
-    """With ``keep_punctuation``, the backend reads each sentence with its punctuation and writes the marks itself.
-
-    For an engine that takes punctuated text and gives the marks back in its
-    output, such as misaki. A word then keeps the context of its whole
-    sentence, and the voice gets each mark that the engine writes. Without
-    ``keep_punctuation`` it is read as any other backend.
-    """
-
     def __init_subclass__(cls, **kwargs):
         super().__init_subclass__(**kwargs)
         for name in _TEXT_METHODS:
@@ -434,8 +425,6 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
 
     def split_clauses(self, sentence: str) -> List[Tuple[str, Optional[str]]]:
         """*sentence* as the ``(clause, mark)`` pairs that this backend reads one by one with ``keep_punctuation``."""
-        if self.writes_marks:
-            return [(sentence, None)]
         return split_phrases(sentence) if self._cuts_phrases() else split_clauses(sentence)
 
     def open_clause(self, clause: str) -> str:
@@ -445,7 +434,7 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
         ``;``. A clause read alone looks like a sentence, so its last marks
         become the symbol that they give inside the sentence.
         """
-        if self.writes_marks or not self._cuts_phrases():
+        if not self._cuts_phrases():
             return clause
         # The marks at the end pause as they do before a word, so the clause is read with one.
         breaks, _ = phrase_breaks(clause + "a")
@@ -470,8 +459,7 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
         """Per-sentence phonemes with each clause's symbol appended.
 
         Each clause is read alone without punctuation (a backend that owns
-        ``normalize`` reads it stripped but with its punctuation, and one that
-        sets :attr:`writes_marks` reads the whole sentence so), then its
+        ``normalize`` reads it stripped but with its punctuation), then its
         symbol follows: bare for ``. ? !``, with a space for ``, : ;``. A space
         separates two clauses of one sentence. Each sentence comes with whether
         it ends in an appended symbol, and whether the text writes whitespace
@@ -484,14 +472,11 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
             phonemes: List[str] = []
             ends_in_token = False
             for clause, mark in self.split_clauses(sentence):
-                clause = (clause.strip() if self.writes_marks or self._reads_punctuation(lang)
+                clause = (clause.strip() if self._reads_punctuation(lang)
                           else self._without_punctuation(clause, mark, lang))
                 if not clause:
                     continue
-                phoneme_str = self.phonemize_string(clause, lang)
-                if not self.writes_marks:
-                    # an engine that writes the marks writes the brackets of the text, not a language flag
-                    phoneme_str = _LANG_FLAGS.sub("", phoneme_str)
+                phoneme_str = _LANG_FLAGS.sub("", self.phonemize_string(clause, lang))
                 clause_phonemes = list(_clause_breaks_as_spaces(phoneme_str))
                 if not clause_phonemes:
                     continue
@@ -499,7 +484,7 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
                 if phonemes and phonemes[-1] != " ":
                     phonemes.append(" ")
                 phonemes.extend(clause_phonemes)
-                ends_in_token = bool(mark) or (self.writes_marks and phonemes[-1] in _CLAUSE_TOKENS)
+                ends_in_token = bool(mark)
                 if mark:
                     phonemes.append(mark)
                     if mark in _PAUSE_PUNCTUATION:

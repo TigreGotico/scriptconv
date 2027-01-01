@@ -29,12 +29,6 @@ class Owner(Upper):
     owned_stages = frozenset({"normalize"})
 
 
-class Writer(Upper):
-    """An engine that writes the marks of the text in its output, as misaki does."""
-
-    writes_marks = True
-
-
 def read(text, cls=Upper, keep=True, lang="fr"):
     phonemizer = cls()
     phonemizer.keep_punctuation = keep
@@ -167,20 +161,6 @@ def test_clauses_with_no_word_cost_linear_time():
     start = time.perf_counter()
     assert chunks("; " * 20000 + "word", Chunk.CLAUSE, keep=False) == ["WORD"]
     assert time.perf_counter() - start < 10
-
-
-class TestAnEngineThatWritesTheMarks:
-    def test_it_reads_the_whole_sentence_and_keeps_its_brackets(self):
-        assert read("Paul (my brother) arrives — well, tomorrow… maybe.", Writer) == [
-            "PAUL (MY BROTHER) ARRIVES — WELL, TOMORROW… MAYBE."]
-
-    def test_without_punctuation_it_reads_as_any_backend(self):
-        assert read("Paul (my brother), arrives.", Writer, keep=False) == ["PAUL MY BROTHER ARRIVES"]
-
-    def test_the_written_end_mark_ends_the_sentence(self):
-        phonemizer = Writer()
-        phonemizer.keep_punctuation = True
-        assert "".join(phonemizer.phonemize_to_list("One. Two! Three", "en")) == "ONE.TWO!THREE"
 
 
 @pytest.mark.parametrize("text", [
