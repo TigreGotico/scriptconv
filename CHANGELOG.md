@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.0.4a243](https://github.com/TigreGotico/scriptconv/tree/0.0.4a243) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a242...0.0.4a243)
+
+**Merged pull requests:**
+
+- test: the size guard names the file of a syntax error [\#630](https://github.com/TigreGotico/scriptconv/pull/630) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.4a242](https://github.com/TigreGotico/scriptconv/tree/0.0.4a242) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a241...0.0.4a242)
+
+**Merged pull requests:**
+
+- test: a differential harness records what the text pipeline gives [\#625](https://github.com/TigreGotico/scriptconv/pull/625) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a241](https://github.com/TigreGotico/scriptconv/tree/0.0.4a241) (2027-01-01)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a240...0.0.4a241)
@@ -377,17 +393,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a192...0.0.4a193)
 
-**Merged pull requests:**
-
-- feat: pawp registry row for the PAWP-TTS frontend [\#510](https://github.com/TigreGotico/scriptconv/pull/510) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.4a192](https://github.com/TigreGotico/scriptconv/tree/0.0.4a192) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a191...0.0.4a192)
-
-**Merged pull requests:**
-
-- docs: add the agent hint after the README title [\#507](https://github.com/TigreGotico/scriptconv/pull/507) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a191](https://github.com/TigreGotico/scriptconv/tree/0.0.4a191) (2026-11-28)
 
