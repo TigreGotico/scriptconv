@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a255](https://github.com/TigreGotico/scriptconv/tree/0.0.4a255) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a254...0.0.4a255)
+
+**Merged pull requests:**
+
+- refactor: make the Chinese number rules an engine package [\#659](https://github.com/TigreGotico/scriptconv/pull/659) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a254](https://github.com/TigreGotico/scriptconv/tree/0.0.4a254) (2027-01-01)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a253...0.0.4a254)
