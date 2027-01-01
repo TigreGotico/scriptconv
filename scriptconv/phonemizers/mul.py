@@ -16,9 +16,7 @@ from linguatag import LanguageTag, LanguageTagError, parse_tag
 
 from scriptconv.diacritics import _diacritizer_family, strip_diacritics
 from scriptconv.phonemizers.enums import Alphabet
-from scriptconv.phonemizers.base import (BasePhonemizer, UnreadRun, UnsupportedLanguageError, letter_runs_outside,
-                                        require_engine)
-from scriptconv.scripts import lang_to_script
+from scriptconv.phonemizers.base import BasePhonemizer, UnsupportedLanguageError, require_engine
 # An ONNX Runtime execution provider name. A caller that wants CUDA passes providers=.
 ProviderSpec = str
 
@@ -237,10 +235,14 @@ class GruutPhonemizer(BasePhonemizer):
             # Cache the processor only once its lookup copies: a processor
             # stored before a failed get_settings would leak on the next call.
             processor = TextProcessor(default_lang=lang)
-            settings = processor.get_settings(lang)
+            hint = f"did you install gruut[{lang}] ?"
+            try:
+                settings = processor.get_settings(lang)
+            except KeyError as error:  # gruut's Catalan settings fail this way without a lexicon
+                raise RuntimeError(hint) from error
             # gruut leaves both unset when it finds no language data
             if settings.lookup_phonemes is None and settings.guess_phonemes is None:
-                raise RuntimeError(f"did you install gruut[{lang}] ?")
+                raise RuntimeError(hint)
             if settings.lookup_phonemes is not None:
                 settings.lookup_phonemes = _CopyingLookup(settings.lookup_phonemes)
             processors[lang] = processor
@@ -260,11 +262,6 @@ class GruutPhonemizer(BasePhonemizer):
     def phonemize_string(self, text: str, lang: str) -> str:
         return " ".join(" ".join("".join(w) for w in sent_phonemes)
                         for sent_phonemes in self._text_to_phonemes(text, lang)).strip()
-
-    def unread(self, text: str, lang: str) -> Tuple[UnreadRun, ...]:
-        """The runs of letters outside the script of *lang* that gruut gives no phonemes for."""
-        runs = letter_runs_outside(text, (lang_to_script(lang),))
-        return tuple(run for run in runs if not self.phonemize_string(run.text, lang))
 
 
 def _stop_goruut_server(process: subprocess.Popen) -> None:
