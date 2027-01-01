@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a251](https://github.com/TigreGotico/scriptconv/tree/0.0.4a251) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a250...0.0.4a251)
+
+**Merged pull requests:**
+
+- test: pin the ids of Notation, Alphabet and REPRESENTATIONS and their overlap [\#645](https://github.com/TigreGotico/scriptconv/pull/645) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a250](https://github.com/TigreGotico/scriptconv/tree/0.0.4a250) (2027-01-01)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a249...0.0.4a250)
@@ -379,7 +387,6 @@
 **Merged pull requests:**
 
 - fix: dizione revision covers a custom data directory; docs stop claiming a code hash [\#529](https://github.com/TigreGotico/scriptconv/pull/529) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- fix: Greek ; and a joiner before a clause mark end the clause [\#528](https://github.com/TigreGotico/scriptconv/pull/528) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a201](https://github.com/TigreGotico/scriptconv/tree/0.0.4a201) (2026-12-02)
 
