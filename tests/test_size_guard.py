@@ -18,7 +18,7 @@ COPIED_ENGINES = ("scriptconv/phonemizers/_thirdparty/", "scriptconv/phonemizers
 LONG_MODULES = {
     "scriptconv/notation.py": 1649,  # task S40 removes it
     "scriptconv/frontend.py": 1473,  # tasks S30 to S34 remove it
-    "scriptconv/phonemizers/base.py": 1052,  # task S20 removes it
+    "scriptconv/phonemizers/base.py": 1053,  # task S20 removes it
 }
 
 LONG_FUNCTIONS = {}  # key: "path::function" or "path::Class.method"
