@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a239](https://github.com/TigreGotico/scriptconv/tree/0.0.4a239) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a238...0.0.4a239)
+
+**Merged pull requests:**
+
+- test: limit the size of each module and function [\#618](https://github.com/TigreGotico/scriptconv/pull/618) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a238](https://github.com/TigreGotico/scriptconv/tree/0.0.4a238) (2027-01-01)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a237...0.0.4a238)
