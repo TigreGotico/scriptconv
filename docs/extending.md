@@ -62,15 +62,17 @@ steps add one to scriptconv:
 
 1. Add a member to `Phonemizer` in `scriptconv/phonemizers/enums.py`. The
    value is wire format, so choose it once.
-2. Add the row `(module, class name, extra)` to `PHONEMIZER_REGISTRY` in
-   `scriptconv/phonemizers/registry.py`. The class imports on first use, so
+2. Add a row to `_BACKENDS` in `scriptconv/phonemizers/registry.py`: the
+   member, the module, the class name, the package, the extra and the first
+   release that holds the member. `PHONEMIZER_REGISTRY` and
+   `PHONEMIZER_SINCE` come from the rows. The class imports on first use, so
    the module may import the engine at the top.
 3. Add the extra to `pyproject.toml`, and a row for it to the Extras table of
    the README. An extra groups backends by purpose, so a backend that fits an
    existing extra joins it.
 4. Put the wrapper in scriptconv-copyleft or scriptconv-nonfree when the
    engine is under a copyleft or a non-commercial licence, and give the
-   registry row the module path in that package.
+   registry row `COPYLEFT` or `NONFREE` as its package.
 5. Run `python scripts/backend_table.py --write` to add the row to
    [backends.md](backends.md#the-table).
 6. Update the member count in `tests/test_phonemizers_base.py`, and add tests
