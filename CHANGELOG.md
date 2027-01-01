@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.0.4a244](https://github.com/TigreGotico/scriptconv/tree/0.0.4a244) (2027-01-01)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a243...0.0.4a244)
+
+**Merged pull requests:**
+
+- refactor: one module for each notation [\#633](https://github.com/TigreGotico/scriptconv/pull/633) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix\(gruut\): a clause with no readable word gives no phonemes [\#627](https://github.com/TigreGotico/scriptconv/pull/627) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a243](https://github.com/TigreGotico/scriptconv/tree/0.0.4a243) (2027-01-01)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a242...0.0.4a243)
@@ -361,10 +370,6 @@
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a196...0.0.4a197)
 
-**Merged pull requests:**
-
-- feat: tinyvoca\_ru phonemizer for the tiny-voca-ru voice [\#511](https://github.com/TigreGotico/scriptconv/pull/511) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.4a196](https://github.com/TigreGotico/scriptconv/tree/0.0.4a196) (2026-12-01)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a195...0.0.4a196)
@@ -384,10 +389,6 @@
 ## [0.0.4a194](https://github.com/TigreGotico/scriptconv/tree/0.0.4a194) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a193...0.0.4a194)
-
-**Merged pull requests:**
-
-- fix: map kab, rif and zgh in lang\_to\_script [\#512](https://github.com/TigreGotico/scriptconv/pull/512) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a193](https://github.com/TigreGotico/scriptconv/tree/0.0.4a193) (2026-11-29)
 

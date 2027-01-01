@@ -3,12 +3,14 @@
 The keys come from ``tests/differential/symbols.json``, which :func:`tables` writes from the
 modules, so the records do not depend on where a table lives.
 
-:func:`tables` sees each module-level mapping, set, list and tuple of :mod:`scriptconv.notation`, of any
-name, and ``_LABEL_MAP`` of :mod:`scriptconv.scripts`. It stops at one that has no converter here and no
+:func:`tables` sees each module-level mapping, set, list and tuple of :mod:`scriptconv.notation` and of each
+module in it, of any name, and ``_LABEL_MAP`` of :mod:`scriptconv.scripts`. It stops at one that has no converter here and no
 reason in ``_NOT_TABLES``. It does not see a table inside a function or a class, a table written as a
 string or a regular expression, or a table of another module.
 """
+import importlib
 import json
+import pkgutil
 from collections.abc import Mapping
 from collections.abc import Set as AbstractSet
 
@@ -38,7 +40,7 @@ _CONVERTER_OF = {
     "_LABEL_MAP": "normalize_script_tag",
 }
 _SORTED_KEYS = "the keys of a table, sorted for its regular expression"
-# collections of notation that are no table of symbols, each with the reason
+# collections of the notation modules that are no table of symbols, each with the reason
 _NOT_TABLES = {
     "NOTATION_INFO": "one description per notation, recorded whole in the tables record",
     "_TO_IPA": "the converter functions", "_FROM_IPA": "the converter functions",
@@ -57,7 +59,9 @@ _NOT_TABLES = {
 
 def tables():
     """``{table: sorted keys}`` of every table; stops at a collection that is not accounted for."""
-    found = {name: value for name, value in vars(notation).items()
+    modules = [notation] + [importlib.import_module(f"scriptconv.notation.{module.name}")
+                            for module in pkgutil.iter_modules(vars(notation).get("__path__", []))]
+    found = {name: value for module in modules for name, value in vars(module).items()
              if not name.startswith("__") and name not in _NOT_TABLES
              and isinstance(value, (Mapping, AbstractSet, list, tuple))}
     # a table that lives elsewhere goes under the same key here
