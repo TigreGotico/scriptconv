@@ -8,11 +8,19 @@ import pytest
 
 from scriptconv.notation import UnknownSymbolError, arpa_to_ipa
 
-MESSAGE = "no arpa mapping for 'ZZ' at position 0"
+MESSAGE = "no arpa mapping for 'ZZ' at position 1"
+NOTE = "read from line 7"
+SOURCE = "batch.txt"
 
 
 def _read_unknown_symbol():
-    return arpa_to_ipa("ZZ", errors="strict")
+    """Raise the error with a note and an attribute that a caller adds."""
+    try:
+        arpa_to_ipa("AA ZZ", errors="strict")
+    except UnknownSymbolError as error:
+        error.add_note(NOTE)
+        error.source = SOURCE
+        raise
 
 
 def _error():
@@ -24,10 +32,12 @@ def _error():
 def _check(error):
     assert type(error) is UnknownSymbolError
     assert error.symbol == "ZZ"
-    assert error.position == 0
+    assert error.position == 1
     assert error.notation == "arpa"
     assert str(error) == MESSAGE
     assert error.args == (MESSAGE,)
+    assert error.__notes__ == [NOTE]
+    assert error.source == SOURCE
 
 
 @pytest.mark.parametrize("protocol", range(2, pickle.HIGHEST_PROTOCOL + 1))

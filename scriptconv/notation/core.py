@@ -47,7 +47,7 @@ class UnknownSymbolError(ValueError):
             f"no {notation} mapping for {symbol!r} at position {position}")
 
     def __reduce__(self):
-        return type(self), (self.symbol, self.position, self.notation)
+        return type(self), (self.symbol, self.position, self.notation), self.__dict__
 
 
 _ERROR_POLICIES = ("pass", "replace", "strict", "ignore")
