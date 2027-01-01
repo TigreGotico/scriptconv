@@ -7,8 +7,6 @@ import re
 from collections.abc import Generator, Iterable
 from enum import Enum
 
-from scriptconv import _representation_ids as _ids
-
 __all__ = [
     "Notation",
     "UnknownSymbolError",
@@ -22,17 +20,17 @@ __all__ = [
 class Notation(str, Enum):
     """Supported phoneme notation systems."""
 
-    IPA = _ids.IPA
-    ARPA = _ids.ARPA
-    XSAMPA = _ids.XSAMPA
-    BUCKWALTER = _ids.BUCKWALTER
-    ARABIC = _ids.ARABIC  # Arabic script (target/source for BW)
-    LEXIQUE = _ids.LEXIQUE  # Lexique one-char-per-phoneme French notation
-    KIRSHENBAUM = _ids.KIRSHENBAUM  # ASCII-IPA (espeak-ng native notation)
-    COTOVIA = _ids.COTOVIA  # Universidade de Vigo Cotovía TTS notation (gl)
-    RFE = _ids.RFE
-    HALABI = _ids.HALABI  # Halabi Arabic-Phonetiser phoneme notation (ar)
-    MISAKI = _ids.MISAKI  # misaki and Kokoro phoneme codes (en)
+    IPA = "ipa"
+    ARPA = "arpa"
+    XSAMPA = "x-sampa"
+    BUCKWALTER = "buckwalter"
+    ARABIC = "arabic"  # Arabic script (target/source for BW)
+    LEXIQUE = "lexique"  # Lexique one-char-per-phoneme French notation
+    KIRSHENBAUM = "kirshenbaum"  # ASCII-IPA (espeak-ng native notation)
+    COTOVIA = "cotovia"  # Universidade de Vigo Cotovía TTS notation (gl)
+    RFE = "rfe"
+    HALABI = "halabi"  # Halabi Arabic-Phonetiser phoneme notation (ar)
+    MISAKI = "misaki"  # misaki and Kokoro phoneme codes (en)
 
     def __repr__(self) -> str:
         return f"Notation.{self.name}"
