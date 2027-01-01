@@ -75,6 +75,8 @@ steps add one to scriptconv:
    [backends.md](backends.md#the-table).
 6. Update the member count in `tests/test_phonemizers_base.py`, and add tests
    for the wrapper.
+7. Write the golden of the [differential harness](#differential-harness)
+   again, because it records the registry rows.
 
 Run the suite and the checks of `AGENTS.md` before you push. The registry then
 resolves the name of your backend:
@@ -97,6 +99,7 @@ the identity and the errors. It also records these:
   conventions and `strip_diacritics`
 - calls that the corpus does not make, such as per-call `Stages`, direct backend
   calls and the identity of stub backends
+- the rows of `PHONEMIZER_REGISTRY` and the versions of `PHONEMIZER_SINCE`
 
 The pinned backends are `graphemes`, `unicode` and the stubs of the harness. The
 harness replaces quebra-frases, text2tashkeel, text2spoken and the installed
