@@ -59,7 +59,8 @@ def read(path):
     for number, row in enumerate(rows[1:], 2):
         record = _parse(path, number, row)
         if not (isinstance(record, dict) and isinstance(record.get("k"), list) and "r" in record
-                and len(record["k"]) == len(KEY_FIELDS)):
+                and len(record["k"]) == len(KEY_FIELDS)
+                and not any(isinstance(part, (dict, list)) for part in record["k"])):
             raise RecordFileError(f"{path}: line {number} is no record")
         key = tuple(record["k"])
         if key in found:

@@ -323,3 +323,23 @@ class DeclaredStub(CapitalStub):
 
     clause_mark_langs = frozenset({"de-DE"})
     stress_mark_langs = frozenset({"de-DE"})
+
+
+class PartBoundedStub(BoundedStub):
+    """Bounded segments for each sentence but "one"."""
+
+    def phonemize_segments(self, text, lang):
+        for segment in super().phonemize_segments(text, lang):
+            yield Segment(tuple(segment.text.upper()), text=segment.text) if segment.text == "one" else segment
+
+
+class ConstantStub(CapitalStub):
+    """Gives ``q`` for every text, also an empty one, and keeps the texts."""
+
+    def __init__(self):
+        super().__init__()
+        self.log = []
+
+    def phonemize_segments(self, text, lang):
+        self.log.append(text)
+        yield Segment(("q",))

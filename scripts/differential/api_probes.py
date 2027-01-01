@@ -8,6 +8,7 @@ from differential.standins import CALLS
 from differential.stubs import (
     BoundedStub,
     CapitalStub,
+    ConstantStub,
     DeclaredStub,
     EmptyStub,
     HookStub,
@@ -16,6 +17,7 @@ from differential.stubs import (
     NoSegmentsStub,
     OrderStub,
     OwnedStub,
+    PartBoundedStub,
     ResolvingStub,
     SplitStub,
     StressStub,
@@ -267,6 +269,25 @@ def _convention_edges():
     yield "script labels", [call(scripts.script_to_langs, code) for code in ("Latn", "Cyrl", "")]
 
 
+def _empty_diacritizer():
+    frontend = TextFrontend(FrontendConfig("ar"), ConstantStub())
+    yield "empty diacritizer", [_logged(frontend.phonemize, "abc", Stages(diacritizer_model="empty")),
+                                frontend.backend.log]
+
+
+def _dataclasses():
+    """Whether an instance of each public dataclass has a hash, and whether it takes an assignment."""
+    instances = (Stages(), FrontendConfig("en-US"), PhonemizerIdentity("b", "d", "1", "en", "r", 1),
+                 UnreadRun("a", 0, 1, "backend"), Segment(("a",)), dataclasses.replace(next(iter(
+                     notation.NOTATION_INFO.values()))))
+    results = {}
+    for instance in instances:
+        name = dataclasses.fields(instance)[0].name
+        results[type(instance).__name__] = [call(lambda instance=instance: hash(instance) is not None),
+                                            call(setattr, instance, name, getattr(instance, name))]
+    yield "dataclasses", results
+
+
 def _rare_paths():
     """Short texts that take the branches of the frontend which ordinary text does not take."""
     blank = FrontendConfig("en-US", normalizer=lambda text, lang: "  ")
@@ -274,7 +295,8 @@ def _rare_paths():
              (MixedStub, "\u00bb[[ab]],", "none", True), (MixedStub, "[[ab]]\u00ab,", "clause", False),
              (WordBreakStub, ".:|[[a_]] ", "none", False), (UnreadBoundedStub, "\u03a9 [[ab]]; x", "clause", False),
              (UnreadBoundedStub, "\u03a9. [[ab]]) go", "sentence", False), (TrailingStub, "one two", "sentence", False),
-             (TrailingStub, "one two", "clause", True), (SplitStub, "go. x", "clause", False))
+             (TrailingStub, "one two", "clause", True), (SplitStub, "go. x", "clause", False),
+             (PartBoundedStub, "one [[x]] two", "sentence", False))
     yield "rare paths", [_listed(TextFrontend(FrontendConfig("en-US"), factory()).segments, text,
                                  Stages(chunk=chunk), joined) for factory, text, chunk, joined in cases] + [
         _listed(TextFrontend(blank, TrailingStub()).segments, "ab"),
@@ -294,5 +316,5 @@ def _rare_paths():
         call(lambda: dataclasses.asdict(notation.NotationInfo(notation.Notation.ARPA, True, False, False, "r")))]
 
 
-API_PROBES = (_rare_paths, _stand_in_arguments, _factory, _blocks, _frontend_edges, _chunk_text, _base_edges,
+API_PROBES = (_empty_diacritizer, _dataclasses, _rare_paths, _stand_in_arguments, _factory, _blocks, _frontend_edges, _chunk_text, _base_edges,
               _notation_edges, _convention_edges)

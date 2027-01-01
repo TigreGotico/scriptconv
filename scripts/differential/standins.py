@@ -45,6 +45,8 @@ class _Diacritizer:
 
     def diacritize(self, text):
         CALLS.append(["diacritize", text, *self.arguments])
+        if self.arguments[0] == "empty":
+            return ""
         if "\u0640" in text:
             raise ValueError("no marks for a tatweel")
         return re.sub("([\u0628\u062a\u0643\u0644\u0645])", "\\1\u064e", text)
