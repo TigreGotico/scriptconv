@@ -9,6 +9,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tomllib
 import zipfile
 from email.parser import Parser
 from pathlib import Path
@@ -28,7 +29,8 @@ NOTICE_TEXT = {"MIT": ("MIT License",),
                                       "Redistribution and use in source and binary forms")}
 
 # Every file in these directories is first-party or third-party code, and a
-# third-party file must be under a Path of NOTICE.
+# third-party file must be under a Path of NOTICE. A file under a Path is
+# third-party in any directory.
 VENDORED = ("scriptconv/data/", "scriptconv/phonemizers/_thirdparty/",
             "scriptconv/phonemizers/_vendored/")
 FIRST_PARTY = {
@@ -37,7 +39,11 @@ FIRST_PARTY = {
     "scriptconv/phonemizers/_vendored/__init__.py",
 }
 FIELDS = ("Unit", "Upstream", "Licence", "Path", "Notice-file", "Note")
-LICENCE_FILES = ("LICENSE", "COPYING", "NOTICE")
+LICENCE_FILES = ("LICENSE", "LICENCE", "COPYING", "NOTICE")
+UPSTREAM = re.compile(r"https://\S+, commit (not known|[0-9a-f]{7,40})")
+# A header line that says a file, or a part of it, comes from another project.
+COPY_MARK = re.compile(r"\b(vendored|ported|copied|adapted|taken) from\b|copyright\s+(\(c\)|©|\d{4})",
+                       re.IGNORECASE)
 
 
 def _notice_units():
@@ -65,11 +71,14 @@ def _licence(value):
 
 
 UNITS = _notice_units()
+# A unit with no Path in scriptconv/ is not in the built distributions.
+SHIPPED = [unit for unit in UNITS if any(p.startswith("scriptconv/") for p in unit["Path"])]
+REPO_ONLY = [unit for unit in UNITS if unit not in SHIPPED]
 # path -> (licences, the notice the wheel carries for each licence)
 THIRD_PARTY = {path: tuple(map(_licence, unit["Licence"]))
-               for unit in UNITS for path in unit["Path"]}
+               for unit in SHIPPED for path in unit["Path"]}
 NOTICES = ({notice for licences in THIRD_PARTY.values() for _, notice in licences if notice}
-           | {notice for unit in UNITS for notice in unit["Notice-file"]})
+           | {notice for unit in SHIPPED for notice in unit["Notice-file"]})
 
 # The text of a restricted licence, in any file.
 RESTRICTED_TEXT = re.compile(
@@ -77,6 +86,8 @@ RESTRICTED_TEXT = re.compile(
     r"|creativecommons\.org/licenses/by-nc", re.IGNORECASE)
 # A restricted licence named in a licence file.
 RESTRICTED_NAME = re.compile(r"\b[AL]?GPL\b|\bGPL-|CC[- ]BY-NC|non-?commercial", re.IGNORECASE)
+# The address of a repository: its name is not a statement of a licence.
+REPOSITORY_URL = re.compile(r"https://(github\.com|huggingface\.co)/[\w.-]+/[\w.-]+")
 
 
 @pytest.fixture(scope="module")
@@ -120,7 +131,7 @@ def _third_party(name):
 def _vendored(wheel):
     """The third-party files of the wheel, without the notices."""
     return [n for n in wheel.namelist()
-            if n.startswith(VENDORED) and n not in FIRST_PARTY and n not in NOTICES]
+            if (n.startswith(VENDORED) or _path_of(n)) and n not in FIRST_PARTY and n not in NOTICES]
 
 
 def test_each_unit_and_path_of_notice_is_there_once():
@@ -131,10 +142,54 @@ def test_each_unit_and_path_of_notice_is_there_once():
 
 
 def test_each_path_of_notice_exists():
-    missing = [path for path in [*THIRD_PARTY, *NOTICES]
-               if not (ROOT / path).is_dir() if not (ROOT / path).is_file()]
-    assert missing == []
-    assert [path for path in THIRD_PARTY if path.endswith("/") != (ROOT / path).is_dir()] == []
+    paths = [path for unit in UNITS for path in unit["Path"]]
+    assert [path for path in [*paths, *NOTICES] if not (ROOT / path).exists()] == []
+    assert [path for path in paths if path.endswith("/") != (ROOT / path).is_dir()] == []
+
+
+def test_each_upstream_is_a_url_and_a_commit():
+    upstreams = [line for unit in UNITS for line in unit["Upstream"]]
+    assert [line for line in upstreams if not UPSTREAM.fullmatch(line)] == []
+
+
+def test_the_licences_of_the_built_dizione_files():
+    built = "scriptconv/phonemizers/_thirdparty/dizione/built/"
+    assert [l for l, _ in THIRD_PARTY[built + "homographs.json"]] == ["Apache-2.0", "LicenseRef-CMUdict"]
+    assert [l for l, _ in THIRD_PARTY[built + "sources.json"]] == ["Apache-2.0"]
+
+
+def test_a_unit_outside_the_package_names_its_licence_in_each_file():
+    assert REPO_ONLY
+    wrong = [(path, licence) for unit in REPO_ONLY for path in unit["Path"]
+             for licence, _ in map(_licence, unit["Licence"])
+             if licence not in (ROOT / path).read_text(encoding="utf-8")]
+    assert wrong == []
+
+
+def _tree():
+    """Each file of the package in the source tree."""
+    return [p.relative_to(ROOT).as_posix() for p in sorted((ROOT / "scriptconv").rglob("*"))
+            if p.is_file() and "__pycache__" not in p.parts]
+
+
+def _is_licence_file(name):
+    return name.rsplit("/", 1)[-1].startswith(LICENCE_FILES)
+
+
+def test_each_licence_file_of_the_tree_is_named():
+    """NOTICE names it; for a file under a Path, ``license-files`` is enough."""
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    assert [name for name in _tree() if _is_licence_file(name) and name not in NOTICES
+            and not (_path_of(name) and name in project["license-files"])] == []
+
+
+def test_a_copied_file_is_under_a_path():
+    outside = [name for name in _tree() if _path_of(name) is None and not _is_licence_file(name)]
+    marked = [name for name in outside
+              if name.endswith("/UPSTREAM.md")
+              or any(COPY_MARK.search(line) and "TigreGotico" not in line
+                     for line in (ROOT / name).read_text(encoding="utf-8", errors="ignore").splitlines()[:30])]
+    assert marked == []
 
 
 def test_the_metadata_declares_the_licence_expression(wheel):
@@ -187,13 +242,25 @@ def test_a_folder_with_its_own_licence_has_its_own_path(wheel):
     assert wrong == []
 
 
+def _restricted(name, text):
+    """The words of *text* that name a restricted licence, or ``None``."""
+    basename = name.rsplit("/", 1)[-1]
+    is_licence = "/licenses/" in name or basename.startswith(LICENCE_FILES)
+    match = RESTRICTED_TEXT.search(text) or (
+        is_licence and RESTRICTED_NAME.search(REPOSITORY_URL.sub("", text)))
+    return match.group(0) if match else None
+
+
+def test_a_repository_url_is_not_a_restricted_licence():
+    assert _restricted("NOTICE", "Upstream: https://github.com/OHF-Voice/piper1-gpl, commit d76f335") is None
+    assert _restricted("NOTICE", "https://www.gnu.org/licenses/gpl-3.0.html")
+    assert _restricted("NOTICE", "https://github.com/OHF-Voice/piper1-gpl is GPL-3.0")
+
+
 def test_no_file_holds_a_restricted_licence(wheel):
     found = {}
     for name in wheel.namelist():
-        text = _text(wheel, name)
-        basename = name.rsplit("/", 1)[-1]
-        is_licence = "/licenses/" in name or basename.startswith(("LICENSE", "COPYING", "NOTICE"))
-        match = RESTRICTED_TEXT.search(text) or (is_licence and RESTRICTED_NAME.search(text))
+        match = _restricted(name, _text(wheel, name))
         if match:
-            found[name] = match.group(0)
+            found[name] = match
     assert found == {}
