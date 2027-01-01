@@ -51,7 +51,7 @@ for _file in sorted((ROOT / "scriptconv").rglob("*.py")):
     _source = _file.read_bytes()
     # bytes split at line ends only; str also splits at U+2028 and form feed
     MODULE_SIZES[_path] = len(_source.splitlines())
-    for _name, _lines in _functions(ast.parse(_source)):
+    for _name, _lines in _functions(ast.parse(_source, filename=str(_file))):
         _key = f"{_path}::{_name}"
         # a property and its setter share a name: the longer one counts
         FUNCTION_SIZES[_key] = max(_lines, FUNCTION_SIZES.get(_key, 0))
