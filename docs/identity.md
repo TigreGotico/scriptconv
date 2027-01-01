@@ -146,6 +146,7 @@ that needs the same symbols later stores the settings with the `revision`.
 | `data_dir` of `DizionePhonemizer` | The data that the engine reads | yes, as a hash |
 | `overrides` of `DizionePhonemizer` | The pronunciation entries that win over the engine | yes, as a hash |
 | `keep_punctuation` of `TextFrontend` | Whether punctuation stays in the symbols | yes, as `;keep_punctuation` |
+| `pause_at_all_marks` of `TextFrontend` | Which marks give a symbol with `keep_punctuation` | yes, as `;pause_at_all_marks`, with `keep_punctuation` |
 
 ```python
 from scriptconv.phonemizers import GraphemePhonemizer

@@ -170,16 +170,16 @@ class TestKeepPunctuation:
     def test_a_length_mark_is_not_a_token(self):
         phonemizer = Long()
         phonemizer.keep_punctuation = True
-        # a full-width mark gives no token, so a space follows the length mark
-        assert "".join(phonemizer.phonemize_to_list("Kaa！ Saa.", "fi")) == "ka: sa:."
-        assert phonemizer.phonemize("Kaa... Saa.", "fi") == [list("ka:."), list("sa:.")]
+        # an ellipsis ends the first sentence with no token, so a space follows
+        assert "".join(phonemizer.phonemize_to_list("Kaa... Saa.", "fi")) == "ka: sa:."
+        assert phonemizer.phonemize("Kaa... Saa.", "fi") == [list("ka:"), list("sa:.")]
 
     def test_epitran_finnish_keeps_the_words_apart(self):
         epitran = EpitranPhonemizer()
         epitran.keep_punctuation = True
         first, second = (epitran.phonemize_string(piece, "fi") for piece in ("Hyvää päivää", "Kiitos"))
         assert first.endswith(":")
-        assert epitran.phonemize_to_list("Hyvää päivää！ Kiitos.", "fi") == list(f"{first} {second}.")
+        assert epitran.phonemize_to_list("Hyvää päivää... Kiitos.", "fi") == list(f"{first} {second}.")
 
     def test_factory_sets_the_flag(self):
         phonemizer = get_phonemizer(Phonemizer.ESPEAK, keep_punctuation=True)
@@ -199,8 +199,8 @@ class TestKeepPunctuation:
         # new word: a grapheme voice trained on raw text learned that space
         ("one! two?", list("ONE") + ["!", " "] + list("TWO") + ["?"]),
         ("one?! two", list("ONE") + ["?", " "] + list("TWO")),
-        # an ellipsis inside a sentence is a pause
-        ("wait… go", list("WAIT") + [";", " "] + list("GO")),
+        # an ellipsis ends a clause with no symbol; the words stay apart
+        ("wait… go", list("WAIT") + [" "] + list("GO")),
         ("one | two", list("ONE") + [" "] + list("TWO")),
         # the last clause of a sentence gets no space after its mark
         ("one!", list("ONE") + ["!"]),
@@ -267,12 +267,12 @@ class TestWordsStayApart:
         return phonemizer
 
     @pytest.mark.parametrize("backend, text, expected", [
-        # quebra_frases ends a sentence at an ASCII "...", which a text backend writes with no symbol
+        # quebra_frases ends a sentence at an ASCII "...", with no symbol
         ("graphemes", "Espera... vamos.", "espera vamos."),
         ("unicode", "Espera... vamos.", unicodedata.normalize("NFD", "Espera vamos.")),
-        ("stub", "Espera... vamos.", "ESPERA.VAMOS."),
+        ("stub", "Espera... vamos.", "ESPERA VAMOS."),
         ("graphemes", "a ... b", "a b"),
-        ("stub", "a ... b", "A.B"),
+        ("stub", "a ... b", "A B"),
         # a "!" or "?" with no space after it is no clause break
         ("graphemes", "Sim!Não! talvez", "sim não! talvez"),
         ("unicode", "Sim!Não! talvez", unicodedata.normalize("NFD", "Sim Não! talvez")),
@@ -314,9 +314,9 @@ class TestWordsStayApart:
         assert "".join(flat(phonemizer.phonemize(text, "pt"))) == expected
 
     @pytest.mark.parametrize("backend, text, sentences", [
-        ("stub", "Espera... vamos.", ["ESPERA.", "VAMOS."]),
-        ("stub", "a ... b", ["A.", "B"]),
-        ("stub", "Espera. Vamos...", ["ESPERA.", "VAMOS."]),
+        ("stub", "Espera... vamos.", ["ESPERA", "VAMOS."]),
+        ("stub", "a ... b", ["A", "B"]),
+        ("stub", "Espera. Vamos...", ["ESPERA.", "VAMOS"]),
         ("graphemes", "Espera... vamos.", ["espera", "vamos."]),
         ("graphemes", "a ... b", ["a", "b"]),
     ])

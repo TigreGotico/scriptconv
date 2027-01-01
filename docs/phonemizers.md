@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: how to pick and call a phonemizer backend, the BasePhonemizer contract, the registry and the language defaults, punctuation, the graph edge and the sister packages
-source: scriptconv/phonemizers/base.py, errors.py, engines.py, marks.py, registry.py, enums.py
+source: scriptconv/phonemizers/base.py, errors.py, engines.py, marks.py, phrases.py, registry.py, enums.py
 generated: no
 verify: python scripts/check_doc_page.py docs/phonemizers.md
 see: docs/backends.md, docs/identity.md, docs/diacritics.md, docs/frontend.md
@@ -170,38 +170,58 @@ to `get_phonemizer`, to keep it as Piper does. Each clause is then phonemized
 alone and followed by its symbol: `.` `?` `!` alone, and `,` `:` `;` followed
 by a space. The Arabic `،` `؛` `؟` map to the same symbols.
 
-A speaker also pauses at marks that no voice symbol names, so with the flag set
-they give the closest symbol:
+A dash with a space on both sides ends a clause too, and its symbol is `;`, as
+in espeak-ng: `Paul — mon frère — arrive.` reads `Paul; mon frère; arrive.` A
+`‒`, `–`, `—` or `―` is such a dash, and a hyphen is not. A mark beside the
+dash wins, so `Oui, — dit-il.` reads `Oui, dit-il.` A dash between two numbers
+of a range gives no symbol, with a currency sign or the same unit too:
+`1990 – 1995`, `$5 – $10`, `10 € – 15 €`, `9 h – 18 h`. A dash at the start of
+a line starts a list item.
 
-| In the text | Symbol |
+A speaker can also pause at other marks. Set `pause_at_all_marks = True`, or
+pass it to `get_phonemizer` or to `FrontendConfig`, to give them a symbol. It is
+off by default, because a voice reads best the symbols of its training text. It
+changes nothing without `keep_punctuation`.
+
+| In the text, with `pause_at_all_marks` | Symbol |
 | --- | --- |
-| An em dash or `--`, a dash or hyphen with a space on both sides, a list bullet | `;` |
-| `…` or `...` inside a sentence | `;` |
+| An em dash that is glued to a word, a hyphen with a space on both sides, `--`, a list bullet | `;` |
+| `…` inside a sentence, and `...` that is glued to the next word | `;` |
+| `...` before a space: the sentence split ends a sentence there | `.` |
 | `…` or `...` at the end of a sentence, with no `,` `:` `;` beside it | `.` |
 | A round or square bracket at the edge of a word | `,` |
 
-Marks with no word between them give one symbol: a `?` or `!` first, then a
-written `,` `:` `;`, then the table. So `Paul (mon frère), arrive… ?` reads
-`Paul, mon frère, arrive?`. These marks give no symbol: a hyphen or an en dash
-between two letters (`porte-monnaie`, `Lisboa–Porto`), a bracket inside a word
-(`ami(e)s`, `client(e)`), a dash between two digits, with or without spaces
-(`1990 – 1995`), an ellipsis between two digits with no space (`10...20`), and
-the dots of a path (`cd ../docs`). With a space,
-`10… 20` is a hesitation and gives `;`. A symbol that the backend reads stays
-between its marks: `Press (+) now` reads `Press, +, now`. A line break alone gives a space, because a file can wrap a
-sentence over two lines. A space, a no-break space (U+00A0) or a narrow
-no-break space (U+202F) before a mark changes nothing, so French spacing reads
-as any other. `split_phrases(sentence)` in `scriptconv.phonemizers.base` gives
-the pairs of phrase and symbol.
+So `C'est… compliqué.` is one sentence with a `;`, and `C'est... compliqué.` is
+two sentences. Marks with no word between them give one symbol: a `?` or `!`
+first, then a written `,` `:` `;`, then the table. So
+`Paul (mon frère), arrive… ?` reads `Paul, mon frère, arrive?`, and the last
+mark of `(Rien.)` is its `.`. A symbol that the backend reads stays between its
+marks: `Press (+) now` reads `Press, +, now`.
+
+These marks give no symbol: a hyphen or an en dash between two letters
+(`porte-monnaie`, `Lisboa–Porto`), a bracket inside a word (`ami(e)s`), a dash
+between two numbers as above, an ellipsis that is glued to two numbers
+(`10...20`), the hyphens of a command option (`pip install --upgrade`) and the
+dots of a path (`cd ../docs`). With a space, `10… 20` gives `;`.
+
+A break changes the words beside it, because the backend reads each side alone.
+espeak-ng reads the strong form of "and" in `see [1] and [2]`, and it makes no
+French liaison over the break.
+
+A line break alone gives a space, because a file can wrap a sentence over two
+lines. A space, a no-break space (U+00A0) or a narrow no-break space (U+202F)
+before a mark changes nothing, so French spacing reads as any other.
+`split_phrases(sentence, all_marks=False)` in `scriptconv.phonemizers.phrases`
+gives the pairs of phrase and symbol.
 
 The class attribute `marks_phrases = False` keeps the clause marks only, for a
 backend whose output is the text (`graphemes`, `unicode`). A backend that owns
 `normalize` does the same, because its rules read the marks.
 
-With the flag set, `phonemize_to_list(text)` equals the sentences of `phonemize(text)` joined, so
-a voice trains on the same sequence that it reads later. A backend that
-overrides `phonemize_to_list` or `phonemize_lazy` keeps its own output and
-ignores the flag. In either mode `phonemize_to_list` never returns the line
+With `keep_punctuation` set, `phonemize_to_list(text)` equals the sentences of
+`phonemize(text)` joined, so a voice trains on the same sequence that it reads
+later. A backend that overrides `phonemize_to_list` or `phonemize_lazy` keeps
+its own output and ignores the flag. In either mode `phonemize_to_list` never returns the line
 break that espeak-ng prints at a clause break.
 
 ## The registry and per-language defaults

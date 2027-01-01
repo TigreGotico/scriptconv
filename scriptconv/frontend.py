@@ -243,6 +243,8 @@ class FrontendConfig:
     """Above this many characters, the frontend cuts the text at its paragraph
     breaks before a ``reads_whole_text`` backend reads it. ``None`` turns the
     cut off."""
+    pause_at_all_marks: bool = False
+    """With :attr:`keep_punctuation`, the marks that are no clause marks give a symbol too, as a bracket and ``…``."""
 
 
 def _sentence_tokenize(text: str) -> List[str]:
@@ -607,9 +609,10 @@ class TextFrontend:
 
     ``backend`` takes a phonemizer instance. ``None`` builds the one that
     ``config`` names. The frontend reads the backend with
-    ``config.keep_punctuation`` and ``config.strict``. When an instance holds
-    other values, the frontend reads a shallow copy with the configured values,
-    so the caller's instance does not change.
+    ``config.keep_punctuation``, ``config.pause_at_all_marks`` and
+    ``config.strict``. When an instance holds other values, the frontend reads
+    a shallow copy with the configured values, so the caller's instance does
+    not change.
 
     Raises:
         UnsupportedLanguageError: If the backend does not support the language.
@@ -624,10 +627,11 @@ class TextFrontend:
                                               model=config.model)
             else:
                 backend = get_phonemizer(config.phonemizer, config.alphabet, config.model)
-        if (backend.keep_punctuation, backend.strict) != (config.keep_punctuation, config.strict):
+        settings = {name: getattr(config, name) for name in ("keep_punctuation", "pause_at_all_marks", "strict")}
+        if any(getattr(backend, name) != value for name, value in settings.items()):
             backend = copy.copy(backend)
-            backend.keep_punctuation = config.keep_punctuation
-            backend.strict = config.strict
+            for name, value in settings.items():
+                setattr(backend, name, value)
         self.config = config
         self.backend = backend
         self._space = backend.word_break()
@@ -807,7 +811,8 @@ class TextFrontend:
         """What phonemizes this frontend's language, with :data:`FRONTEND_VERSION`.
 
         ``revision`` is the revision of the backend, then ``;keep_punctuation``
-        when the frontend keeps punctuation, then one ``;<name>==V``
+        when the frontend keeps punctuation, then ``;pause_at_all_marks`` when
+        it also pauses at the other marks, then one ``;<name>==V``
         for each name in ``text2spoken.distributions(lang)``, text2spoken first,
         when the normaliser is :func:`spoken_normalizer` and normalisation is
         on, then ``;<diacritizer>==V`` when the frontend diacritizes with the
@@ -833,7 +838,7 @@ class TextFrontend:
             return None
         revision = backend_revision
         if self.config.keep_punctuation:
-            revision += ";keep_punctuation"
+            revision += ";keep_punctuation" + (";pause_at_all_marks" if self.config.pause_at_all_marks else "")
         if stages.normalize and self.config.normalizer is not None:
             try:
                 from text2spoken import distributions, normalize
@@ -1127,7 +1132,8 @@ class TextFrontend:
             part = self._diacritize(part, stages).lstrip()
             unread = self._unread(part, stages)
             words_follow = index < last_with_words
-            spoken = self.backend.open_clause(part) if words_follow or continues else part
+            spoken = (self.backend.open_clause(part, "".join(texts[index + 1:index + 2]))
+                      if words_follow or continues else part)
             segments = self._reader(stages).phonemize_segments(spoken, self._backend_lang(stages.lang))
             read = [piece for piece in map(_Piece.of, segments) if piece.phonemes]
             self._check_read(part, [p for piece in read for p in piece.phonemes], stages)

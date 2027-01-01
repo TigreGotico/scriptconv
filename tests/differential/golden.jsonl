@@ -2306,9 +2306,9 @@
 {"k":["frontend","stub","en-US","clause",true,463],"r":{"same_as":"sentence/1"}}
 {"k":["frontend","stub","en-US","clause",true,464],"r":{"same_as":"sentence/1"}}
 {"k":["frontend","stub","en-US","clause",true,465],"r":{"same_as":"sentence/1"}}
-{"k":["frontend","stub","en-US","clause",true,466],"r":{"same_as":"sentence/0"}}
+{"k":["frontend","stub","en-US","clause",true,466],"r":{"same_as":"sentence/1"}}
 {"k":["frontend","stub","en-US","clause",true,467],"r":{"same_as":"sentence/0"}}
-{"k":["frontend","stub","en-US","clause",true,468],"r":{"same_as":"sentence/0"}}
+{"k":["frontend","stub","en-US","clause",true,468],"r":{"same_as":"sentence/1"}}
 {"k":["frontend","stub","en-US","clause",true,469],"r":{"same_as":"sentence/1"}}
 {"k":["frontend","stub","en-US","clause",true,470],"r":{"same_as":"sentence/0"}}
 {"k":["frontend","stub","en-US","clause",true,474],"r":{"same_as":"sentence/1"}}
@@ -2350,7 +2350,7 @@
 {"k":["frontend","stub","en-US","clause",true,514],"r":{"same_as":"sentence/1"}}
 {"k":["frontend","stub","en-US","clause",true,515],"r":{"same_as":"sentence/0"}}
 {"k":["frontend","stub","en-US","clause",true,516],"r":{"same_as":"sentence/0"}}
-{"k":["frontend","stub","en-US","clause",true,517],"r":{"same_as":"sentence/0"}}
+{"k":["frontend","stub","en-US","clause",true,517],"r":{"same_as":"sentence/1"}}
 {"k":["frontend","stub","en-US","clause",true,518],"r":{"same_as":"sentence/0"}}
 {"k":["frontend","stub","en-US","clause",true,519],"r":{"same_as":"sentence/0"}}
 {"k":["frontend","stub","en-US","clause",true,520],"r":{"same_as":"sentence/0"}}
@@ -2674,9 +2674,9 @@
 {"k":["frontend","stub","en-US","none",true,463],"r":{"same_as":"paragraph/1"}}
 {"k":["frontend","stub","en-US","none",true,464],"r":{"same_as":"paragraph/1"}}
 {"k":["frontend","stub","en-US","none",true,465],"r":{"same_as":"paragraph/1"}}
-{"k":["frontend","stub","en-US","none",true,466],"r":{"same_as":"paragraph/0"}}
+{"k":["frontend","stub","en-US","none",true,466],"r":{"same_as":"paragraph/1"}}
 {"k":["frontend","stub","en-US","none",true,467],"r":{"same_as":"sentence/0"}}
-{"k":["frontend","stub","en-US","none",true,468],"r":{"same_as":"paragraph/0"}}
+{"k":["frontend","stub","en-US","none",true,468],"r":{"same_as":"paragraph/1"}}
 {"k":["frontend","stub","en-US","none",true,469],"r":{"same_as":"paragraph/1"}}
 {"k":["frontend","stub","en-US","none",true,470],"r":{"same_as":"paragraph/0"}}
 {"k":["frontend","stub","en-US","none",true,474],"r":{"prepare":"First paragraph.\n\nSecoond paragraph.","segments":[{"ends_paragraph":true,"phonemes":["F","I","R","S","T"," ","P","A","R","A","G","R","A","P","H",".",".","S","E","C","O","O","N","D"," ","P","A","R","A","G","R","A","P","H",".","."],"text":"First paragraph. Secoond paragraph."}]}}
@@ -2718,7 +2718,7 @@
 {"k":["frontend","stub","en-US","none",true,514],"r":{"same_as":"paragraph/1"}}
 {"k":["frontend","stub","en-US","none",true,515],"r":{"same_as":"sentence/0"}}
 {"k":["frontend","stub","en-US","none",true,516],"r":{"same_as":"sentence/0"}}
-{"k":["frontend","stub","en-US","none",true,517],"r":{"same_as":"sentence/0"}}
+{"k":["frontend","stub","en-US","none",true,517],"r":{"same_as":"sentence/1"}}
 {"k":["frontend","stub","en-US","none",true,518],"r":{"same_as":"sentence/0"}}
 {"k":["frontend","stub","en-US","none",true,519],"r":{"same_as":"sentence/0"}}
 {"k":["frontend","stub","en-US","none",true,520],"r":{"same_as":"sentence/0"}}
@@ -3042,9 +3042,9 @@
 {"k":["frontend","stub","en-US","paragraph",true,463],"r":{"prepare":"oone [[ab]] ؟ twoo","segments":[{"ends_paragraph":true,"phonemes":["O","O","N","E"," ","a","b","?","T","W","O","O"],"text":"oone [[ab]] ؟ twoo"}]}}
 {"k":["frontend","stub","en-US","paragraph",true,464],"r":{"segments":[{"ends_paragraph":true,"phonemes":["a","b",":"," ","S","M","I","L","E"],"text":"[[ab]] :) smile"}]}}
 {"k":["frontend","stub","en-US","paragraph",true,465],"r":{"prepare":"[[ab]] . . . goo","segments":[{"ends_paragraph":true,"phonemes":["a","b",".","G","O","O"],"text":"[[ab]] . . . goo"}]}}
-{"k":["frontend","stub","en-US","paragraph",true,466],"r":{"same_as":"paragraph/0"}}
+{"k":["frontend","stub","en-US","paragraph",true,466],"r":{"prepare":"goo [[ab]] — then","segments":[{"ends_paragraph":true,"phonemes":["G","O","O"," ","a","b",";"," ","T","H","E","N"],"text":"goo [[ab]] — then"}]}}
 {"k":["frontend","stub","en-US","paragraph",true,467],"r":{"same_as":"sentence/0"}}
-{"k":["frontend","stub","en-US","paragraph",true,468],"r":{"same_as":"paragraph/0"}}
+{"k":["frontend","stub","en-US","paragraph",true,468],"r":{"prepare":"[[ab]] — goo","segments":[{"ends_paragraph":true,"phonemes":["a","b",";"," ","G","O","O"],"text":"[[ab]] — goo"}]}}
 {"k":["frontend","stub","en-US","paragraph",true,469],"r":{"segments":[{"ends_paragraph":true,"phonemes":["X"," ","a","b",":"," ","Y"],"text":"x [[ab]]: “y”"}]}}
 {"k":["frontend","stub","en-US","paragraph",true,470],"r":{"same_as":"paragraph/0"}}
 {"k":["frontend","stub","en-US","paragraph",true,474],"r":{"same_as":"sentence/1"}}
@@ -3086,7 +3086,7 @@
 {"k":["frontend","stub","en-US","paragraph",true,514],"r":{"prepare":"See aptoo. three oone noow.","segments":[{"ends_paragraph":true,"phonemes":["S","E","E"," ","A","P","T","O","O",".",".","T","H","R","E","E"," ","O","O","N","E"," ","N","O","O","W",".","."],"text":"See aptoo. three oone noow."}]}}
 {"k":["frontend","stub","en-US","paragraph",true,515],"r":{"same_as":"sentence/0"}}
 {"k":["frontend","stub","en-US","paragraph",true,516],"r":{"same_as":"sentence/0"}}
-{"k":["frontend","stub","en-US","paragraph",true,517],"r":{"same_as":"sentence/0"}}
+{"k":["frontend","stub","en-US","paragraph",true,517],"r":{"same_as":"sentence/1"}}
 {"k":["frontend","stub","en-US","paragraph",true,518],"r":{"same_as":"sentence/0"}}
 {"k":["frontend","stub","en-US","paragraph",true,519],"r":{"same_as":"sentence/0"}}
 {"k":["frontend","stub","en-US","paragraph",true,520],"r":{"same_as":"sentence/0"}}
@@ -3412,9 +3412,9 @@
 {"k":["frontend","stub","en-US","sentence",true,463],"r":{"prepare":"oone [[ab]] ؟ twoo","segments":[{"phonemes":["O","O","N","E"," ","a","b","?"],"text":"oone [[ab]] ؟"},{"ends_paragraph":true,"phonemes":["T","W","O","O"],"text":"twoo"}]}}
 {"k":["frontend","stub","en-US","sentence",true,464],"r":{"segments":[{"phonemes":["a","b",":"," "],"text":"[[ab]] :)"},{"ends_paragraph":true,"phonemes":["S","M","I","L","E"],"text":"smile"}]}}
 {"k":["frontend","stub","en-US","sentence",true,465],"r":{"prepare":"[[ab]] . . . goo","segments":[{"phonemes":["a","b","."],"text":"[[ab]] . . ."},{"ends_paragraph":true,"phonemes":["G","O","O"],"text":"goo"}]}}
-{"k":["frontend","stub","en-US","sentence",true,466],"r":{"same_as":"sentence/0"}}
+{"k":["frontend","stub","en-US","sentence",true,466],"r":{"prepare":"goo [[ab]] — then","segments":[{"phonemes":["G","O","O"," ","a","b",";"," "],"text":"goo [[ab]]"},{"ends_paragraph":true,"phonemes":["T","H","E","N"],"text":"— then"}]}}
 {"k":["frontend","stub","en-US","sentence",true,467],"r":{"same_as":"sentence/0"}}
-{"k":["frontend","stub","en-US","sentence",true,468],"r":{"same_as":"sentence/0"}}
+{"k":["frontend","stub","en-US","sentence",true,468],"r":{"prepare":"[[ab]] — goo","segments":[{"phonemes":["a","b",";"," "],"text":"[[ab]]"},{"ends_paragraph":true,"phonemes":["G","O","O"],"text":"— goo"}]}}
 {"k":["frontend","stub","en-US","sentence",true,469],"r":{"segments":[{"phonemes":["X"," ","a","b",":"," "],"text":"x [[ab]]:"},{"ends_paragraph":true,"phonemes":["Y"],"text":"“y”"}]}}
 {"k":["frontend","stub","en-US","sentence",true,470],"r":{"same_as":"sentence/0"}}
 {"k":["frontend","stub","en-US","sentence",true,474],"r":{"prepare":"First paragraph.\n\nSecoond paragraph.","segments":[{"ends_paragraph":true,"phonemes":["F","I","R","S","T"," ","P","A","R","A","G","R","A","P","H",".","."],"text":"First paragraph."},{"ends_paragraph":true,"phonemes":["S","E","C","O","O","N","D"," ","P","A","R","A","G","R","A","P","H",".","."],"text":"Secoond paragraph."}]}}
@@ -3456,7 +3456,7 @@
 {"k":["frontend","stub","en-US","sentence",true,514],"r":{"prepare":"See aptoo. three oone noow.","segments":[{"phonemes":["S","E","E"," ","A","P","T","O","O",".","."],"text":"See aptoo."},{"ends_paragraph":true,"phonemes":["T","H","R","E","E"," ","O","O","N","E"," ","N","O","O","W",".","."],"text":"three oone noow."}]}}
 {"k":["frontend","stub","en-US","sentence",true,515],"r":{"same_as":"sentence/0"}}
 {"k":["frontend","stub","en-US","sentence",true,516],"r":{"same_as":"sentence/0"}}
-{"k":["frontend","stub","en-US","sentence",true,517],"r":{"same_as":"sentence/0"}}
+{"k":["frontend","stub","en-US","sentence",true,517],"r":{"prepare":"Lisbooa–Poortoo — and back","segments":[{"ends_paragraph":true,"phonemes":["L","I","S","B","O","O","A"," ","P","O","O","R","T","O","O",";",";"," ","A","N","D"," ","B","A","C","K"],"text":"Lisbooa–Poortoo — and back"}]}}
 {"k":["frontend","stub","en-US","sentence",true,518],"r":{"same_as":"sentence/0"}}
 {"k":["frontend","stub","en-US","sentence",true,519],"r":{"same_as":"sentence/0"}}
 {"k":["frontend","stub","en-US","sentence",true,520],"r":{"same_as":"sentence/0"}}
@@ -5721,11 +5721,11 @@
 {"k":["frontend","stub-hooks","en-US","clause",true,461],"r":{"same_as":"sentence/0"}}
 {"k":["frontend","stub-hooks","en-US","clause",true,462],"r":{"same_as":"sentence/0"}}
 {"k":["frontend","stub-hooks","en-US","clause",true,463],"r":{"same_as":"sentence/1"}}
-{"k":["frontend","stub-hooks","en-US","clause",true,464],"r":{"segments":[{"phonemes":["a","b",":",":",")",":"],"text":"[[ab]] :)"},{"ends_paragraph":true,"phonemes":["S","M","I","L","E"],"text":"smile"}]}}
+{"k":["frontend","stub-hooks","en-US","clause",true,464],"r":{"segments":[{"phonemes":["a","b",":",":",":"],"text":"[[ab]] :)"},{"ends_paragraph":true,"phonemes":["S","M","I","L","E"],"text":"smile"}]}}
 {"k":["frontend","stub-hooks","en-US","clause",true,465],"r":{"same_as":"sentence/1"}}
-{"k":["frontend","stub-hooks","en-US","clause",true,466],"r":{"same_as":"sentence/0"}}
+{"k":["frontend","stub-hooks","en-US","clause",true,466],"r":{"same_as":"sentence/1"}}
 {"k":["frontend","stub-hooks","en-US","clause",true,467],"r":{"same_as":"sentence/0"}}
-{"k":["frontend","stub-hooks","en-US","clause",true,468],"r":{"same_as":"sentence/0"}}
+{"k":["frontend","stub-hooks","en-US","clause",true,468],"r":{"same_as":"sentence/1"}}
 {"k":["frontend","stub-hooks","en-US","clause",true,469],"r":{"segments":[{"phonemes":["X"," ","a","b",":",":",":"],"text":"x [[ab]]:"},{"ends_paragraph":true,"phonemes":["“","Y","”"],"text":"“y”"}]}}
 {"k":["frontend","stub-hooks","en-US","clause",true,470],"r":{"same_as":"sentence/0"}}
 {"k":["frontend","stub-hooks","en-US","clause",true,474],"r":{"same_as":"sentence/1"}}
@@ -5767,7 +5767,7 @@
 {"k":["frontend","stub-hooks","en-US","clause",true,514],"r":{"same_as":"sentence/1"}}
 {"k":["frontend","stub-hooks","en-US","clause",true,515],"r":{"same_as":"sentence/0"}}
 {"k":["frontend","stub-hooks","en-US","clause",true,516],"r":{"same_as":"sentence/0"}}
-{"k":["frontend","stub-hooks","en-US","clause",true,517],"r":{"same_as":"sentence/0"}}
+{"k":["frontend","stub-hooks","en-US","clause",true,517],"r":{"same_as":"sentence/1"}}
 {"k":["frontend","stub-hooks","en-US","clause",true,518],"r":{"same_as":"sentence/0"}}
 {"k":["frontend","stub-hooks","en-US","clause",true,519],"r":{"same_as":"sentence/0"}}
 {"k":["frontend","stub-hooks","en-US","clause",true,520],"r":{"same_as":"sentence/0"}}
@@ -6092,9 +6092,9 @@
 {"k":["frontend","stub-hooks","en-US","none",true,463],"r":{"same_as":"paragraph/1"}}
 {"k":["frontend","stub-hooks","en-US","none",true,464],"r":{"same_as":"paragraph/1"}}
 {"k":["frontend","stub-hooks","en-US","none",true,465],"r":{"same_as":"paragraph/1"}}
-{"k":["frontend","stub-hooks","en-US","none",true,466],"r":{"same_as":"paragraph/0"}}
+{"k":["frontend","stub-hooks","en-US","none",true,466],"r":{"same_as":"paragraph/1"}}
 {"k":["frontend","stub-hooks","en-US","none",true,467],"r":{"same_as":"sentence/0"}}
-{"k":["frontend","stub-hooks","en-US","none",true,468],"r":{"same_as":"paragraph/0"}}
+{"k":["frontend","stub-hooks","en-US","none",true,468],"r":{"same_as":"paragraph/1"}}
 {"k":["frontend","stub-hooks","en-US","none",true,469],"r":{"same_as":"paragraph/1"}}
 {"k":["frontend","stub-hooks","en-US","none",true,470],"r":{"same_as":"paragraph/0"}}
 {"k":["frontend","stub-hooks","en-US","none",true,474],"r":{"segments":[{"ends_paragraph":true,"phonemes":["F","I","R","S","T"," ","P","A","R","A","G","R","A","P","H",".",".","S","E","C","O","N","D"," ","P","A","R","A","G","R","A","P","H",".","."],"text":"First paragraph. Second paragraph."}]}}
@@ -6136,7 +6136,7 @@
 {"k":["frontend","stub-hooks","en-US","none",true,514],"r":{"same_as":"paragraph/1"}}
 {"k":["frontend","stub-hooks","en-US","none",true,515],"r":{"same_as":"sentence/0"}}
 {"k":["frontend","stub-hooks","en-US","none",true,516],"r":{"same_as":"sentence/0"}}
-{"k":["frontend","stub-hooks","en-US","none",true,517],"r":{"same_as":"sentence/0"}}
+{"k":["frontend","stub-hooks","en-US","none",true,517],"r":{"same_as":"sentence/1"}}
 {"k":["frontend","stub-hooks","en-US","none",true,518],"r":{"same_as":"sentence/0"}}
 {"k":["frontend","stub-hooks","en-US","none",true,519],"r":{"same_as":"sentence/0"}}
 {"k":["frontend","stub-hooks","en-US","none",true,520],"r":{"same_as":"sentence/0"}}
@@ -6460,9 +6460,9 @@
 {"k":["frontend","stub-hooks","en-US","paragraph",true,463],"r":{"segments":[{"ends_paragraph":true,"phonemes":["O","N","E"," ","a","b","?","؟"," ","?","T","W","O"],"text":"one [[ab]] ؟ two"}]}}
 {"k":["frontend","stub-hooks","en-US","paragraph",true,464],"r":{"segments":[{"ends_paragraph":true,"phonemes":["a","b",":"," ","S","M","I","L","E"],"text":"[[ab]] :) smile"}]}}
 {"k":["frontend","stub-hooks","en-US","paragraph",true,465],"r":{"segments":[{"ends_paragraph":true,"phonemes":["a","b",".",".",".",".",".",".",".","G","O"],"text":"[[ab]] . . . . . go"}]}}
-{"k":["frontend","stub-hooks","en-US","paragraph",true,466],"r":{"same_as":"paragraph/0"}}
+{"k":["frontend","stub-hooks","en-US","paragraph",true,466],"r":{"segments":[{"ends_paragraph":true,"phonemes":["G","O"," ","a","b",";"," ","—"," ","T","H","E","N"],"text":"go [[ab]] — then"}]}}
 {"k":["frontend","stub-hooks","en-US","paragraph",true,467],"r":{"same_as":"sentence/0"}}
-{"k":["frontend","stub-hooks","en-US","paragraph",true,468],"r":{"same_as":"paragraph/0"}}
+{"k":["frontend","stub-hooks","en-US","paragraph",true,468],"r":{"segments":[{"ends_paragraph":true,"phonemes":["a","b",";"," ","—"," ","G","O"],"text":"[[ab]] — go"}]}}
 {"k":["frontend","stub-hooks","en-US","paragraph",true,469],"r":{"segments":[{"ends_paragraph":true,"phonemes":["X"," ","a","b",":"," ","“","Y","”"],"text":"x [[ab]]: “y”"}]}}
 {"k":["frontend","stub-hooks","en-US","paragraph",true,470],"r":{"same_as":"paragraph/0"}}
 {"k":["frontend","stub-hooks","en-US","paragraph",true,474],"r":{"same_as":"sentence/1"}}
@@ -6504,7 +6504,7 @@
 {"k":["frontend","stub-hooks","en-US","paragraph",true,514],"r":{"prepare":"See apto. three one now.","segments":[{"ends_paragraph":true,"phonemes":["S","E","E"," ","A","P","T","O",".",".","T","H","R","E","E"," ","O","N","E"," ","N","O","W",".","."],"text":"See apto. 31 now."}]}}
 {"k":["frontend","stub-hooks","en-US","paragraph",true,515],"r":{"same_as":"sentence/0"}}
 {"k":["frontend","stub-hooks","en-US","paragraph",true,516],"r":{"same_as":"sentence/0"}}
-{"k":["frontend","stub-hooks","en-US","paragraph",true,517],"r":{"same_as":"sentence/0"}}
+{"k":["frontend","stub-hooks","en-US","paragraph",true,517],"r":{"same_as":"sentence/1"}}
 {"k":["frontend","stub-hooks","en-US","paragraph",true,518],"r":{"same_as":"sentence/0"}}
 {"k":["frontend","stub-hooks","en-US","paragraph",true,519],"r":{"same_as":"sentence/0"}}
 {"k":["frontend","stub-hooks","en-US","paragraph",true,520],"r":{"same_as":"sentence/0"}}
@@ -6830,9 +6830,9 @@
 {"k":["frontend","stub-hooks","en-US","sentence",true,463],"r":{"segments":[{"phonemes":["O","N","E"," ","a","b","?","؟"],"text":"one [[ab]] ؟"},{"phonemes":["?"],"text":""},{"ends_paragraph":true,"phonemes":["T","W","O"],"text":"two"}]}}
 {"k":["frontend","stub-hooks","en-US","sentence",true,464],"r":{"segments":[{"phonemes":["a","b",":"," "],"text":"[[ab]] :)"},{"ends_paragraph":true,"phonemes":["S","M","I","L","E"],"text":"smile"}]}}
 {"k":["frontend","stub-hooks","en-US","sentence",true,465],"r":{"segments":[{"phonemes":["a","b",".",".","."],"text":"[[ab]] . . ."},{"phonemes":[".","."],"text":"."},{"phonemes":[".","."],"text":"."},{"ends_paragraph":true,"phonemes":["G","O"],"text":"go"}]}}
-{"k":["frontend","stub-hooks","en-US","sentence",true,466],"r":{"same_as":"sentence/0"}}
+{"k":["frontend","stub-hooks","en-US","sentence",true,466],"r":{"segments":[{"phonemes":["G","O"," ","a","b",";"," "],"text":"go [[ab]]"},{"ends_paragraph":true,"phonemes":["—"," ","T","H","E","N"],"text":"— then"}]}}
 {"k":["frontend","stub-hooks","en-US","sentence",true,467],"r":{"same_as":"sentence/0"}}
-{"k":["frontend","stub-hooks","en-US","sentence",true,468],"r":{"same_as":"sentence/0"}}
+{"k":["frontend","stub-hooks","en-US","sentence",true,468],"r":{"segments":[{"phonemes":["a","b",";"," "],"text":"[[ab]]"},{"ends_paragraph":true,"phonemes":["—"," ","G","O"],"text":"— go"}]}}
 {"k":["frontend","stub-hooks","en-US","sentence",true,469],"r":{"segments":[{"phonemes":["X"," ","a","b",":"," "],"text":"x [[ab]]:"},{"ends_paragraph":true,"phonemes":["“","Y","”"],"text":"“y”"}]}}
 {"k":["frontend","stub-hooks","en-US","sentence",true,470],"r":{"same_as":"sentence/0"}}
 {"k":["frontend","stub-hooks","en-US","sentence",true,474],"r":{"segments":[{"ends_paragraph":true,"phonemes":["F","I","R","S","T"," ","P","A","R","A","G","R","A","P","H",".","."],"text":"First paragraph."},{"ends_paragraph":true,"phonemes":["S","E","C","O","N","D"," ","P","A","R","A","G","R","A","P","H",".","."],"text":"Second paragraph."}]}}
@@ -6874,7 +6874,7 @@
 {"k":["frontend","stub-hooks","en-US","sentence",true,514],"r":{"prepare":"See apto. three one now.","segments":[{"phonemes":["S","E","E"," ","A","P","T","O",".","."],"text":"See apto."},{"ends_paragraph":true,"phonemes":["T","H","R","E","E"," ","O","N","E"," ","N","O","W",".","."],"text":"31 now."}]}}
 {"k":["frontend","stub-hooks","en-US","sentence",true,515],"r":{"same_as":"sentence/0"}}
 {"k":["frontend","stub-hooks","en-US","sentence",true,516],"r":{"same_as":"sentence/0"}}
-{"k":["frontend","stub-hooks","en-US","sentence",true,517],"r":{"same_as":"sentence/0"}}
+{"k":["frontend","stub-hooks","en-US","sentence",true,517],"r":{"segments":[{"ends_paragraph":true,"phonemes":["L","I","S","B","O","A","–","P","O","R","T","O",";"," ","A","N","D"," ","B","A","C","K"],"text":"Lisboa–Porto — and back"}]}}
 {"k":["frontend","stub-hooks","en-US","sentence",true,518],"r":{"same_as":"sentence/0"}}
 {"k":["frontend","stub-hooks","en-US","sentence",true,519],"r":{"same_as":"sentence/0"}}
 {"k":["frontend","stub-hooks","en-US","sentence",true,520],"r":{"same_as":"sentence/0"}}
@@ -13089,7 +13089,7 @@
 {"k":["text","","en-US","","",514],"r":{"base_direction":"ltr","detect_script":"Latn","graphemes plus":"see apto. 31 now.","graphemes to_list 0":["s","e","e"," ","a","p","t","o"," ","3","1"," ","n","o","w"],"graphemes to_list 1":["s","e","e"," ","a","p","t","o",".","3","1"," ","n","o","w","."],"join_sentences":["See apto. 31 now.","."],"looks_like_ipa":false,"script_distribution":{"Latn":10},"script_runs":[["Latn","See apto. 31 now."]],"split_clauses":[["See apto. 31 now.","."]],"stub phonemize":[["S","E","E"," ","A","P","T","O","."],["3","1"," ","N","O","W","."]],"stub to_list 0":["S","E","E"," ","A","P","T","O","."," ","3","1"," ","N","O","W","."],"stub to_list 1":["S","E","E"," ","A","P","T","O",".",".","3","1"," ","N","O","W",".","."]}}
 {"k":["text","","en-US","","",515],"r":{"base_direction":"ltr","detect_script":"Latn","graphemes plus":"sim!não?sim","graphemes to_list 0":["s","i","m"," ","n","ã","o"," ","s","i","m"],"graphemes to_list 1":["s","i","m"," ","n","ã","o"," ","s","i","m"],"join_sentences":["Sim!Não?Sim"],"looks_like_ipa":false,"script_distribution":{"Latn":9},"script_runs":[["Latn","Sim!Não?Sim"]],"split_clauses":[["Sim!Não?Sim",null]],"stub phonemize":[["S","I","M"," ","N","Ã","O"," ","S","I","M"]],"stub to_list 0":["S","I","M"," ","N","Ã","O"," ","S","I","M"],"stub to_list 1":["S","I","M"," ","N","Ã","O"," ","S","I","M"]}}
 {"k":["text","","en-US","","",516],"r":{"base_direction":"ltr","detect_script":"Latn","graphemes plus":"end.start e.g here","graphemes to_list 0":["e","n","d"," ","s","t","a","r","t"," ","e","g"," ","h","e","r","e"],"graphemes to_list 1":["e","n","d"," ","s","t","a","r","t"," ","e","g"," ","h","e","r","e"],"join_sentences":["end.Start e.g here"],"looks_like_ipa":false,"script_distribution":{"Latn":14},"script_runs":[["Latn","end.Start e.g here"]],"split_clauses":[["end.Start e.g here",null]],"stub phonemize":[["E","N","D"," ","S","T","A","R","T"," ","E","G"," ","H","E","R","E"]],"stub to_list 0":["E","N","D"," ","S","T","A","R","T"," ","E","G"," ","H","E","R","E"],"stub to_list 1":["E","N","D"," ","S","T","A","R","T"," ","E","G"," ","H","E","R","E"]}}
-{"k":["text","","en-US","","",517],"r":{"base_direction":"ltr","detect_script":"Latn","graphemes plus":"lisboa–porto — and back","graphemes to_list 0":["l","i","s","b","o","a"," ","p","o","r","t","o"," ","a","n","d"," ","b","a","c","k"],"graphemes to_list 1":["l","i","s","b","o","a"," ","p","o","r","t","o"," ","a","n","d"," ","b","a","c","k"],"join_sentences":["Lisboa–Porto — and back"],"looks_like_ipa":false,"script_distribution":{"Latn":18},"script_runs":[["Latn","Lisboa–Porto — and back"]],"split_clauses":[["Lisboa–Porto — and back",null]],"stub phonemize":[["L","I","S","B","O","A"," ","P","O","R","T","O"," "," ","A","N","D"," ","B","A","C","K"]],"stub to_list 0":["L","I","S","B","O","A"," ","P","O","R","T","O"," "," ","A","N","D"," ","B","A","C","K"],"stub to_list 1":["L","I","S","B","O","A"," ","P","O","R","T","O"," "," ","A","N","D"," ","B","A","C","K"],"to_cangjie":"Lisboa zxaw Porto  zxay  and back"}}
+{"k":["text","","en-US","","",517],"r":{"base_direction":"ltr","detect_script":"Latn","graphemes plus":"lisboa–porto — and back","graphemes to_list 0":["l","i","s","b","o","a"," ","p","o","r","t","o"," ","a","n","d"," ","b","a","c","k"],"graphemes to_list 1":["l","i","s","b","o","a"," ","p","o","r","t","o"," ","a","n","d"," ","b","a","c","k"],"join_sentences":["Lisboa–Porto — and back"],"looks_like_ipa":false,"script_distribution":{"Latn":18},"script_runs":[["Latn","Lisboa–Porto — and back"]],"split_clauses":[["Lisboa–Porto — and back",null]],"stub phonemize":[["L","I","S","B","O","A"," ","P","O","R","T","O"," "," ","A","N","D"," ","B","A","C","K"]],"stub to_list 0":["L","I","S","B","O","A"," ","P","O","R","T","O"," "," ","A","N","D"," ","B","A","C","K"],"stub to_list 1":["L","I","S","B","O","A"," ","P","O","R","T","O",";",";"," ","A","N","D"," ","B","A","C","K"],"to_cangjie":"Lisboa zxaw Porto  zxay  and back"}}
 {"k":["text","","en-US","","",518],"r":{"base_direction":"ltr","detect_script":"Latn","graphemes plus":"one two","graphemes to_list 0":["o","n","e"," ","t","w","o"],"graphemes to_list 1":["o","n","e"," ","t","w","o"],"join_sentences":["one -- two"],"looks_like_ipa":false,"script_distribution":{"Latn":6},"script_runs":[["Latn","one -- two"]],"split_clauses":[["one -- two",null]],"stub phonemize":[["O","N","E"," "," ","T","W","O"]],"stub to_list 0":["O","N","E"," "," ","T","W","O"],"stub to_list 1":["O","N","E"," "," ","T","W","O"]}}
 {"k":["text","","en-US","","",519],"r":{"base_direction":"ltr","detect_script":"Latn","graphemes plus":"covid 19 co-op can't rock’n’roll","graphemes to_list 0":["c","o","v","i","d"," ","1","9"," ","c","o","-","o","p"," ","c","a","n","'","t"," ","r","o","c","k","’","n","’","r","o","l","l"],"graphemes to_list 1":["c","o","v","i","d"," ","1","9"," ","c","o","-","o","p"," ","c","a","n","'","t"," ","r","o","c","k","’","n","’","r","o","l","l"],"join_sentences":["COVID-19 co-op can't rock’n’roll"],"looks_like_ipa":false,"script_distribution":{"Latn":22},"script_runs":[["Latn","COVID-19 co-op can't rock’n’roll"]],"split_clauses":[["COVID-19 co-op can't rock’n’roll",null]],"stub phonemize":[["C","O","V","I","D"," ","1","9"," ","C","O","-","O","P"," ","C","A","N","'","T"," ","R","O","C","K","’","N","’","R","O","L","L"]],"stub to_list 0":["C","O","V","I","D"," ","1","9"," ","C","O","-","O","P"," ","C","A","N","'","T"," ","R","O","C","K","’","N","’","R","O","L","L"],"stub to_list 1":["C","O","V","I","D"," ","1","9"," ","C","O","-","O","P"," ","C","A","N","'","T"," ","R","O","C","K","’","N","’","R","O","L","L"],"to_cangjie":"COVID-19 co-op can't rock yyybt n yyybt roll"}}
 {"k":["text","","en-US","","",520],"r":{"base_direction":"ltr","detect_script":"Latn","graphemes plus":"dash alone here","graphemes to_list 0":["d","a","s","h"," ","a","l","o","n","e"," ","h","e","r","e"],"graphemes to_list 1":["d","a","s","h"," ","a","l","o","n","e"," ","h","e","r","e"],"join_sentences":["dash - alone - here"],"looks_like_ipa":false,"script_distribution":{"Latn":13},"script_runs":[["Latn","dash - alone - here"]],"split_clauses":[["dash - alone - here",null]],"stub phonemize":[["D","A","S","H"," "," ","A","L","O","N","E"," "," ","H","E","R","E"]],"stub to_list 0":["D","A","S","H"," "," ","A","L","O","N","E"," "," ","H","E","R","E"],"stub to_list 1":["D","A","S","H"," "," ","A","L","O","N","E"," "," ","H","E","R","E"]}}

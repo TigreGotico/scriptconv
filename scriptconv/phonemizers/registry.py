@@ -134,12 +134,14 @@ def get_phonemizer(phonemizer: Phonemizer,
     parameter, and *alphabet* to its ``alphabet`` parameter, when it has one.
     A non-empty *model* raises ValueError when the constructor has none of
     those parameters. Other *kwargs* go to the constructor, except
-    ``normalizer=`` and ``keep_punctuation=``, which are set on the instance.
+    ``normalizer=``, ``keep_punctuation=`` and ``pause_at_all_marks=``, which are
+    set on the instance.
     """
     phonemizer = Phonemizer(phonemizer)
     cls = get_phonemizer_class(phonemizer)
     normalizer = kwargs.pop("normalizer", None)
     keep_punctuation = kwargs.pop("keep_punctuation", None)
+    pause_at_all_marks = kwargs.pop("pause_at_all_marks", None)
     if phonemizer in (_P.BYT5, _P.CHARSIU, _P.DEEPPHONEMIZER):
         inst = cls(model, **kwargs)
     else:
@@ -163,6 +165,8 @@ def get_phonemizer(phonemizer: Phonemizer,
         inst.normalizer = normalizer
     if keep_punctuation is not None:
         inst.keep_punctuation = keep_punctuation
+    if pause_at_all_marks is not None:
+        inst.pause_at_all_marks = pause_at_all_marks
     return inst
 
 
