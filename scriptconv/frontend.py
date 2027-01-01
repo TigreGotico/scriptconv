@@ -1154,7 +1154,8 @@ class TextFrontend:
         if self.config.corrections is None:
             return read(text)
         return corrected_segments(self.config.corrections, text, self.backend.get_lang(lang), read,
-                                  lambda name, function, value: self._stage(name, stages, function, value))
+                                  lambda function, value: self._stage("respell", stages, function, value),
+                                  lambda function, value: self._run_or_keep("correct", stages, function, value))
 
     def _whole_text_read(self, text: str, stages: Stages, clauses: bool) -> Iterator[_Piece]:
         """Steps 2 to 5 for a ``reads_whole_text`` backend, one piece per sentence, or per segment with *clauses*.
@@ -1403,14 +1404,19 @@ class TextFrontend:
                text: str, *args, **kwargs) -> str:
         """*function* on *text* without the whitespace at its edges, with that whitespace put back around the result.
 
-        Text of only whitespace goes through as it is. A failure continues
-        with *text*, or raises in strict mode.
+        Text of only whitespace goes through as it is. A failure is handled
+        as :meth:`_run_or_keep` does.
         """
         start, end = len(text) - len(text.lstrip()), len(text.rstrip())
         if start == len(text):
             return text
+        return text[:start] + self._run_or_keep(name, stages, function, text[start:end], *args, **kwargs) + text[end:]
+
+    def _run_or_keep(self, name: str, stages: Stages, function: Callable[..., str],
+                     text: str, *args, **kwargs) -> str:
+        """*function* on the whole *text*. A failure continues with *text*, or raises in strict mode."""
         try:
-            return text[:start] + function(text[start:end], *args, **kwargs) + text[end:]
+            return function(text, *args, **kwargs)
         except Exception as e:
             if self.config.strict:
                 raise StageError(f"{name} failed for lang={stages.lang!r}: {e}") from e

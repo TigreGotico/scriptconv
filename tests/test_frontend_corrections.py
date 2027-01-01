@@ -73,6 +73,23 @@ def test_the_phonemes_are_corrected_after_the_engine_with_the_respelled_text():
     assert seen == [("Please cloze the door, now.", "Please cloze the door, now.")]
 
 
+@pytest.mark.parametrize("text, expected", [
+    ("ha, no", ["hA, ", "no"]),
+    ("ha, ha, no", ["hA, ", "hA, ", "no"]),
+])
+def test_a_correction_gets_the_space_after_the_last_mark_of_a_segment(text, expected):
+    """A clause ends in its mark and a space, and a correction that names both must match there too."""
+    seen = []
+
+    def correct(text, phonemes, voice):
+        seen.append(phonemes)
+        return phonemes.replace("a, ", "A, ")
+
+    read = frontend(Corrections(correct=correct), keep_punctuation=True).phonemize(text, Stages(chunk="clause"))
+    assert ["".join(phonemes) for phonemes in read] == expected
+    assert seen == [chunk.replace("A", "a") for chunk in expected]
+
+
 def test_a_block_is_not_corrected():
     assert flat(frontend(CLOSE), "Now close the lid [[close the]] end") == "Now cloze the lid close the end"
 

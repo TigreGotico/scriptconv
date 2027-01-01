@@ -432,7 +432,8 @@ corrected = TextFrontend(FrontendConfig("en", Phonemizer.GRAPHEMES, corrections=
 ```
 
 Each function takes the name that the backend gives to the language, such as
-`en-us`, as its last argument. The text of a segment and `prepare` keep the
+`en-us`, as its last argument. `correct` gets every symbol of the segment, also
+the space after a mark at its end. The text of a segment and `prepare` keep the
 text as the caller wrote it, because only the engine reads the respelling. A
 failed function follows the failure policy of the stages.
 

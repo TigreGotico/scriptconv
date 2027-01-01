@@ -24,11 +24,11 @@ class Corrections:
     correct: Optional[Callable[[str, str, str], str]] = None
     """A ``(text, phonemes, voice) -> str`` function, for what no spelling can
     fix, such as a stress. *text* is the respelled text, and *phonemes* the
-    joined symbols of one segment, with its clause symbols. A spelling can
-    bring a sentence break, and *text* then covers more than *phonemes*, so do
-    not match the two word by word. It must return one
-    character per symbol. A segment with side streams, or with a symbol of
-    several characters, is not corrected."""
+    joined symbols of one segment, with its clause symbols and the space after
+    a mark that ends it. A spelling can bring a sentence break, and *text* then
+    covers more than *phonemes*, so do not match the two word by word. It must
+    return one character per symbol. A segment with side streams, or with a
+    symbol of several characters, is not corrected."""
     revision: Optional[str] = None
     """What :meth:`~scriptconv.frontend.TextFrontend.identity` names, such as ``package==1.0``.
     ``None`` makes the revision of the frontend ``None``."""
@@ -54,20 +54,25 @@ def espeak_corrections() -> Corrections:
 
 def corrected_segments(corrections: Corrections, text: str, voice: str,
                        read: Callable[[str], Iterable[Segment]],
-                       run: Callable[[str, Callable[[str], str], str], str]) -> Iterator[Segment]:
+                       run_respell: Callable[[Callable[[str], str], str], str],
+                       run_correct: Callable[[Callable[[str], str], str], str]) -> Iterator[Segment]:
     """The segments that *read* gives for *text*, with *corrections* before and after the engine.
 
-    *voice* is the name that the backend gives to the language. *run* takes
-    the name of a step, its function and its text, and applies the failure
-    policy of the frontend.
+    *voice* is the name that the backend gives to the language. *run_respell*
+    and *run_correct* take the function of the step and its text, and apply the
+    failure policy of the frontend. *run_correct* must give the function the
+    whole text, because a segment can end in a clause symbol and a space.
     """
     if corrections.respell is not None:
-        text = run("respell", lambda written: corrections.respell(written, voice), text)
+        text = run_respell(lambda written: corrections.respell(written, voice), text)
     for segment in read(text):
         if (corrections.correct is not None and not segment.streams
                 and all(len(symbol) == 1 for symbol in segment.phonemes)):
             phonemes = "".join(segment.phonemes)
-            corrected = run("correct", lambda found: corrections.correct(text, found, voice), phonemes)
+            if not phonemes.strip():
+                yield segment
+                continue
+            corrected = run_correct(lambda found: corrections.correct(text, found, voice), phonemes)
             if corrected != phonemes:
                 segment = dataclasses.replace(segment, phonemes=tuple(corrected))
         yield segment
