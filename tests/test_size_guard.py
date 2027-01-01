@@ -17,7 +17,6 @@ COPIED_ENGINES = ("scriptconv/phonemizers/_thirdparty/", "scriptconv/phonemizers
 # An entry leaves a list when it is within the limit.
 LONG_MODULES = {
     "scriptconv/frontend.py": 1473,  # tasks S30 to S34 remove it
-    "scriptconv/phonemizers/base.py": 1053,  # task S20 removes it
 }
 
 LONG_FUNCTIONS = {}  # key: "path::function" or "path::Class.method"

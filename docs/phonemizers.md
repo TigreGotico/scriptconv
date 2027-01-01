@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: how to pick and call a phonemizer backend, the BasePhonemizer contract, the registry and the language defaults, punctuation, the graph edge and the sister packages
-source: scriptconv/phonemizers/base.py, registry.py, enums.py
+source: scriptconv/phonemizers/base.py, errors.py, engines.py, marks.py, registry.py, enums.py
 generated: no
 verify: python scripts/check_doc_page.py docs/phonemizers.md
 see: docs/backends.md, docs/identity.md, docs/diacritics.md, docs/frontend.md
@@ -118,7 +118,7 @@ matches a tag against the list, and raises `UnsupportedLanguageError` when no
 tag is close. A backend with no list takes any language. A backend with a
 different rule overrides `get_lang`. The class attribute `SUPPORTED_ALPHABETS`
 lists the alphabets that the backend emits, and the constructor refuses any
-other. `require_engine(module, label, extra)` in `scriptconv.phonemizers.base`
+other. `require_engine(module, label, extra)` in `scriptconv.phonemizers.engines`
 imports an optional engine, and its `ImportError` names the extra to install.
 
 **A backend reports what produced its output.** `identity(lang)` returns the

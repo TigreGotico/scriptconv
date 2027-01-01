@@ -14,72 +14,65 @@ import abc
 import copy
 import dataclasses
 import functools
-import importlib
 import inspect
 import re
 import string
 import unicodedata
 from importlib import metadata
-from types import MappingProxyType
-from typing import (Callable, ClassVar, Container, Iterable, Iterator, List, Literal, Mapping, Optional, Sequence, Tuple,
-                    Union)
+from typing import Callable, ClassVar, Iterator, List, Mapping, Optional, Sequence, Tuple, Union
 
+# The other modules of the package hold these names. The ``as`` form makes each one an explicit re-export
+# for a type checker, because consumers import them from this module.
+from scriptconv.phonemizers.engines import require_engine as require_engine
 from scriptconv.phonemizers.enums import Alphabet
-from scriptconv.scripts import char_script
+from scriptconv.phonemizers.identity import PhonemizerIdentity as PhonemizerIdentity
+from scriptconv.phonemizers.marks import (
+    CLAUSE_PUNCTUATION as CLAUSE_PUNCTUATION,
+    PhonemizedChunks as PhonemizedChunks,
+    RawPhonemizedChunks as RawPhonemizedChunks,
+    TextChunks as TextChunks,
+    clause_breaks as clause_breaks,
+    join_sentences as join_sentences,
+    split_clauses as split_clauses,
+    _CLAUSE_BREAK as _CLAUSE_BREAK,
+    _CLAUSE_TOKENS as _CLAUSE_TOKENS,
+    _DASHES as _DASHES,
+    _DASH_RUN as _DASH_RUN,
+    _HYPHENS as _HYPHENS,
+    _JOINED_CLAUSE_MARK as _JOINED_CLAUSE_MARK,
+    _JOINED_CLAUSE_MARKS as _JOINED_CLAUSE_MARKS,
+    _JOINERS as _JOINERS,
+    _PARAGRAPH_BREAK as _PARAGRAPH_BREAK,
+    _PAUSE_PUNCTUATION as _PAUSE_PUNCTUATION,
+    _SEPARATING_MARKS as _SEPARATING_MARKS,
+    _TRAILING_PUNCTUATION as _TRAILING_PUNCTUATION,
+    _WHITESPACE as _WHITESPACE,
+    _WORDLESS_START as _WORDLESS_START,
+    _WORD_BREAK_MARKS as _WORD_BREAK_MARKS,
+    _WORD_OR_MARK as _WORD_OR_MARK,
+    _base_before as _base_before,
+    _between_letters as _between_letters,
+    _chunk_splitter as _chunk_splitter,
+    _clause_breaks_as_spaces as _clause_breaks_as_spaces,
+    _clause_mark as _clause_mark,
+    _join as _join,
+)
+from scriptconv.phonemizers.errors import (
+    FrontendError as FrontendError,
+    MissingLanguageError as MissingLanguageError,
+    ModelUnavailableError as ModelUnavailableError,
+    StageError as StageError,
+    UnreadTextError as UnreadTextError,
+    UnsupportedLanguageError as UnsupportedLanguageError,
+)
+from scriptconv.phonemizers.segments import (
+    Segment as Segment,
+    UnreadRun as UnreadRun,
+    letter_runs_outside as letter_runs_outside,
+)
 from scriptconv.version import VERSION_STR
 
-# list of (substring, terminator, end_of_sentence) tuples.
-TextChunks = List[Tuple[str, str, bool]]
-# list of (phonemes, terminator, end_of_sentence) tuples.
-RawPhonemizedChunks = List[Tuple[str, str, bool]]
-
-PhonemizedChunks = list[list[str]]
-
-# Clause punctuation kept by ``keep_punctuation``, mapped to the symbol a voice
-# is trained on: the six clause types Piper appends after each espeak-ng clause
-# (piper-phonemize ``src/phonemize.cpp``). A comma, colon and semicolon take a
-# space after them. The Arabic-script marks map onto the same symbols.
-CLAUSE_PUNCTUATION = {".": ".", "?": "?", "!": "!", ",": ",", ":": ":", ";": ";",
-                      "\u060c": ",", "\u061b": ";", "\u061f": "?"}
-_PAUSE_PUNCTUATION = {",", ":", ";"}
-_CLAUSE_TOKENS = frozenset(CLAUSE_PUNCTUATION.values())
-# A mark read as "!" or "?" between two letters is no clause break, but it separates two words.
-_SEPARATING_MARKS = frozenset(mark for mark, symbol in CLAUSE_PUNCTUATION.items()
-                              if symbol in ("!", "?"))
-# A clause mark that ends a clause between two letters, as in "yes,no". The
-# ":" is not one: in Finnish and Swedish it joins an ending to a word ("EU:n").
-_JOINED_CLAUSE_MARKS = frozenset(",;\u060c\u061b")
-# A mark that ends a word when it stands glued between two letters, as in "either/or".
-# Not ":", which joins an ending to a word in Finnish and Swedish ("EU:n") and
-# stands for a visarga in Bengali.
-_WORD_BREAK_MARKS = frozenset('/()[]\u2026"\u201c\u201d\u201e\u00ab\u00bb')
-_JOINERS = "\u200c\u200d"
-_JOINED_CLAUSE_MARK = re.compile("[,;\u060c\u061b]")
-# The Unicode hyphens. Between two letters each one is read as "-".
-_HYPHENS = frozenset("-\u058a\u05be\u2010\u2011\ufe63\uff0d")
-# The dashes. Between two words, as in "Lisboa–Porto", a dash separates them.
-_DASHES = frozenset("\u2012\u2013\u2014\u2015\u2e3a\u2e3b\ufe31\ufe32\ufe58")
-# Every hyphen and dash. A run of two or more between words is one dash.
-_DASH_RUN = _HYPHENS | _DASHES
-# A clause ends at punctuation followed by whitespace, as in espeak-ng, so the
-# "," in "10,4" or the ":" in "16:30" never splits. A lone "." is left to the
-# sentence tokenizer, which knows abbreviations. An ellipsis or "|" ends a
-# clause with no symbol. A match starts only where a run of marks starts and
-# must reach whitespace, so the split takes linear time. Group 1 is the break:
-# the first clause-ending mark of the run through the end of the run.
-_CLAUSE_BREAK = re.compile(
-    r"(?<![^\w\s])(?=[^\w\s]*+\s)[^\w\s]*?((?:\.\.|\u2026|[,:;!?|\u060c\u061b\u061f])[^\w\s]*+)")
-# Starts only where a run of marks starts, so a long run is read once. Up to three closing quotes or brackets can
-# follow with a space before each, as French writes them: "« Il est là. »".
-_TRAILING_PUNCTUATION = re.compile(r"(?<![^\w\s])[^\w\s]++(?:\s++[\u00bb\u203a\u201d\u2019)\]]++){0,3}+\s*+$")
-# A run of letters and digits, which ``remove_punctuation`` keeps, or one other character.
-_WORD_OR_MARK = re.compile(r"(?P<word>[^\W_]+)|(?P<mark>[\W_])", re.DOTALL)
-# One or more blank lines: a paragraph break.
-_PARAGRAPH_BREAK = re.compile(r"(\n(?:[^\S\n]*\n)+)")
 _LANG_FLAGS = re.compile(r"\([^)]+\)")
-_WHITESPACE = re.compile(r"\s")
-# The text before the first letter or digit: whitespace and marks.
-_WORDLESS_START = re.compile(r"[\W_]*")
 # Primary language tags whose question mark is ";".
 _GREEK_TAGS = frozenset({"el", "ell", "gre"})
 # The stress mark that the diacritize stage writes after a stressed vowel.
@@ -87,241 +80,6 @@ STRESS_MARK = "\u0301"
 # The methods through which text reaches a backend.
 _TEXT_METHODS = ("phonemize_string", "phonemize_to_list", "phonemize", "phonemize_lazy",
                  "phonemize_segments")
-
-
-def join_sentences(sentences: Iterable[List[str]], keep_punctuation: bool = True) -> List[str]:
-    """Per-sentence phonemes joined into one flat training stream, as Piper flattens them.
-
-    A sentence that ends in a clause symbol (with *keep_punctuation*) or in a
-    space joins the next one directly; any other sentence takes one space
-    before the next. No sentence starts with a space. This function does not
-    see the text, so it adds the space even where the text writes none, as
-    after Chinese ``。``; :meth:`BasePhonemizer.phonemize_to_list` reads the
-    text and does not. A phoneme written with a clause symbol's character,
-    such as ``":"`` for vowel length, counts as that symbol here.
-    """
-    return _join((sentence, keep_punctuation and bool(sentence)
-                  and sentence[-1] in _CLAUSE_TOKENS, True) for sentence in sentences)
-
-
-def _join(sentences: Iterable[Tuple[List[str], bool, bool]]) -> List[str]:
-    """``(phonemes, ends_in_token, spaced)`` sentences joined by the rule of :func:`join_sentences`.
-
-    *spaced* tells whether the text writes whitespace before the sentence; without it no space is added.
-    """
-    phonemes: List[str] = []
-    joins = True
-    for sentence, ends_in_token, spaced in sentences:
-        if not sentence:
-            continue
-        if spaced and not joins:
-            phonemes.append(" ")
-        phonemes.extend(sentence)
-        joins = ends_in_token or sentence[-1] == " "
-    return phonemes
-
-
-def _clause_breaks_as_spaces(phonemes: str) -> str:
-    """*phonemes* with each line break between clauses, as espeak-ng prints them, read as one space."""
-    if "\n" not in phonemes:
-        return phonemes
-    return " ".join(line.strip() for line in phonemes.split("\n") if line.strip())
-
-
-def _between_letters(text: str, index: int, is_letter: Callable[[str], bool] = str.isalpha) -> bool:
-    """Whether the character at *index* of *text* stands between two letters.
-
-    The letter before it may carry combining marks, such as a stress mark
-    (U+0301), and a joiner or non-joiner (U+200C, U+200D) as in a Malayalam
-    chillu or a Persian prefix. *is_letter* tells what counts as a letter:
-    ``str.isalnum`` counts a digit too.
-    """
-    if not 0 < index < len(text) - 1 or not is_letter(text[index + 1]):
-        return False
-    return is_letter(text[_base_before(text, index)])
-
-
-def _base_before(text: str, index: int) -> int:
-    """The index of the character before *index*, past any combining marks and joiners."""
-    letter = index - 1
-    while letter > 0 and (text[letter] in _JOINERS or unicodedata.category(text[letter]).startswith("M")):
-        letter -= 1
-    return letter
-
-
-def clause_breaks(sentence: str) -> List[Tuple[int, int]]:
-    """The ``(start, end)`` spans of the clause breaks in *sentence*, in order.
-
-    A break is a :data:`_CLAUSE_BREAK` match, or one of :data:`_JOINED_CLAUSE_MARKS`
-    between two letters by the test of :func:`_between_letters`, as in "yes,no".
-    """
-    spans = [match.span(1) for match in _CLAUSE_BREAK.finditer(sentence)]
-    joined = [(match.start(), match.end()) for match in _JOINED_CLAUSE_MARK.finditer(sentence)
-              if _between_letters(sentence, match.start())]
-    return sorted(spans + joined) if joined else spans
-
-
-def _clause_mark(punctuation: str) -> Optional[str]:
-    """The symbol a run of clause-final punctuation is kept as, if any."""
-    if ".." in punctuation or "\u2026" in punctuation:
-        return None
-    for char in punctuation:
-        if char in CLAUSE_PUNCTUATION:
-            return CLAUSE_PUNCTUATION[char]
-    return None
-
-
-def split_clauses(sentence: str) -> List[Tuple[str, Optional[str]]]:
-    """Split one sentence into ``(clause, mark)`` pairs.
-
-    ``mark`` is the symbol from :data:`CLAUSE_PUNCTUATION` that ends the
-    clause, or ``None`` when the clause ends without one (no punctuation, an
-    ellipsis, ``|``). The clause text still carries its own punctuation.
-    """
-    clauses: List[Tuple[str, Optional[str]]] = []
-    start = 0
-    for begin, end in clause_breaks(sentence):
-        clauses.append((sentence[start:begin], _clause_mark(sentence[begin:end])))
-        start = end
-    tail = sentence[start:]
-    trailing = _TRAILING_PUNCTUATION.search(tail)
-    clauses.append((tail, _clause_mark(trailing.group()) if trailing else None))
-    return clauses
-
-
-class FrontendError(ValueError):
-    """Text could not become phonemes."""
-
-
-class UnsupportedLanguageError(FrontendError):
-    """A backend has no support for the language it was given."""
-
-
-class StageError(FrontendError):
-    """A text stage failed in strict mode."""
-
-
-class UnreadTextError(FrontendError):
-    """Text reached no phoneme in strict mode.
-
-    ``unread`` holds the pieces of text that gave no phonemes.
-    """
-
-    def __init__(self, message: str, unread: Tuple[str, ...] = ()):
-        super().__init__(message)
-        self.unread = tuple(unread)
-
-
-class ModelUnavailableError(FrontendError):
-    """A model is not cached and cannot be fetched offline."""
-
-
-@dataclasses.dataclass(frozen=True)
-class PhonemizerIdentity:
-    """What produced a phoneme sequence, for a voice to record and compare."""
-
-    backend: str
-    """The registry name, ``"tugaphone"``."""
-    distribution: str
-    """The distribution that holds the engine, ``"tugaphone"``."""
-    version: str
-    """The engine's version. For espeak-ng, the version of the binary."""
-    lang: str
-    """The resolved lect, ``"pt-PT-x-porto"``."""
-    revision: Optional[str] = None
-    """The distributions that give the phonemes, each with its installed
-    version: ``scriptconv==X;<engine>==Y;<data>==Z``. A backend lists scriptconv
-    first, then the sister package that holds it (scriptconv-copyleft or
-    scriptconv-nonfree), then the engine, then the data distributions that
-    change its output. With ``frontend`` set, the string ends with
-    one ``;<name>==V`` for each name in ``text2spoken.distributions(lang)``
-    (``text2spoken`` first), when text2spoken normalises the text. It is ``None`` for
-    a frontend whose stages scriptconv cannot vouch for: another normaliser, a
-    casing, or a diacritizer of an unknown distribution or model."""
-    frontend: Optional[int] = None
-    """The version of the stage order of :class:`~scriptconv.frontend.TextFrontend`.
-    ``None`` for a backend called directly."""
-
-    def differs_from(self, other: "PhonemizerIdentity") -> Tuple[str, ...]:
-        """Names of the fields that differ from *other*, ``revision`` first.
-
-        ``revision`` outranks ``version``: when both sides hold the same
-        revision, the spec that gives the phonemes did not change, so a
-        ``version`` difference is not reported.
-        """
-        same_spec = self.revision is not None and self.revision == other.revision
-        names = [field.name for field in dataclasses.fields(self)
-                 if getattr(self, field.name) != getattr(other, field.name)
-                 and not (same_spec and field.name == "version")]
-        return tuple(sorted(names, key=lambda name: name != "revision"))
-
-
-@dataclasses.dataclass(frozen=True)
-class UnreadRun:
-    """A stretch of ``Segment.text`` that no stage read: ``text == segment.text[start:end]``."""
-
-    text: str
-    start: int
-    end: int
-    reason: str
-    """``"normalizer"`` for a stretch that the spoken-form normaliser leaves as written, ``"backend"`` for one
-    that the backend drops."""
-
-
-def letter_runs_outside(text: str, scripts: Container[str], reason: str = "backend") -> List[UnreadRun]:
-    """The maximal runs of letters of *text* whose script is not in *scripts*, with their combining marks."""
-    runs: List[UnreadRun] = []
-    start = None
-    for index, char in enumerate(text):
-        if char.isalpha() and char_script(char) not in scripts:
-            start = index if start is None else start
-        elif start is not None and unicodedata.category(char)[0] != "M":
-            runs.append(UnreadRun(text[start:index], start, index, reason))
-            start = None
-    if start is not None:
-        runs.append(UnreadRun(text[start:], start, len(text), reason))
-    return runs
-
-
-@dataclasses.dataclass(frozen=True)
-class Segment:
-    """One sentence or clause of a text that a backend reads whole.
-
-    :meth:`BasePhonemizer.phonemize_segments` yields these in reading order.
-    """
-
-    phonemes: Tuple[str, ...]
-    """The output symbols, as :meth:`BasePhonemizer.phonemize_lazy` yields them."""
-    mark: Optional[str] = None
-    """The clause symbol that ends the segment, a value of
-    :data:`CLAUSE_PUNCTUATION`, or ``None``. The frontend appends it when it
-    keeps punctuation, except to a bounded segment, which holds its marks
-    among its own symbols."""
-    ends_sentence: bool = True
-    """Whether the segment ends a sentence."""
-    streams: Mapping[str, Tuple] = dataclasses.field(default_factory=dict)
-    """Side streams of the backend, such as stress, each in step with :attr:`phonemes`."""
-    ends_paragraph: bool = False
-    """Whether a blank line follows the segment. Only a segment that ends a sentence ends a paragraph."""
-    bounded: bool = False
-    """Whether :attr:`phonemes` starts with the backend's start symbol and ends
-    with its end symbol, as ``<bos>`` and ``<eos>``. Where the frontend joins
-    two bounded segments, the inner end and start symbols go with their stream
-    values, and a segment with no mark takes :meth:`~BasePhonemizer.word_break`."""
-    text: Optional[str] = None
-    """The text the backend read for the segment, after the frontend's text
-    stages and without an appended clause mark; ``None`` when the backend cannot say."""
-    unread: Tuple[UnreadRun, ...] = ()
-    """The runs of :attr:`text` that reach the listener as nothing or as raw characters, in text order.
-    When :attr:`text` is ``None``, as for a backend that reads whole text, ``start`` and ``end`` index the
-    staged text of the cut that the run came from, and only ``text`` identifies it."""
-
-
-class MissingLanguageError(ValueError):
-    """No language reached :meth:`BasePhonemizer.match_lang`: the target was ``None``, ``""`` or ``"und"``.
-
-    This is a defect of the caller, not a language the backend lacks.
-    """
 
 
 def _primary_subtag(lang: str) -> str:
@@ -337,25 +95,6 @@ def _check_alphabet(phonemizer, alphabet: Alphabet,
             f"{type(phonemizer).__name__} cannot emit "
             f"{Alphabet(alphabet).value!r}; supported alphabets are "
             f"{[Alphabet(a).value for a in supported]}")
-
-
-def require_engine(module: str, label: str, extra: str, package: Optional[str] = None):
-    """The imported *module* of an optional engine.
-
-    Raises:
-        ImportError: If it is missing; the message names *package*, the
-            top-level package of *module* by default, for the *label*
-            phonemizer, and the *extra* that installs it.
-    """
-    try:
-        return importlib.import_module(module)
-    except ImportError as e:
-        package = package or module.split(".")[0]
-        raise ImportError(
-            f"{package} is required for the {label} phonemizer. "
-            f"Install it with 'pip install {package}' "
-            f"(or 'pip install scriptconv[{extra}]')."
-        ) from e
 
 
 # The packages that hold the wrappers under a copyleft or a non-commercial
@@ -962,92 +701,8 @@ class BasePhonemizer(metaclass=abc.ABCMeta):
         return results
 
 
-@functools.lru_cache(maxsize=64)
-def _chunk_splitter(delimiters: Tuple[str, ...]) -> "re.Pattern[str]":
-    # ":" and ";" cut only before whitespace, so "16:30", "EU:n" and the Bengali
-    # "নি:সন্দেহে" stay whole; a ";" between two letters cuts in chunk_text
-    alternatives = []
-    for delimiter in delimiters:
-        escaped = re.escape(delimiter)
-        alternatives.append(f"{escaped}(?=\\s|$)" if delimiter in (":", ";")
-                            else f"(?:(?<!\\d){escaped}|{escaped}(?!\\d))")
-    return re.compile(f"({'|'.join(alternatives)})")
-
-
-class GraphemePhonemizer(BasePhonemizer):
-    """The text itself as the phonemes, after the character rules below.
-
-    A hyphen between two letters stays, as in ``motse-moholo``; any other
-    hyphen becomes a space. ``stress_notation`` writes the stress mark of a
-    :data:`scriptconv.diacritics.STRESS_LANGS` language: ``"acute"`` keeps
-    U+0301, ``"plus"`` writes ``+`` before the stressed vowel (``прив+ет``),
-    and ``"none"`` removes it. In any other language an acute is spelling and stays.
-    """
-    STRESS_NOTATIONS = ("acute", "plus", "none")
-    whitespace_re = re.compile(r"\s+")
-
-    lowercase: bool = True
-    """Lowercase the text before the character rules."""
-    in_word_chars: str = "-"
-    """Characters that stay as written between two letters. Elsewhere
-    :attr:`replace_chars` applies to them."""
-    replace_chars: Mapping[str, str] = MappingProxyType({";": ",", "-": " ", ":": ","})
-    """Each character and the text that replaces it."""
-    drop_chars: str = '<>()[]"'
-    """Characters removed after :attr:`replace_chars`."""
-    _RULES = ("lowercase", "in_word_chars", "replace_chars", "drop_chars", "whitespace_re")
-
-    def __init__(self, alphabet: Alphabet = Alphabet.UNICODE,
-                 normalizer: Optional[Callable[[str, str], str]] = None,
-                 stress_notation: str = "acute", *,
-                 lowercase: Optional[bool] = None,
-                 in_word_chars: Optional[str] = None,
-                 replace_chars: Optional[Mapping[str, str]] = None,
-                 drop_chars: Optional[str] = None):
-        """Each character rule that is not None replaces the class default for this instance, as in
-        ``GraphemePhonemizer(in_word_chars="")``, which turns every hyphen into a space."""
-        if stress_notation not in self.STRESS_NOTATIONS:
-            raise ValueError(f"stress_notation must be one of {self.STRESS_NOTATIONS}, "
-                             f"not {stress_notation!r}")
-        super().__init__(alphabet, normalizer)
-        self.stress_notation = stress_notation
-        rules = {"lowercase": lowercase, "in_word_chars": in_word_chars,
-                 "replace_chars": None if replace_chars is None else dict(replace_chars),
-                 "drop_chars": drop_chars}
-        for name, value in rules.items():
-            if value is not None:
-                setattr(self, name, value)
-
-    def reads_stress_mark(self, lang: str) -> bool:
-        """The output writes the mark, in every language, unless the notation is ``"none"``."""
-        return self.stress_notation != "none"
-
-    def phonemize_string(self, text: str, lang: str) -> str:
-        """*text* after the character rules; *lang* matters only for the ``"plus"`` stress notation."""
-        if self.lowercase:
-            text = text.lower()
-        text = "".join(char if char in self.in_word_chars and _between_letters(text, i)
-                       else self.replace_chars.get(char, char)
-                       for i, char in enumerate(text))
-        text = text.translate(dict.fromkeys(map(ord, self.drop_chars)))
-        text = self.whitespace_re.sub(" ", text).strip()
-        if self.stress_notation == "plus":
-            from scriptconv.diacritics import replace_stress_mark
-            text = replace_stress_mark(text, lang, before="+")
-        return text
-
-
-class UnicodeCodepointPhonemizer(BasePhonemizer):
-    """The codepoints of the text in a Unicode normal form; NFD splits accents into their own codepoints."""
-
-    def __init__(self, form: Literal["NFC", "NFD", "NFKC", "NFKD"] = "NFD"):
-        self.form = form
-        super().__init__(Alphabet.UNICODE)
-
-    def reads_stress_mark(self, lang: str) -> bool:
-        """The output is the text's codepoints, so the mark is one of them in every language."""
-        return True
-
-    def phonemize_string(self, text: str, lang: str) -> str:
-        """*text* in the normal form :attr:`form`; *lang* is ignored."""
-        return unicodedata.normalize(self.form, text)
+# builtin subclasses BasePhonemizer, so this import stands below the class
+from scriptconv.phonemizers.builtin import (  # noqa: E402
+    GraphemePhonemizer as GraphemePhonemizer,
+    UnicodeCodepointPhonemizer as UnicodeCodepointPhonemizer,
+)

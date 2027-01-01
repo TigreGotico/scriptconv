@@ -11,6 +11,7 @@ from differential.stubs import (
     ConstantStub,
     DeclaredStub,
     EmptyStub,
+    FarDeclaredStub,
     HookStub,
     LoggedWholeStub,
     MixedStub,
@@ -22,6 +23,7 @@ from differential.stubs import (
     SplitStub,
     StressStub,
     TrailingStub,
+    UnderscoreStub,
     UnreadBoundedStub,
     UnreadStub,
     WholeStub,
@@ -33,9 +35,14 @@ from scriptconv.graph import DEFAULT_GRAPH
 from scriptconv.phonemizers import Alphabet, Phonemizer, Segment, UnreadRun
 from scriptconv.phonemizers.base import (
     BasePhonemizer,
+    FrontendError,
     GraphemePhonemizer,
+    MissingLanguageError,
+    ModelUnavailableError,
     PhonemizerIdentity,
+    StageError,
     UnreadTextError,
+    UnsupportedLanguageError,
     clause_breaks,
     join_sentences,
     letter_runs_outside,
@@ -319,5 +326,54 @@ def _rare_paths():
         call(lambda: dataclasses.asdict(notation.NotationInfo(notation.Notation.ARPA, True, False, False, "r")))]
 
 
-API_PROBES = (_empty_diacritizer, _dataclasses, _rare_paths, _stand_in_arguments, _factory, _blocks, _frontend_edges, _chunk_text, _base_edges,
+def _error_contracts():
+    """What a caller can catch, and what an error and a class rule hold beside the message."""
+    errors = (FrontendError, UnsupportedLanguageError, StageError, UnreadTextError, ModelUnavailableError,
+              MissingLanguageError)
+    yield "error bases", {error.__name__: [base.__name__ for base in error.__mro__[1:]] for error in errors}
+    causes = []
+    for module in ("differential_absent", "differential_absent.sub"):
+        try:
+            require_engine(module, "Label", "extra")
+        except ImportError as e:
+            causes.append([str(e), type(e.__cause__).__name__])
+    yield "engine causes", causes
+    yield "error values", [type(UnreadTextError("message", ["a"]).unread).__name__,
+                           type(GraphemePhonemizer.replace_chars).__name__]
+    yield "joiner breaks", [call(split_clauses, text) for text in ("ab\u200c,cd", "ab\u200d;cd")]
+
+
+def _grapheme_list(text, lang, keep):
+    backend = GraphemePhonemizer()
+    backend.keep_punctuation = keep
+    return "".join(backend.phonemize_to_list(text, lang))
+
+
+def _mark_edges():
+    """One input for each mark, table entry and bound that the texts of the other probes do not reach."""
+    # a relative and an empty module name fail the import with an error that is no ImportError
+    yield "engine other errors", [call(require_engine, name, "Label", "extra") for name in (".relative", "")]
+    yield "differs without revision", call(PhonemizerIdentity("b", "d", "1", "en").differs_from,
+                                           PhonemizerIdentity("b", "d", "2", "en"))
+    yield "letter runs digits", call(letter_runs_outside, "ab 12 cd", ("Latn",))
+    yield "colon pause", call(_grapheme_list, "one:", "en-US", True)
+    yield "rare marks", [call(BasePhonemizer.remove_punctuation, text) for text in (
+        "ab\u061bcd", "a\uff0db", "a\u2e3bb", "a\u201eb", "\u0301-b")]
+    yield "closing quotes", call(split_clauses, "a. \u00bb \u00bb \u00bb")
+    yield "underscore start", call(UnderscoreStub().phonemize_to_list, "one._ two", "en-US")
+
+    def kept_mapping():
+        mapping = {";": ","}
+        backend = GraphemePhonemizer(replace_chars=mapping)
+        mapping[";"] = "X"
+        return backend.phonemize_string("a;b", "en-US")
+
+    yield "replace_chars copy", call(kept_mapping)
+    yield "gre question mark", [call(_grapheme_list, "\u03c4\u03b9;\u03bd\u03b1\u03b9", "gre", keep)
+                                for keep in (False, True)] + [
+        call(GraphemePhonemizer().phonemize, "\u03c4\u03b9; \u03bd\u03b1\u03b9", "gre")]
+    yield "declared at distance 10", call(FarDeclaredStub().reads_clause_mark, "arz")
+
+
+API_PROBES = (_mark_edges, _error_contracts, _empty_diacritizer, _dataclasses, _rare_paths, _stand_in_arguments, _factory, _blocks, _frontend_edges, _chunk_text, _base_edges,
               _notation_edges, _convention_edges)
