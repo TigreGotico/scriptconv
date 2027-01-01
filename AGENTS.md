@@ -33,7 +33,8 @@ their own with this layout. A new copied engine has this layout, and a unit
 that moves out of those two folders takes it:
 
 - The engine is a package `scriptconv/phonemizers/<engine>/`.
-- The wrapper is the public module of that package.
+- The wrapper is `__init__.py` of that package, so each class keeps the path
+  `scriptconv.phonemizers.<engine>.<Class>`.
 - The copied files are under the package. Do not edit them.
 - `UPSTREAM.md` in the package states the project, the URL, the commit, the
   licence and each local change.
