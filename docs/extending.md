@@ -137,12 +137,22 @@ Add a corpus line at the end of the file, because a record is keyed by its line
 number.
 
 `tests/differential/symbols.json` holds the keys of the notation tables and of
-the script labels. The records do not depend on where a table lives. When a
-table gains an entry, write the file again:
+the script labels, and `tests/test_differential.py` fails when it does not
+agree with the tree. Write it again, and then record the golden again:
 
 ```bash
 python scripts/differential symbols --out tests/differential/symbols.json
 ```
+
+The command sees each module-level mapping, set, list and tuple of
+`notation.py`, and `_LABEL_MAP` of `scripts.py`. A collection that is no table
+of symbols has its reason in `_NOT_TABLES` of `symbols.py`. The command does not
+see a table inside a function or a class, a table written as a string or a
+regular expression, or a table of another module.
+
+A pull request that moves a table keeps the keys of `symbols.json` equal. It
+changes only the place in `scripts/differential/symbols.py` that the command
+reads the table from.
 
 ---
 [← Prev](sentence-gate.md) · [Home](index.md) · [Next →](cli.md)

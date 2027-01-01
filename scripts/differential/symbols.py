@@ -2,8 +2,14 @@
 
 The keys come from ``tests/differential/symbols.json``, which :func:`tables` writes from the
 modules, so the records do not depend on where a table lives.
+
+:func:`tables` sees each module-level mapping, set, list and tuple of :mod:`scriptconv.notation`, of any
+name, and ``_LABEL_MAP`` of :mod:`scriptconv.scripts`. It stops at one that has no converter here and no
+reason in ``_NOT_TABLES``. It does not see a table inside a function or a class, a table written as a
+string or a regular expression, or a table of another module.
 """
 import json
+from collections.abc import Mapping, Set
 
 from scriptconv import notation, scripts
 
@@ -31,23 +37,35 @@ _CONVERTER_OF = {
     "_DESCENDERS": "voiceless_ring", "_WHITE_SPACE": "white_space",
     "_LABEL_MAP": "normalize_script_tag",
 }
-# upper-case collections of notation that hold no symbols
-_NOT_TABLES = {"_ERROR_POLICIES", "_NOTATION_VALUES"}
-
-
-def _is_table(value):
-    entries = value.values() if isinstance(value, dict) else value
-    return isinstance(value, (dict, set, frozenset, tuple)) and all(isinstance(x, str) for x in entries)
+_SORTED_KEYS = "the keys of a table, sorted for its regular expression"
+# collections of notation that are no table of symbols, each with the reason
+_NOT_TABLES = {
+    "NOTATION_INFO": "one description per notation, recorded whole in the tables record",
+    "_TO_IPA": "the converter functions", "_FROM_IPA": "the converter functions",
+    "_DIRECT_PAIRS": "the converter functions",
+    "_ERROR_POLICIES": "the values of the errors argument",
+    "_NOTATION_VALUES": "the values of the Notation enum",
+    "_BELOW": "two Unicode combining class numbers",
+    "_DIPHTHONG_ROWS": "built from _ARPA_BASE, which is a table",
+    "_KIRSHENBAUM_IPA1": "the code points that build _KIRSHENBAUM_TO_IPA, which is a table",
+    "_CV_KEYS_SORTED": _SORTED_KEYS, "_IPA_ARPA_KEYS_SORTED": _SORTED_KEYS,
+    "_IPA_CV_KEYS_SORTED": _SORTED_KEYS, "_IPA_FOR_LX_SORTED": _SORTED_KEYS,
+    "_IPA_KEYS_SORTED": _SORTED_KEYS, "_IPA_RFE_KEYS_SORTED": _SORTED_KEYS,
+    "_RFE_KEYS_SORTED": _SORTED_KEYS, "_XS_KEYS_SORTED": _SORTED_KEYS,
+}
 
 
 def tables():
-    """``{table: sorted keys}`` of every table of the modules; stops at a table with no converter."""
+    """``{table: sorted keys}`` of every table; stops at a collection that is not accounted for."""
     found = {name: value for name, value in vars(notation).items()
-             if name.startswith("_") and name.isupper() and name not in _NOT_TABLES and _is_table(value)}
+             if not name.startswith("__") and name not in _NOT_TABLES
+             and isinstance(value, (Mapping, Set, list, tuple))}
+    # a table that lives elsewhere goes under the same key here
     found["_LABEL_MAP"] = scripts._LABEL_MAP
     unknown = sorted(found.keys() - _CONVERTER_OF.keys())
     if unknown:
-        raise SystemExit(f"differential: no converter is set for {unknown} in symbols.py")
+        raise SystemExit(f"differential: no converter is set for {unknown}. Add one to _CONVERTER_OF in "
+                         "scripts/differential/symbols.py, or give the reason in _NOT_TABLES.")
     return {name: sorted(chr(key) if isinstance(key, int) else key for key in value)
             for name, value in found.items()}
 
