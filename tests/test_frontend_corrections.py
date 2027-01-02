@@ -118,6 +118,15 @@ def test_a_failed_correction_follows_the_failure_policy(name):
         frontend(corrections, strict=True).phonemize("Hi there")
 
 
+@pytest.mark.parametrize("result", [None, 3, ["H", "i"]], ids=["None", "an int", "a list"])
+@pytest.mark.parametrize("name", ["respell", "correct"])
+def test_a_correction_whose_result_is_no_text_follows_the_failure_policy(name, result):
+    corrections = Corrections(**{name: lambda *_: result})
+    assert flat(frontend(corrections), "Hi there") == "Hi there"
+    with pytest.raises(StageError, match=f"{name} failed"):
+        frontend(corrections, strict=True).phonemize("Hi there")
+
+
 @pytest.mark.parametrize("backend, reason", [
     (WholeText, "WholeText reads whole text"),
     (Hooked, "Hooked runs text stages inside its engine"),
