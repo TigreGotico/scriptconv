@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a261](https://github.com/TigreGotico/scriptconv/tree/0.0.4a261) (2027-01-02)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a260...0.0.4a261)
+
+**Merged pull requests:**
+
+- test: drop the call of a deprecated orthography2ipa function [\#675](https://github.com/TigreGotico/scriptconv/pull/675) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a260](https://github.com/TigreGotico/scriptconv/tree/0.0.4a260) (2027-01-02)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a259...0.0.4a260)
@@ -387,10 +395,6 @@
 ## [0.0.4a211](https://github.com/TigreGotico/scriptconv/tree/0.0.4a211) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a210...0.0.4a211)
-
-**Merged pull requests:**
-
-- feat: a version for each Phonemizer value, and tests for the consumer surface and the revision promise [\#551](https://github.com/TigreGotico/scriptconv/pull/551) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a210](https://github.com/TigreGotico/scriptconv/tree/0.0.4a210) (2026-12-05)
 
