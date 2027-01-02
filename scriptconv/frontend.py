@@ -3,7 +3,8 @@
 :class:`TextFrontend` takes text to phonemes. Every path runs the same order:
 
 1. Split out inline ``[[phonemes]]`` blocks. No stage reads the text inside a
-   block, and its symbols reach the output as written. A text can also be a
+   block, and its symbols reach the output as written. A block reads as one
+   word, and the closing marks after it are its marks. A text can also be a
    sequence of text and :class:`Phonemes`.
 2. Run the normalisation hook on the whole text, if the caller set one.
    Every stage reads its text without the whitespace at its edges, and that
@@ -522,9 +523,9 @@ class TextFrontend:
         its sentence takes a space after it. A paragraph break also ends a
         sentence.
 
-        A block's symbols join the chunk before the block, and the text after
-        it starts a new sentence. The symbols of a closing mark right after a
-        block go with the block's chunk (:meth:`_add_block`). A block before the first text is a chunk of its
+        A block's symbols join the chunk before the block, and the backend reads
+        the text after it by itself. The marks after a block go with the block's
+        chunk (:meth:`_add_block`). A block before the first text is a chunk of its
         own at ``sentence`` and ``clause`` size, and starts the next chunk at
         ``paragraph`` and ``none`` size. A chunk of bounded segments has one
         start and one end symbol. A chunk that gives no phonemes is not
