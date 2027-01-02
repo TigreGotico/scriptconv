@@ -14,7 +14,10 @@ class Phonemes:
     text: Optional[str] = dataclasses.field(default=None, compare=False)
 
     def __post_init__(self):
-        object.__setattr__(self, "symbols", tuple(filter(None, self.symbols)))
+        symbols = tuple(s for s in self.symbols if s != "")
+        if None in symbols:
+            raise TypeError("a phoneme symbol is None")
+        object.__setattr__(self, "symbols", symbols)
 
 
 Part = Union[str, Phonemes]

@@ -19,6 +19,8 @@ CLAUSE_PUNCTUATION = {".": ".", "?": "?", "!": "!", ",": ",", ":": ":", ";": ";"
                       "\u060c": ",", "\u061b": ";", "\u061f": "?"}
 _PAUSE_PUNCTUATION = {",", ":", ";"}
 _CLAUSE_TOKENS = frozenset(CLAUSE_PUNCTUATION.values())
+# Symbols that a normaliser reads as a word, so no mark of the word before them.
+_SYMBOL_WORDS = frozenset("%‰&§@#*/\\¶")
 # A mark read as "!" or "?" between two letters is no clause break, but it separates two words.
 _SEPARATING_MARKS = frozenset(mark for mark, symbol in CLAUSE_PUNCTUATION.items()
                               if symbol in ("!", "?"))
@@ -37,6 +39,15 @@ _HYPHENS = frozenset("-\u058a\u05be\u2010\u2011\ufe63\uff0d")
 _DASHES = frozenset("\u2012\u2013\u2014\u2015\u2e3a\u2e3b\ufe31\ufe32\ufe58")
 # Every hyphen and dash. A run of two or more between words is one dash.
 _DASH_RUN = _HYPHENS | _DASHES
+# What ends the word before an inline phoneme part, besides whitespace.
+_ENDS_WORD = _WORD_BREAK_MARKS | _DASH_RUN | _SEPARATING_MARKS | _JOINED_CLAUSE_MARKS
+
+
+def _is_closing_mark(char: str) -> bool:
+    """Whether *char* closes a word: ``|`` or category Po, Pe or Pf, but no symbol word."""
+    return char == "|" or char not in _SYMBOL_WORDS and unicodedata.category(char) in ("Po", "Pe", "Pf")
+
+
 # A clause ends at punctuation followed by whitespace, as in espeak-ng, so the
 # "," in "10,4" or the ":" in "16:30" never splits. A lone "." is left to the
 # sentence tokenizer, which knows abbreviations. An ellipsis or "|" ends a

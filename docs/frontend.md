@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: every option of TextFrontend: the stage order, whole-text backends, chunk sizes, inline blocks, configuration, stages, methods, failures and the identity
-source: scriptconv/frontend.py, scriptconv/corrections.py, scriptconv/phonemizers/segments.py (Segment, UnreadRun), marks.py (join_sentences), errors.py (the error classes), identity.py (PhonemizerIdentity)
+source: scriptconv/frontend.py, scriptconv/parts.py (Phonemes, parts_of), scriptconv/corrections.py, scriptconv/phonemizers/segments.py (Segment, UnreadRun), marks.py (join_sentences), errors.py (the error classes), identity.py (PhonemizerIdentity)
 generated: no
 verify: python scripts/check_doc_page.py docs/frontend.md
 see: docs/stack.md, docs/phonemizers.md, docs/ovos.md
@@ -226,75 +226,96 @@ its own `<bos>` and `<eos>` and a `language_ids` stream. So each chunk has one
 the inner pair goes with its language ids, and a space with the language id
 of a space comes between them, as Shami reads the two sentences in one call.
 
-An inline block in a chunk of bounded segments goes inside the chunk's start
-and end symbols. The backend writes the marks of such a chunk, so the
-frontend reads no mark around the block. Its word break, such as dizione's
-`<sp>` in token mode, comes before the block where the text has whitespace
-and the chunk does not end in a mark, and after the block where the text has
-whitespace or a mark. A word break never comes right before the end symbol:
-the text after a block starts a new sentence, so a sentence chunk that ends in
-a block ends in the block's symbols. A closing mark after a block, right
-after it or after whitespace, closes the block's sentence, so the symbol that
-the backend writes for it goes with the block, in place of the word break,
-and the next chunk starts with a word. A block before the first text takes
-the start and end symbols of the text after it. A text that holds only blocks
-gives no start and end symbols, because the backend reads no text.
+### Inline blocks
+
+A block reads as one word, also for the sentence tokenizer. The closing marks
+after it are the marks of that word.
+
+```python
+from scriptconv.frontend import FrontendConfig, Stages, TextFrontend
+from scriptconv.phonemizers import Phonemizer
+
+inline = TextFrontend(FrontendConfig("en", Phonemizer.GRAPHEMES, keep_punctuation=True))
+
+
+def read_blocks(text):
+    return "".join(inline.phonemize_flat(text))
+```
+
+The text before a block that follows its last letter or digit gives the word
+break. Whitespace in it is a word break, and so is a mark that ends a word, such
+as a hyphen. Where a sentence ends before the block, the two join as two
+sentences. Where it does not, a mark that wrote its clause symbol stays only
+when it is `!`, `?`, `,`, `;` or `:` with whitespace after it. Other marks give
+no symbol there, such as the full stop of `Dr.`:
+
+```python
+read_blocks("well-[[noʊn]] fact.")           # 'well noʊn fact.'
+read_blocks("Sim .[[x]] vem.")               # 'sim x vem.'
+read_blocks("It ended. [[naʊ]] it begins.")  # 'it ended.naʊ it begins.'
+read_blocks("Hi, [[ab]] there.")             # 'hi, ab there.'
+read_blocks("Dr. [[ʒɑːk]] came.")            # 'dr ʒɑːk came.'
+```
 
 A closing mark is `|` or a mark of the Unicode categories that end or close
-(Po, Pe, Pf), such as `.`, `…`, `?`, `)` or `”`. A symbol that the backend's
-mark table shows as a word is not a mark, and the run of marks stops before
-it: dizione's token mode reads `%`, `&`, `@` and `§` as words, while vosk
-writes `%` as a mark. After whitespace, a quote or apostrophe glued to the
-next word opens that word and stays with it, as in `[[ab]] "Go"` or
-`[[ab]] ’tis`.
+(Po, Pe, Pf), such as `.`, `…`, `?`, `)` or `”`. A symbol that a normaliser
+reads as a word is not a closing mark: `%`, `‰`, `&`, `§`, `@`, `#`, `*`, `/`,
+`\` and `¶`. It stays with the text after the block. The block takes one run of
+closing marks:
 
-A second run of marks after whitespace also closes the block's sentence, as
-in `Wait [[ab]]) ; go now.` or `Wait [[ab]]) ;go now.`. It goes with the block
-too: dizione's token mode gives `<bos> w eɪ t <sp> a b ) ; <eos>` and
-`<bos> ɡ oʊ <sp> n aʊ . <eos>`, as it reads `Wait x) ; go now.` with `x`.
-Where a word follows, that run ends before a quote, an apostrophe, `¡`, `¿`
-or an ellipsis, also in a compatibility form such as `＂` or `︙`. dizione
-starts a clause with such a mark after whitespace, so `Wait [[ab]]. " go now.`
-gives `<bos> w eɪ t <sp> a b . <eos>` and `<bos> " ɡ oʊ <sp> n aʊ . <eos>`.
-dizione reads `x. :')) go` with `. )`, so `Wait [[ab]]. :')) go now.` starts
-its next chunk with `)`, the mark after the apostrophe. A run also ends before
-`-` and `^`, so in `Wait [[ab]])-:go now.` the `:` starts the next chunk.
+- A run that touches the block belongs to it.
+- A run after whitespace belongs to it only when whitespace or the end of the
+  text follows the run. So `.5`, `.NET`, `!=`, `:-)` and a quote that opens a
+  word stay with the text after the block.
 
-This has a limit. A backend can keep such a mark with the word before it.
-dizione does so after `)`, after `"` and `…`, and at `sentence` size after
-`,`, `;` and `:`. vosk does so after every mark but `.` and `?`, so also
-after `!`, as in `Жди [[ab]]! " иди сейчас.`. In each of these cases the mark
-still starts the next chunk, because the frontend does not know the
-backend's own cut. Where a block follows the marks and no word comes between
-them, the mark goes with the block before, so that no backend loses it.
+The symbols of the run come from the backend's mark table,
+`mark_symbols(marks)`. With no table, `keep_punctuation` gives the clause
+symbol of the run. A clause symbol that the frontend writes has a word break
+after it when it is `,`, `:` or `;`, or when the sentence goes on:
 
-The backend's mark table, `mark_symbols(marks)`, tells which symbols it writes
-for the marks after a word, such as dizione's `…` for `...`. The frontend
-writes the symbols of the table, and it removes the symbols that the backend
-wrote for the marks at the start of the next chunk. So where the backend reads
-no word after the marks, before the next block or at the end of the text, the
-marks are not lost: `Wait [[ab]].` gives `a b . <eos>` in dizione's token
-mode. A backend with no table gives no mark there. The table also writes a
-quote that opens the next word in place of the word break, as the backend
-does after a word: `Wait [[ab]] "Go."` gives `a b " ɡ oʊ` in dizione's token
-mode.
+```python
+read_blocks("Tu viens [[x]] ?")               # 'tu viens x?'
+read_blocks("He said [[həˈloʊ]]! and left.")  # 'he said həˈloʊ! and left.'
+read_blocks("It costs [[ab]] .5 percent.")    # 'it costs ab 5 percent.'
+```
 
-The backend can read the marks in another way where a word follows them.
-So the frontend asks the table again, for the marks with the text after them
-up to the end of the next word. It writes the mark symbols at the start of
-that read. It removes from the start of the next chunk each symbol that the
-backend writes for one of the marks, also where that read drops the symbol.
-dizione drops `);` at the end of a text as an emoticon, but it reads
-`x.);5 go` with `. ) ;`, so `Wait [[ab]].);5 go.` ends its first chunk in
-`a b . ) ; <eos>`, and the next chunk starts with `f aɪ v`. dizione drops
-`;*` alone, but it reads `x;* go` with `;`, so `Wait [[ab]];* go now.` ends
-its first chunk in `a b ; <eos>`. dizione drops the whole of `:'))` in
-`x:')) go`, so `Wait [[ab]]:')) go now.` gives `a b <eos>` and
-`<bos> ɡ oʊ <sp> n aʊ . <eos>`. dizione reads `x .5`, `x != y` and `x:( go`
-with no mark, because the decimal point, the operator and the emoticon
-belong to the text after them. So `The rate fell by [[ab]] .5 percent.` gives
-`<bos> ð ə <sp> ɹ eɪ t <sp> f ɛ l <sp> b aɪ <sp> a b <eos>` and
-`<bos> p ɔɪ n t <sp> f aɪ v <sp> p ɚ s ɛ n t . <eos>`.
+A run with no symbol, such as a closing quote, is read with the text after the
+block. There the symbols that the backend writes for the run move to the block,
+and the text of the run stays in the block's segment. A stretch of text with no
+word, such as the `/` of `[[wʌn]]/[[tuː]]`, gives no chunk. Its text goes to the
+segment of the block before it.
+
+After a block with no mark symbol, there is a word break in these cases:
+
+- Whitespace with no line break follows the block.
+- A punctuation mark or a symbol that is not a closing mark follows it, such as
+  `(`, `-` or `§`.
+- The block ends in a clause symbol, the piece has no bounds, the frontend keeps
+  punctuation and a word follows.
+
+Where the whitespace holds a line break, the join of the chunks decides, as
+between two pieces of plain text:
+
+```python
+read_blocks("Say [[həˈloʊ]] twice.")                                    # 'say həˈloʊ twice.'
+["".join(c) for c in inline.phonemize("Before [[ab]]\n\nAfter.")]  # ['before ab', 'after.']
+```
+
+A chunk of bounded segments has its start and end symbols, and a block goes
+inside them. Where such a piece ends in a mark before the block, it keeps what
+the backend wrote, and no word break comes between them. The word break after
+the block follows the rule above:
+
+```python
+from scriptconv.phonemizers.dizione import DizionePhonemizer
+
+token_frontend = TextFrontend(FrontendConfig("en-US", keep_punctuation=True), DizionePhonemizer(tokens=True))
+[" ".join(c) for c in token_frontend.phonemize("Wait [[ab]], go.", Stages(chunk="none"))]  # ['<bos> w eɪ t <sp> a b , ɡ oʊ . <eos>']
+```
+
+A block before the first text takes the start and end symbols of the text
+after it. A text that holds only blocks gives no start and end symbols,
+because the backend reads no text.
 
 A backend can still cut inside a chunk that is too long for its own limit.
 
@@ -399,15 +420,11 @@ owns the stage still runs it, because it needs the marks to read the text.
 | `register(graph)` | `None` | Adds a `text -> <alphabet>` edge to a `ConversionGraph` |
 
 A chunk that gives no phonemes is not in the output. A block adds its symbols
-to the sentence before it, and the text after a block starts a new sentence. A
-closing mark after a block, right after it or after whitespace, goes with the
-block, so no chunk starts with a mark that closes a block's sentence. A quote
-that opens the next word, and a symbol that the backend reads as a word, such
-as dizione's `%`, are not such marks. Neither is a quote, an apostrophe,
-`¡`, `¿` or an ellipsis after whitespace that follows the marks, with a word
-after it, nor a mark that comes after such a quote. A block before the first text is a chunk of its own at
-`sentence` and `clause` size, and it starts the chunk after it at `paragraph`
-and `none` size. A space next to a block in the text becomes a space symbol:
+to the sentence before it, and the backend reads the text after a block by
+itself. So a chunk ends after a block and the block's marks, as
+[Inline blocks](#inline-blocks) describes them. A block before the first text is
+a chunk of its own at `sentence` and `clause` size, and it starts the chunk
+after it at `paragraph` and `none` size. A space next to a block in the text becomes a space symbol:
 
 ```python
 frontend = TextFrontend(FrontendConfig("en", Phonemizer.UNICODE))

@@ -112,6 +112,11 @@ def test_an_empty_string_is_no_symbol(frontend):
     assert list(frontend.segments(["ab ", P([""]), " cd. ef"])) == list(frontend.segments("ab  cd. ef"))
 
 
+def test_a_none_symbol_is_an_error():
+    with pytest.raises(TypeError, match="a phoneme symbol is None"):
+        P(["a", None])
+
+
 def test_equal_blocks_of_a_text_are_one_object():
     first, second, other = parts_of("[[ab]] x [[ab]] y [[ ab ]]")[::2]
     assert first is second and other == first and other is not first and other.text == "[[ ab ]]"
