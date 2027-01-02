@@ -298,6 +298,23 @@ belong to the text after them. So `The rate fell by [[ab]] .5 percent.` gives
 
 A backend can still cut inside a chunk that is too long for its own limit.
 
+## Phonemes as data
+
+`Phonemes` holds phoneme symbols that no stage reads. A text is a `str` or a
+sequence of parts, and a part is a `str` or `Phonemes`. `parts_of` reads a
+`str` with `[[...]]` blocks into parts. A `str` part of a sequence has no
+blocks: its brackets are text. `prepare` of a sequence returns a list of parts.
+
+```python
+from scriptconv.frontend import FrontendConfig, Phonemes, TextFrontend, parts_of
+from scriptconv.phonemizers import Phonemizer
+
+codepoints = TextFrontend(FrontendConfig("en", Phonemizer.UNICODE))
+parts_of("ab [[xy]] cd") == ["ab ", Phonemes("xy"), " cd"]  # True
+codepoints.phonemize(["ab ", Phonemes(["oʊ", "k"])])  # [['a', 'b', ' ', 'oʊ', 'k']]
+codepoints.prepare(["ab ", Phonemes("xy")]) == ["ab ", Phonemes("xy")]  # True
+```
+
 ## Configuration
 
 `FrontendConfig` holds what does not change from call to call:
