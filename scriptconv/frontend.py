@@ -108,8 +108,6 @@ WHOLE_TEXT_LIMIT = 1_750
 
 # A lower-case word that stands for a part in the sentence tokenizer. No stage or phonemizer reads it.
 _PART_WORD = "casa"
-# The marks after a part, their symbols and their table streams.
-_MarkRun = Tuple[str, Sequence[str], Optional[Mapping]]
 # A text with none of these has nothing for the normaliser to leave unread.
 _UNREAD_CANDIDATE = re.compile(r"[\d%$€£¥°²³½+=<>@#&/§]")
 # linguatag puts "ar" with any region, and each individual Arabic language in
@@ -782,8 +780,7 @@ class TextFrontend:
             after_block = index > 0
             for piece in reads[index]:
                 if after_block:
-                    # the piece that ends in a block ends a paragraph where a
-                    # paragraph break comes before the next word, and nowhere else
+                    # the piece that ends in a block ends a paragraph only at a blank line before the next word
                     held.ends_paragraph = bool(_PARAGRAPH_BREAK.search(gap + _WORDLESS_START.match(part)[0]))
                     after_block = False
                 text_read = True
@@ -799,15 +796,17 @@ class TextFrontend:
         if held.phonemes:
             yield held
 
-    def _add_block(self, held: _Piece, parts: List[Part], index: int, mark_run: _MarkRun) -> None:
+    def _add_block(self, held: _Piece, parts: List[Part], index: int,
+                   mark_run: Tuple[str, Sequence[str], Optional[Mapping]]) -> None:
         """Append the part at *index* of *parts* to *held* as one word, with *mark_run*, the marks after it."""
         before, block, after = parts[index - 1:index + 2]
         run, symbols, streams = mark_run
         edges = functools.cache(lambda: self._sentence_edges(index > 1, before, after, index + 2 < len(parts)))
         space = list(self._space.phonemes)
-        if held.phonemes:
-            trailing = _TRAILING_PUNCTUATION.search(before.rstrip())
-            mark = _clause_mark(trailing.group()) if trailing else None
+        # a bounded piece that ends in a mark keeps what its backend wrote, and takes no break
+        if held.phonemes and (held.bounds is None or not held.ends_in_token):
+            found = _TRAILING_PUNCTUATION.search(before.rstrip())
+            mark = _clause_mark(found.group()) if found else None
             starts = False
             if held.ends_in_token and held.phonemes[-1] == mark:
                 # a mark before the part stays where a sentence ends there, or where it ends a clause
@@ -819,10 +818,12 @@ class TextFrontend:
             ends_word = before[-1:].isspace() or before[-1:] in _ENDS_WORD
             if ends_word and not starts and held.phonemes and held.phonemes[-len(space):] != space:
                 held.add(space, self._space.streams)
+        # the part is one word: its text and its symbols go into the piece
         if held.text is not None or not held.unread:
             written = "[[" + "".join(block.symbols) + "]]" if block.text is None else block.text
             held.text = " ".join(filter(None, (held.text, written))) + (run or self._leading_marks(after))
         held.add(block.symbols)
+        # the marks after the part are its marks: their symbols go into the piece
         if symbols:
             held.add(symbols, streams)
             held.ends_in_token = True
@@ -833,14 +834,17 @@ class TextFrontend:
             return
         # a bounded piece with no whitespace or mark after its part joins the next piece with no space
         held.ends_in_token = held.bounds is not None and not (after[:1].isspace() or self._leading_marks(after))
-        if after[:1].isspace() and held.phonemes[-len(space):] != space:
+        # a line break after the part leaves the break to the join of the pieces
+        gap = after[:len(after) - len(after.lstrip())]
+        if gap and "\n" not in gap and held.phonemes[-len(space):] != space:
             held.add(space, self._space.streams)
 
-    def _mark_run(self, after: str) -> _MarkRun:
+    def _mark_run(self, after: str) -> Tuple[str, Sequence[str], Optional[Mapping]]:
         """The marks that *after* starts with, also after whitespace. ``""`` when nothing writes a symbol for them."""
         rest = after.lstrip()
         marks = self._leading_marks(rest)
-        if marks:
+        # after whitespace, the run is the part's only when it ends the word
+        if marks and (rest == after or not rest[len(marks):len(marks) + 1].strip()):
             run = after[:len(after) - len(rest) + len(marks)]
             table = self.backend.mark_symbols(run)
             if table is not None and table.phonemes:
@@ -853,8 +857,7 @@ class TextFrontend:
     def _sentence_edges(previous: bool, before: str, after: str, following: bool) -> Tuple[bool, bool]:
         """Whether a sentence starts at the part between *before* and *after*, and whether it ends after its marks."""
         head = (_PART_WORD if previous else "") + before
-        text = head + _PART_WORD + after + (_PART_WORD if following else "")
-        position = 0
+        text, position = head + _PART_WORD + after + (_PART_WORD if following else ""), 0
         for sentence in _sentence_tokenize(text):
             start = text.index(sentence, position)
             position = start + len(sentence)
@@ -867,14 +870,10 @@ class TextFrontend:
     def _take_marks(self, held: _Piece, piece: _Piece, marks: str) -> None:
         """Move the symbols of *piece* that write the closing *marks*, and their text, to the end of *held*."""
         if piece.text is not None and piece.text.startswith(marks):
-            cut = piece.text
-            piece.text = cut[len(marks):].lstrip()
-            piece.unread = shifted_runs(piece.unread, len(piece.text) - len(cut))
+            rest = piece.text[len(marks):].lstrip()
+            piece.text, piece.unread = rest, shifted_runs(piece.unread, len(rest) - len(piece.text))
         table = self.backend.mark_symbols(marks)
-        if table is None:
-            writes = [set(symbol) <= set(marks) for symbol in piece.phonemes]
-        else:
-            writes = [symbol in table.phonemes for symbol in piece.phonemes]
+        writes = [set(s) <= set(marks) if table is None else s in table.phonemes for s in piece.phonemes]
         count = (writes + [False]).index(False)
         if not count:
             return
@@ -882,8 +881,7 @@ class TextFrontend:
         space = list(self._space.phonemes)
         if piece.phonemes[count:count + len(space)] == space:
             count += len(space)
-        del piece.phonemes[:count]
-        for values in piece.streams.values():
+        for values in (piece.phonemes, *piece.streams.values()):
             del values[:count]
         held.ends_in_token = held.bounds is not None or (
             self._keeps_punctuation() and held.phonemes[-1] in _CLAUSE_TOKENS)
