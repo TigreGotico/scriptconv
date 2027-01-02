@@ -1,104 +1,45 @@
-from scriptconv.phonemizers.base import BasePhonemizer
+from scriptconv.phonemizers.base import BasePhonemizer, require_engine
 from scriptconv.phonemizers.enums import Alphabet
+from scriptconv.phonemizers.openjtalk_engine import ENGINE_DISTRIBUTION, require_pyopenjtalk_plus
 
-class OpenJTaklPhonemizer(BasePhonemizer):
 
-    def __init__(self, alphabet=Alphabet.IPA):
-        assert alphabet in [Alphabet.HEPBURN, Alphabet.KANA]
-        import pyopenjtalk
-        self.g2p = pyopenjtalk.g2p
+class OpenJTalkPhonemizer(BasePhonemizer):
+    """Japanese readings from OpenJTalk, in Hepburn romaji or kana.
+
+    The engine is pyopenjtalk-plus with onnxruntime. The backend refuses an
+    install where another distribution owns the ``pyopenjtalk`` module, or
+    where onnxruntime does not import, because those give other readings
+    (:mod:`scriptconv.phonemizers.openjtalk_engine`).
+    """
+    engine_distribution = ENGINE_DISTRIBUTION
+
+    SUPPORTED_LANGS = ["ja"]
+    SUPPORTED_ALPHABETS = (Alphabet.HEPBURN, Alphabet.KANA)
+
+    def __init__(self, alphabet=Alphabet.HEPBURN):
         super().__init__(alphabet)
-
-    @classmethod
-    def get_lang(cls, target_lang: str) -> str:
-        """
-        Validates and returns the closest supported language code.
-
-        Args:
-            target_lang (str): The language code to validate.
-
-        Returns:
-            str: The validated language code.
-
-        Raises:
-            ValueError: If the language code is unsupported.
-        """
-        # this check is here only to throw an exception if invalid language is provided
-        return cls.match_lang(target_lang, ["ja"])
+        pyopenjtalk = require_pyopenjtalk_plus("The OpenJTalk phonemizer", "scriptconv[ja-phonemizers]")
+        self.g2p = pyopenjtalk.g2p
 
     def phonemize_string(self, text: str, lang: str = "ja") -> str:
-        """
-        """
-        lang = self.get_lang(lang)
+        self.get_lang(lang)
         return self.g2p(text, kana=self.alphabet == Alphabet.KANA)
 
 
 class CutletPhonemizer(BasePhonemizer):
+    engine_distribution = "cutlet"
 
-    def __init__(self, alphabet=Alphabet.HEPBURN, use_foreign_spelling = False):
-        assert alphabet in [Alphabet.HEPBURN, Alphabet.KUNREI, Alphabet.NIHON]
-        # If `use_foreign_spelling` is true, output will use the foreign spelling
-        #         provided in a UniDic lemma when available. For example, "カツ" will
-        #         become "cutlet" instead of "katsu".
-        import cutlet
+    SUPPORTED_LANGS = ["ja"]
+    SUPPORTED_ALPHABETS = (Alphabet.HEPBURN, Alphabet.KUNREI, Alphabet.NIHON)
+
+    def __init__(self, alphabet=Alphabet.HEPBURN, use_foreign_spelling=False):
+        # use_foreign_spelling writes the foreign spelling of a UniDic lemma
+        # when it has one: "カツ" becomes "cutlet", not "katsu".
+        super().__init__(alphabet)
+        cutlet = require_engine("cutlet", "Cutlet", "ja-phonemizers")
         self.g2p = cutlet.Cutlet(alphabet)
         self.g2p.use_foreign_spelling = use_foreign_spelling
-        super().__init__(alphabet)
-
-    @classmethod
-    def get_lang(cls, target_lang: str) -> str:
-        """
-        Validates and returns the closest supported language code.
-
-        Args:
-            target_lang (str): The language code to validate.
-
-        Returns:
-            str: The validated language code.
-
-        Raises:
-            ValueError: If the language code is unsupported.
-        """
-        # this check is here only to throw an exception if invalid language is provided
-        return cls.match_lang(target_lang, ["ja"])
 
     def phonemize_string(self, text: str, lang: str = "ja") -> str:
-        """
-        """
-        lang = self.get_lang(lang)
+        self.get_lang(lang)
         return self.g2p.romaji(text)
-
-class PyKakasiPhonemizer(BasePhonemizer):
-
-    def __init__(self, alphabet=Alphabet.HEPBURN):
-        assert alphabet in [Alphabet.HEPBURN, Alphabet.KANA, Alphabet.HIRA]
-        # kana, hira, hepburn
-        import pykakasi
-        self.g2p = pykakasi.kakasi()
-        super().__init__(alphabet)
-
-    @classmethod
-    def get_lang(cls, target_lang: str) -> str:
-        """
-        Validates and returns the closest supported language code.
-
-        Args:
-            target_lang (str): The language code to validate.
-
-        Returns:
-            str: The validated language code.
-
-        Raises:
-            ValueError: If the language code is unsupported.
-        """
-        # this check is here only to throw an exception if invalid language is provided
-        return cls.match_lang(target_lang, ["ja"])
-
-    def phonemize_string(self, text: str, lang: str = "ja") -> str:
-        """
-        """
-        lang = self.get_lang(lang)
-        return " ".join([
-            a[self.alphabet] for a in
-            self.g2p.convert(text)
-        ])

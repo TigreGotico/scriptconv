@@ -1,0 +1,658 @@
+# lang<TAB>text<TAB>tags. Escapes: \n \t \r \\ \uXXXX. Add lines at the end: a record is keyed by line number.
+en-US	The kettle is on, so the tea will be ready soon.	lang
+en-US	Did you lock the back door before we left?	lang
+en-US	What a wonderful morning for a long walk!	lang
+en-US	My sister keeps three hens and a very loud rooster.	lang
+en-US	The train to the coast leaves at a quarter past nine.	lang
+en-US	Please put the blue folder on my desk.	lang
+en-US	He read the letter twice; then he threw it away.	lang
+en-US	We need flour, eggs, butter and a little salt.	lang
+en-US	Although it rained all week, the garden looks tired and dry.	lang
+en-US	"I can't come tonight," she said.	lang
+en-US	The old bridge was closed for repairs.	lang
+en-US	Turn left at the bakery and walk for five minutes.	lang
+en-US	Nobody told me that the meeting had moved.	lang
+en-US	I would rather stay home than drive in this fog.	lang
+en-US	The museum opens every day except Monday.	lang
+en-US	Her grandfather built that table from a fallen oak.	lang
+en-US	Could you speak a little more slowly, please?	lang
+en-US	The children are painting the fence green.	lang
+en-US	There is a small café near the station.	lang
+en-US	Winter came early, and the lake froze overnight.	lang
+en-US	I've never seen a heron stand so still.	lang
+en-US	The recipe says to knead the dough for ten minutes.	lang
+en-US	Our neighbour plays the cello on Sunday afternoons.	lang
+en-US	If the bus is late, we'll take a taxi.	lang
+en-US	The lighthouse has guided ships for a long time.	lang
+en-US	She bought a second-hand bicycle with a wicker basket.	lang
+en-US	Is this the right platform for the northern line?	lang
+en-US	The dog barked at its own reflection.	lang
+en-US	Take an umbrella: the clouds look heavy.	lang
+en-US	They sang until the candles burned out.	lang
+ca	El gat dorm damunt la cadira de la cuina.	lang
+ca	Demà anirem al mercat a comprar fruita fresca.	lang
+ca	Quina hora és, si us plau?	lang
+ca	La biblioteca tanca a les vuit del vespre.	lang
+ca	M'agrada molt caminar per la vora del riu.	lang
+ca	El meu germà treballa en una fleca del barri.	lang
+ca	No t'oblidis de regar les plantes del balcó.	lang
+ca	Aquest estiu ha fet una calor insuportable.	lang
+ca	Els nens juguen a la plaça després de l'escola.	lang
+ca	Vols una tassa de cafè o prefereixes te?	lang
+ca	La carretera estava tallada per culpa de la neu.	lang
+ca	L'àvia prepara una sopa boníssima els diumenges.	lang
+ca	Hem de sortir d'hora per agafar el tren.	lang
+ca	El concert començarà quan arribi el director.	lang
+ca	Fa anys que no veia un cel tan clar.	lang
+ca	La porta del garatge fa un soroll estrany.	lang
+ca	Podries repetir l'adreça més a poc a poc?	lang
+ca	Les orenetes tornen cada primavera.	lang
+ca	He deixat les claus damunt la taula.	lang
+ca	El pont vell és el símbol del poble.	lang
+ca	Si plou, ens quedarem a casa jugant a cartes.	lang
+ca	La mestra va explicar la lliçó amb paciència.	lang
+ca	Quan era petit, volia ser mariner.	lang
+ca	El forn de la cantonada fa un pa excel·lent.	lang
+ca	Encara no hem rebut cap resposta.	lang
+ca	Les muntanyes es veuen molt a prop avui.	lang
+ca	Vine amb nosaltres, que t'ho passaràs bé!	lang
+ca	El metge li va recomanar descansar més.	lang
+ca	Aquella cançó em porta molts records.	lang
+ca	Tanca la finestra, que entra molt de vent.	lang
+fr	Le boulanger ouvre sa boutique très tôt le matin.	lang
+fr	Est-ce que tu as pensé à fermer la fenêtre ?	lang
+fr	Quelle belle journée pour une promenade !	lang
+fr	Nous prendrons le train de neuf heures.	lang
+fr	Ma tante cultive des tomates sur son balcon.	lang
+fr	Il faut ajouter une pincée de sel à la pâte.	lang
+fr	La bibliothèque est fermée le lundi.	lang
+fr	Les enfants jouent dans la cour après l'école.	lang
+fr	Je n'ai jamais vu un héron rester aussi immobile.	lang
+fr	Le vieux pont a été réparé l'année dernière.	lang
+fr	Pourriez-vous parler un peu plus lentement ?	lang
+fr	S'il pleut, nous resterons à la maison.	lang
+fr	Son grand-père a construit cette table en chêne.	lang
+fr	Le chat dort sur le rebord de la fenêtre.	lang
+fr	Tournez à gauche après la pharmacie.	lang
+fr	L'hiver est arrivé tôt et le lac a gelé.	lang
+fr	Personne ne m'avait prévenu du changement.	lang
+fr	J'aimerais une tasse de café, s'il vous plaît.	lang
+fr	La voisine joue du violoncelle le dimanche.	lang
+fr	Les hirondelles reviennent chaque printemps.	lang
+fr	Elle a acheté une bicyclette d'occasion.	lang
+fr	Le musée ouvre tous les jours sauf le mardi.	lang
+fr	On voit très bien les montagnes aujourd'hui.	lang
+fr	Prends un parapluie : le ciel est couvert.	lang
+fr	La soupe mijote doucement sur le feu.	lang
+fr	Ils ont chanté jusqu'à la fin de la nuit.	lang
+fr	Mon frère travaille dans un petit atelier.	lang
+fr	Cette chanson me rappelle mon enfance.	lang
+fr	Nous n'avons encore reçu aucune réponse.	lang
+fr	Le phare guide les bateaux depuis longtemps.	lang
+es	El panadero abre la tienda muy temprano.	lang
+es	¿Has cerrado la puerta antes de salir?	lang
+es	¡Qué día tan bueno para pasear!	lang
+es	Tomaremos el tren de las nueve y cuarto.	lang
+es	Mi tía cultiva tomates en el balcón.	lang
+es	Hay que añadir una pizca de sal a la masa.	lang
+es	La biblioteca no abre los lunes.	lang
+es	Los niños juegan en el patio después de clase.	lang
+es	Nunca había visto una garza tan quieta.	lang
+es	El puente viejo fue reparado el año pasado.	lang
+es	¿Podría hablar un poco más despacio?	lang
+es	Si llueve, nos quedaremos en casa.	lang
+es	Su abuelo construyó esta mesa de roble.	lang
+es	El gato duerme junto a la ventana.	lang
+es	Gire a la izquierda después de la farmacia.	lang
+es	El invierno llegó pronto y el lago se heló.	lang
+es	Nadie me avisó del cambio de hora.	lang
+es	Quisiera una taza de café, por favor.	lang
+es	La vecina toca el violonchelo los domingos.	lang
+es	Las golondrinas vuelven cada primavera.	lang
+es	Ella compró una bicicleta de segunda mano.	lang
+es	El museo abre todos los días menos el martes.	lang
+es	Hoy las montañas se ven muy cerca.	lang
+es	Lleva un paraguas: el cielo está cubierto.	lang
+es	La sopa hierve despacio en el fuego.	lang
+es	Cantaron hasta que se apagaron las velas.	lang
+es	Mi hermano trabaja en un taller pequeño.	lang
+es	Esa canción me recuerda a mi infancia.	lang
+es	Todavía no hemos recibido respuesta.	lang
+es	El faro guía a los barcos desde hace mucho.	lang
+pt-PT	O padeiro abre a loja muito cedo.	lang
+pt-PT	Fechaste a porta antes de sair?	lang
+pt-PT	Que belo dia para um passeio!	lang
+pt-PT	Apanhamos o comboio das nove e um quarto.	lang
+pt-PT	A minha tia planta tomates na varanda.	lang
+pt-PT	É preciso juntar uma pitada de sal à massa.	lang
+pt-PT	A biblioteca está fechada à segunda-feira.	lang
+pt-PT	Os miúdos brincam no recreio depois das aulas.	lang
+pt-PT	Nunca vi uma garça tão quieta.	lang
+pt-PT	A ponte velha foi arranjada no ano passado.	lang
+pt-PT	Pode falar um pouco mais devagar?	lang
+pt-PT	Se chover, ficamos em casa.	lang
+pt-PT	O avô dela fez esta mesa de carvalho.	lang
+pt-PT	O gato dorme junto à janela.	lang
+pt-PT	Vire à esquerda depois da farmácia.	lang
+pt-PT	O inverno chegou cedo e o lago gelou.	lang
+pt-PT	Ninguém me avisou da mudança de hora.	lang
+pt-PT	Queria uma chávena de café, por favor.	lang
+pt-PT	A vizinha toca violoncelo aos domingos.	lang
+pt-PT	As andorinhas voltam todas as primaveras.	lang
+pt-PT	Ela comprou uma bicicleta em segunda mão.	lang
+pt-PT	O museu abre todos os dias menos à terça.	lang
+pt-PT	Hoje as serras parecem muito perto.	lang
+pt-PT	Leva o guarda-chuva: o céu está carregado.	lang
+pt-PT	A sopa ferve devagar ao lume.	lang
+pt-PT	Cantaram até as velas se apagarem.	lang
+pt-PT	O meu irmão trabalha numa pequena oficina.	lang
+pt-PT	Essa canção lembra-me a infância.	lang
+pt-PT	Ainda não recebemos resposta.	lang
+pt-PT	O farol guia os barcos há muito tempo.	lang
+mwl	Buonos dies a todos.	lang
+mwl	La mie casa queda acerca de l riu.	lang
+mwl	L gato drume ancima de la silha.	lang
+mwl	Manhana bamos a la feira.	lang
+mwl	Quei horas son?	lang
+mwl	Gusto muito de falar mirandés.	lang
+mwl	L pan de la mie abó era mui buono.	lang
+mwl	Ls ninos bríncan na rue.	lang
+mwl	Hoije fai muito friu.	lang
+mwl	La fuonte stá an meio de l pobo.	lang
+mwl	Nun te squeças de cerrar la puorta.	lang
+mwl	L miu armano trabalha ne ls campos.	lang
+mwl	Las binhas stan guapas este anho.	lang
+mwl	Bamos a cenar juntos hoije.	lang
+mwl	La niebe caiu toda la nuite.	lang
+mwl	Tengo dous perros i un burro.	lang
+mwl	L sol naciu detrás de ls montes.	lang
+mwl	Queres un copo d'auga?	lang
+mwl	Ls paixaros cántan pula manhana.	lang
+mwl	La scuola fica lhoinge daqui.	lang
+mwl	Antigamente habie muita giente eiqui.	lang
+mwl	L lhume stá aceso na cozina.	lang
+mwl	Bien haias por benir.	lang
+mwl	Mie mai sabe muitos cuontos.	lang
+mwl	La lhéngua ye la nuossa riqueza.	lang
+mwl	Ne l berano seganse las seiaras.	lang
+mwl	L camino ye cumprido i streito.	lang
+mwl	Adeus, até manhana!	lang
+mwl	Las uobelhas stan ne l lhameiro.	lang
+mwl	Fui a Miranda ber ls pauliteiros.	lang
+ext-PT-x-barrancos	Boas tardes a todus.	lang
+ext-PT-x-barrancos	A minha casa fica ao pé da igreja.	lang
+ext-PT-x-barrancos	O gatu dorme na cadêra.	lang
+ext-PT-x-barrancos	Amanhã vamus à fêra.	lang
+ext-PT-x-barrancos	Que horas são?	lang
+ext-PT-x-barrancos	Gostu muito de falá barranquenhu.	lang
+ext-PT-x-barrancos	O pão da minha avó era muito bom.	lang
+ext-PT-x-barrancos	Os mininus brincam na rua.	lang
+ext-PT-x-barrancos	Hoji fai muito calô.	lang
+ext-PT-x-barrancos	A fonte está no meiu da vila.	lang
+ext-PT-x-barrancos	Não te esqueças de fechá a porta.	lang
+ext-PT-x-barrancos	O meu irmão trabalha no campu.	lang
+ext-PT-x-barrancos	As oliveras estão carregadas.	lang
+ext-PT-x-barrancos	Vamus jantá juntus.	lang
+ext-PT-x-barrancos	Choveu toda a noite.	lang
+ext-PT-x-barrancos	Tenhu dois cãis e um burru.	lang
+ext-PT-x-barrancos	O sol nasceu detrás do monte.	lang
+ext-PT-x-barrancos	Queres um copu de água?	lang
+ext-PT-x-barrancos	Os pássarus cantam de manhã.	lang
+ext-PT-x-barrancos	A escola fica longe daqui.	lang
+ext-PT-x-barrancos	Dantes havia muita genti aqui.	lang
+ext-PT-x-barrancos	O lume está acesu na cozinha.	lang
+ext-PT-x-barrancos	Obrigadu por teres vindu.	lang
+ext-PT-x-barrancos	A minha mãe sabe muitus contus.	lang
+ext-PT-x-barrancos	A nossa fala é uma riqueza.	lang
+ext-PT-x-barrancos	No verão faz-se a ceifa.	lang
+ext-PT-x-barrancos	O caminhu é compridu e estreitu.	lang
+ext-PT-x-barrancos	Adeus, até amanhã!	lang
+ext-PT-x-barrancos	As ovelhas estão no campu.	lang
+ext-PT-x-barrancos	Fui a Barrancos vê a festa.	lang
+eu	Kaixo, zer moduz zaude?	lang
+eu	Gaur eguraldi ederra dago.	lang
+eu	Okina oso goiz irekitzen du denda.	lang
+eu	Atea itxi al duzu irten aurretik?	lang
+eu	Bihar azokara joango gara.	lang
+eu	Nire izebak tomateak landatzen ditu.	lang
+eu	Liburutegia astelehenetan itxita dago.	lang
+eu	Haurrak patioan jolasten dira.	lang
+eu	Zubi zaharra iaz konpondu zuten.	lang
+eu	Astiroago hitz egin dezakezu, mesedez?	lang
+eu	Euria egiten badu, etxean geratuko gara.	lang
+eu	Bere aitonak mahai hau egin zuen.	lang
+eu	Katua leiho ondoan lo dago.	lang
+eu	Ezkerrera jo farmaziaren ondoren.	lang
+eu	Negua goiz iritsi zen aurten.	lang
+eu	Inork ez zidan ordu aldaketaren berri eman.	lang
+eu	Kafe bat nahiko nuke, mesedez.	lang
+eu	Enarak udaberrian itzultzen dira.	lang
+eu	Bizikleta zahar bat erosi du.	lang
+eu	Museoa egunero zabaltzen da, asteartetan izan ezik.	lang
+eu	Mendiak oso hurbil ikusten dira gaur.	lang
+eu	Hartu aterkia: zerua ilun dago.	lang
+eu	Zopa poliki irakiten ari da.	lang
+eu	Kandelak itzali arte abestu zuten.	lang
+eu	Nire anaiak tailer txiki batean lan egiten du.	lang
+eu	Abesti horrek haurtzaroa gogorarazten dit.	lang
+eu	Oraindik ez dugu erantzunik jaso.	lang
+eu	Itsasargiak ontziak gidatzen ditu.	lang
+eu	Etorri gurekin, ondo pasako duzu!	lang
+eu	Itxi leihoa, haize handia dabil.	lang
+kab	Azul fell-awen.	lang
+kab	Amek tettiliḍ?	lang
+kab	Ass-a yelha lḥal.	lang
+kab	Azekka ad nruḥ ɣer ssuq.	lang
+kab	Amcic yeṭṭes ɣef ukersi.	lang
+kab	Yemma tessewway aɣrum.	lang
+kab	Baba yeqdec deg tferka.	lang
+kab	Arrac tturaren deg umrah.	lang
+kab	Tabburt-nni teldi.	lang
+kab	Ur ttettu ara ad tmedleḍ ṭṭaq.	lang
+kab	Aman n tala d isemmaḍen.	lang
+kab	Taddart-nneɣ tezga-d deg udrar.	lang
+kab	Yuli-d wass zik.	lang
+kab	Tameddit ad d-yas gma.	lang
+kab	Bɣiɣ lqahwa, ma ulac aɣilif.	lang
+kab	Ifrax cennun tafejrit.	lang
+kab	Tamurt-is tecbeḥ aṭas.	lang
+kab	Acḥal ssaɛa tura?	lang
+kab	Nekk d anelmad.	lang
+kab	Nettat d taselmadt.	lang
+kab	Ad neẓreɣ azekka.	lang
+kab	Tafsut tewweḍ-d.	lang
+kab	Ageffur yekkat seg yiḍ.	lang
+kab	Iselman ttɛumun deg wasif.	lang
+kab	Jeddi yettawi-d timucuha.	lang
+kab	Tameɣra tebda tameddit.	lang
+kab	Ɣret akken ad tissinem.	lang
+kab	Abrid d aɣezzfan.	lang
+kab	Ar tufat, ar timlilit!	lang
+kab	Tanemmirt ɣef tririt-ik.	lang
+ru	Пекарь открывает лавку очень рано.	lang
+ru	Ты закрыл дверь перед уходом?	lang
+ru	Какой чудесный день для прогулки!	lang
+ru	Мы поедем на девятичасовом поезде.	lang
+ru	Моя тётя выращивает помидоры на балконе.	lang
+ru	В тесто нужно добавить щепотку соли.	lang
+ru	Библиотека по понедельникам закрыта.	lang
+ru	Дети играют во дворе после уроков.	lang
+ru	Я никогда не видел такой неподвижной цапли.	lang
+ru	Старый мост починили в прошлом году.	lang
+ru	Не могли бы вы говорить помедленнее?	lang
+ru	Если пойдёт дождь, мы останемся дома.	lang
+ru	Этот дубовый стол сделал её дедушка.	lang
+ru	Кошка спит у окна.	lang
+ru	Поверните налево после аптеки.	lang
+ru	Зима пришла рано, и озеро замёрзло.	lang
+ru	Никто не предупредил меня о переносе.	lang
+ru	Мне, пожалуйста, чашку кофе.	lang
+ru	Соседка играет на виолончели по воскресеньям.	lang
+ru	Ласточки возвращаются каждую весну.	lang
+ru	Она купила подержанный велосипед.	lang
+ru	Музей открыт каждый день, кроме вторника.	lang
+ru	Сегодня горы видны очень близко.	lang
+ru	Возьми зонт: небо затянуто тучами.	lang
+ru	Суп медленно кипит на плите.	lang
+ru	Они пели, пока не догорели свечи.	lang
+ru	Мой брат работает в маленькой мастерской.	lang
+ru	Эта песня напоминает мне детство.	lang
+ru	Мы ещё не получили ответа.	lang
+ru	Маяк давно указывает путь кораблям.	lang
+ar	يفتح الخباز متجره في الصباح الباكر.	lang
+ar	هل أغلقت الباب قبل أن تخرج؟	lang
+ar	يا له من يوم جميل للمشي!	lang
+ar	سنسافر بالقطار في الساعة التاسعة.	lang
+ar	تزرع خالتي الطماطم في الشرفة.	lang
+ar	أضف قليلا من الملح إلى العجين.	lang
+ar	المكتبة مغلقة يوم الاثنين.	lang
+ar	يلعب الأطفال في الساحة بعد المدرسة.	lang
+ar	لم أر قط طائرا هادئا إلى هذا الحد.	lang
+ar	تم إصلاح الجسر القديم في العام الماضي.	lang
+ar	هل يمكنك أن تتكلم ببطء؟	lang
+ar	إذا نزل المطر، سنبقى في البيت.	lang
+ar	صنع جدها هذه الطاولة من خشب البلوط.	lang
+ar	تنام القطة قرب النافذة.	lang
+ar	انعطف يسارا بعد الصيدلية.	lang
+ar	جاء الشتاء مبكرا وتجمدت البحيرة.	lang
+ar	لم يخبرني أحد بتغيير الموعد.	lang
+ar	أريد فنجان قهوة من فضلك.	lang
+ar	تعزف جارتنا الموسيقى يوم الأحد.	lang
+ar	تعود الطيور في كل ربيع.	lang
+ar	اشترت دراجة مستعملة.	lang
+ar	يفتح المتحف أبوابه كل يوم؛ ما عدا الثلاثاء.	lang
+ar	تبدو الجبال قريبة جدا اليوم.	lang
+ar	خذ المظلة، فالسماء ملبدة بالغيوم.	lang
+ar	الحساء يغلي ببطء على النار.	lang
+ar	غنوا حتى انطفأت الشموع.	lang
+ar	يعمل أخي في ورشة صغيرة.	lang
+ar	تذكرني هذه الأغنية بطفولتي.	lang
+ar	لم نتلق أي رد بعد.	lang
+ar	ترشد المنارة السفن منذ زمن طويل.	lang
+ja	パン屋さんは朝早く店を開けます。	lang
+ja	出かける前にドアを閉めましたか。	lang
+ja	散歩にぴったりのいい天気ですね！	lang
+ja	九時の電車に乗りましょう。	lang
+ja	叔母はベランダでトマトを育てています。	lang
+ja	生地に塩を少し加えてください。	lang
+ja	図書館は月曜日が休みです。	lang
+ja	子供たちは放課後、庭で遊びます。	lang
+ja	こんなに静かな鳥は初めて見ました。	lang
+ja	古い橋は去年修理されました。	lang
+ja	もう少しゆっくり話していただけますか。	lang
+ja	雨が降ったら、家にいます。	lang
+ja	この机は祖父が作ったものです。	lang
+ja	猫が窓のそばで寝ています。	lang
+ja	薬局の先を左に曲がってください。	lang
+ja	冬が早く来て、湖が凍りました。	lang
+ja	時間が変わったことを誰も教えてくれませんでした。	lang
+ja	コーヒーを一杯お願いします。	lang
+ja	隣の人は日曜日にチェロを弾きます。	lang
+ja	つばめは毎年春に戻ってきます。	lang
+ja	彼女は中古の自転車を買いました。	lang
+ja	美術館は火曜日を除いて毎日開いています。	lang
+ja	今日は山がとても近く見えます。	lang
+ja	傘を持って行ってください。	lang
+ja	スープがゆっくり煮えています。	lang
+ja	ろうそくが消えるまで歌いました。	lang
+ja	兄は小さな工房で働いています。	lang
+ja	この歌を聞くと子供の頃を思い出します。	lang
+ja	まだ返事をもらっていません。	lang
+ja	灯台は長い間、船を導いてきました。	lang
+zh	面包师一大早就开门了。	lang
+zh	你出门前锁门了吗？	lang
+zh	多么适合散步的好天气！	lang
+zh	我们坐九点的火车去。	lang
+zh	我姑姑在阳台上种西红柿。	lang
+zh	面团里要加一点盐。	lang
+zh	图书馆星期一不开门。	lang
+zh	孩子们放学后在院子里玩。	lang
+zh	我从没见过这么安静的鸟。	lang
+zh	那座老桥去年修好了。	lang
+zh	请您说得慢一点，好吗？	lang
+zh	如果下雨，我们就待在家里。	lang
+zh	这张桌子是她爷爷做的。	lang
+zh	小猫在窗边睡觉。	lang
+zh	过了药店往左拐。	lang
+zh	冬天来得很早，湖水结冰了。	lang
+zh	没有人告诉我时间改了。	lang
+zh	请给我一杯咖啡。	lang
+zh	邻居星期天拉大提琴。	lang
+zh	燕子每年春天都飞回来。	lang
+zh	她买了一辆二手自行车。	lang
+zh	博物馆除了星期二每天开放。	lang
+zh	今天山看起来很近。	lang
+zh	带把伞吧，天阴得厉害。	lang
+zh	汤在火上慢慢地煮着。	lang
+zh	他们一直唱到蜡烛燃尽。	lang
+zh	我哥哥在一家小工厂上班。	lang
+zh	这首歌让我想起童年。	lang
+zh	我们还没有收到回信。	lang
+zh	灯塔为船只指路已经很久了。	lang
+en-US	[[həˈloʊ]] and welcome.	special,block
+en-US	Say hello to [[wɜːld]]	special,block
+en-US	[[ab]]	special,block
+en-US	Go [[ab]] now.	special,block
+en-US	[[ab]] [[cd]] then go.	special,block
+en-US	[[ab]][[cd]]	special,block
+en-US	one [[ab]], [[cd]]; [[ef]]: end	special,block
+en-US	[[ab]]. Next one.	special,block
+en-US	[[ab]]? Yes! [[cd]]!	special,block
+en-US	[[ab]], go	special,block
+en-US	[[ab]] , go	special,block
+en-US	[[ab]] ; go	special,block
+en-US	[[ab]]... and on	special,block
+en-US	[[ab]]… then	special,block
+en-US	[[ab]]?! What	special,block
+en-US	[[ab]]) ; go	special,block
+en-US	[[ab]]) ;go	special,block
+en-US	[[ab]] ."go	special,block
+en-US	[[ab]] "Go" now	special,block
+en-US	[[ab]] ’tis done	special,block
+en-US	[[ab]] « oui » ok	special,block
+en-US	He said [[ab]]." Then left.	special,block
+en-US	"[[ab]]" she said	special,block
+en-US	([[ab]]) and (more)	special,block
+en-US	« [[ab]] » fin	special,block
+en-US	x.);5 [[ab]] x.);5	special,block
+en-US	[[ab]]);	special,block
+en-US	[[ab]] );	special,block
+en-US	[[ab]] %	special,block
+en-US	[[ab]]% of it	special,block
+en-US	[[ab]] x % y	special,block
+en-US	Dr. [[ab]] came.	special,block
+en-US	Dr.[[ab]]	special,block
+en-US	See Dr. [[ab]] Smith.	special,block
+en-US	co-[[ab]]-op	special,block
+en-US	co- [[ab]] -op	special,block
+en-US	a![[ab]]	special,block
+en-US	a? [[ab]]	special,block
+en-US	a,[[ab]]b	special,block
+en-US	a;[[ab]]	special,block
+en-US	a،[[ab]]	special,block
+en-US	a؛ [[ab]]	special,block
+en-US	word[[ab]]word	special,block
+en-US	word [[ab]]word	special,block
+en-US	word[[ab]] word	special,block
+en-US	...[[ab]]...	special,block
+en-US	!? [[ab]] !?	special,block
+en-US	[[a.]] next	special,block
+en-US	[[a,]] next word	special,block
+en-US	[[a:]] [[b]]	special,block
+en-US	[[]] empty block	special,block
+en-US	a [[  ]] b	special,block
+en-US	a[[]]b	special,block
+en-US	unclosed [[ab here	special,block
+en-US	closed ]] only [[ab]] after	special,block
+en-US	[[a\nb]] across lines	special,block
+en-US	[[ a b ]] spaced	special,block
+en-US	The quick brown fox, [[ab]] jumps over; the lazy dog. Again [[cd]], and again.	special,block
+en-US	First clause, second clause [[ab]] third, fourth.	special,block
+en-US	Before.\n\n[[ab]]\n\nAfter.	special,block
+en-US	Before [[ab]]\n\nAfter the break.	special,block
+en-US	Before\n\n[[ab]] after the break.	special,block
+en-US	Before.\n[[ab]]\nAfter.	special,block
+en-US	[[ab]],\n\n[[cd]].	special,block
+en-US	text [[ab]]   ,   more	special,block
+en-US	x, [[ab]] [[cd]] , y	special,block
+en-US	[[ab]] 123	special,block
+en-US	123 [[ab]]	special,block
+en-US	[[ab]] Ωμέγα	special,block
+en-US	Ωμέγα [[ab]] Ωμέγα.	special,block
+en-US	[[ab]] 😀	special,block
+en-US	one [[ab]] ؟ two	special,block
+en-US	[[ab]] :) smile	special,block
+en-US	[[ab]] . . . go	special,block
+en-US	go [[ab]] — then	special,block
+en-US	go — [[ab]]	special,block
+en-US	[[ab]] — go	special,block
+en-US	x [[ab]]: “y”	special,block
+en-US	x [[ab]] ＂ y	special,block
+fr	Il dit [[ab]] . » Puis non.	special,block,mark
+fr	[[ab]] \u00a0» fin	special,block,mark
+fr	[[ab]]\u202f! Alors	special,block,mark
+en-US	First paragraph.\n\nSecond paragraph.	special,break
+en-US	First line\nsecond line	special,break
+en-US	Title!\n\nBody text.	special,break
+en-US	Mr\n\nJones	special,break
+en-US	Dr.\n\nWho came?	special,break
+en-US	a\n \n\t\nb	special,break
+en-US	\n\nLeading and trailing.\n\n	special,break
+en-US	  Padded with spaces.  	special,break
+en-US	One. Two. Three.\n\nFour, five; six: seven.	special,break
+en-US	tab\there\tand\there	special,break
+en-US	Windows\r\nline\r\n\r\nends	special,break
+en-US	She said "go" and left.	special,quote
+en-US	He asked: “Is it ‘really’ done?”	special,quote
+en-US	Nested (one [two (three)]) here.	special,quote
+en-US	Unbalanced ( bracket and "quote.	special,quote
+en-US	closing only) here]	special,quote
+en-US	'single' and ’apostrophe’ words	special,quote
+en-US	(Yes.) [No!] {Maybe?}	special,quote
+en-US	«Sim», disse ele.	special,quote
+en-US	„Ja“, sagte er.	special,quote
+en-US	said("yes")and left	special,quote
+fr	« Il est là. »	special,quote,mark
+fr	Elle dit : « Où ? » puis part.	special,quote,mark
+fr	Il crie : « Non ! »	special,quote,mark
+fr	Fin. » )	special,quote,mark
+en-US	He said it was over. " Then silence.	special,quote,mark
+en-US	It ends. ” Next	special,quote,mark
+en-US	Ends here! ’ ) ]	special,quote,mark
+en-US	word. ) ] » › ” ’	special,quote,mark
+en-US	Really?! Yes!! No?? Well...	special,mark
+en-US	Wait… what…?	special,mark
+en-US	a, b; c: d. e? f! g	special,mark
+en-US	one,two;three,four	special,mark
+en-US	EU:n and 16:30 and 10,4	special,mark
+en-US	yes,no,maybe	special,mark
+en-US	either/or and and\\or	special,mark
+en-US	a | b | c	special,mark
+en-US	a|b	special,mark
+en-US	wait..!	special,mark
+en-US	Mr. Smith vs. Dr. Jones.	special,mark
+en-US	See apto. 31 now.	special,mark
+en-US	Sim!Não?Sim	special,mark
+en-US	end.Start e.g here	special,mark
+en-US	Lisboa–Porto — and back	special,mark
+en-US	one -- two	special,mark
+en-US	COVID-19 co-op can't rock’n’roll	special,mark
+en-US	dash - alone - here	special,mark
+en-US	x !! y ?! z	special,mark
+en-US	comma , spaced ; colon : here .	special,mark
+en-US	A. B. C.	special,mark
+en-US	Q.E.D.	special,mark
+en-US	3.14 is pi, 2,5 too.	special,mark
+ar	مرحبا، كيف حالك؟ بخير؛ شكرا.	special,mark,arabic
+ar	هذا ، ذاك ؛ وهذا؟!	special,mark,arabic
+ar	قال: «نعم».	special,mark,arabic
+el	Τι κάνεις; Καλά· εσύ;	special,mark,greek
+el	ένα;δύο ένα; δύο	special,mark,greek
+zh	你好，世界！今天好吗？很好。	special,mark,cjk
+zh	こんにちは。元気ですか？はい、元気です！	special,mark,cjk
+en-US	I paid $5 and 50% on 3/4/2025 at 15H30.	special,content
+en-US	Room 101, chapter 7.	special,content
+en-US	See https://example.org/a?b=1&c=2 now.	special,content
+en-US	Write to nobody@example.org today.	special,content
+en-US	I love this 😀👍 so much!	special,content
+en-US	👩\u200d💻 codes all night.	special,content
+en-US	Mixed Привет and Ωμέγα and 日本 words.	special,content
+en-US	price: €3,50 £2 ¥100 45°	special,content
+en-US	§ 4 applies here.	special,content
+en-US	x § y, then 2 more.	special,content
+en-US	a°b, c; d.	special,content
+en-US	Dr. Brown owns 2 cats & 1 dog.	special,content
+en-US	#hashtag @name =2+2<5>	special,content
+en-US	²³½ and ‰	special,content
+he	שלום, מה שלומך? טוב.	special,rtl
+he	ניסיון עם ״מרכאות״ ו-2 מספרים.	special,rtl
+ar	مرحبا Ahmed، رقم 25 و Ωμέγا هنا.	special,rtl,content
+ar	كتب على ال\u0640 iPhone.	special,rtl,content
+ar	مد\u0640 التطويل.	special,rtl,content
+ar	كَتَبَ الْوَلَدُ.	special,rtl,content
+en-US	café and café	special,combining
+en-US	á̂̃ stacked	special,combining
+en-US	Zürich	special,combining
+en-US	मेरा नाम कमल है। आप कैसे हैं?	special,combining
+en-US	വില്\u200dക്കുക, അവൻ\u200c വന്നു.	special,combining
+ru	Приве́т, ми́р. За́мок и замо́к.	special,combining,stress
+en-US	non\u00a0breaking\u00a0space ! ok	special,space
+en-US	narrow\u202fno-break\u202f: ok\u202f?	special,space
+en-US	zero\u200dwidth\u200cjoiners	special,space
+en-US	thin\u2009space\u3000ideographic	special,space
+en-US	many     spaces     here	special,space
+en-US	line\u2028separator\u2029paragraph	special,space
+en-US		special,empty
+en-US	 	special,empty
+en-US	     	special,empty
+en-US	\n	special,empty
+en-US	\n\n\n	special,empty
+en-US	\t	special,empty
+en-US	.	special,onlymarks
+en-US	...	special,onlymarks
+en-US	?!	special,onlymarks
+en-US	,;:	special,onlymarks
+en-US	— — —	special,onlymarks
+en-US	""	special,onlymarks
+en-US	()	special,onlymarks
+en-US	« »	special,onlymarks
+en-US	!!! ??? ...	special,onlymarks
+en-US	¿¡	special,onlymarks
+en-US	|	special,onlymarks
+en-US	Ωμέγα	special,unread
+en-US	Ωμέγα.	special,unread
+en-US	Ωμέγα, go.	special,unread
+en-US	go, Ωμέγα.	special,unread
+en-US	go, Ωμέγα, Ψ, stop.	special,unread
+en-US	Ωμέγα, Ψι, Χι.	special,unread
+en-US	alpha Ωμέγα beta	special,unread
+en-US	😀	special,unread
+en-US	😀, yes.	special,unread
+en-US	yes, 😀	special,unread
+en-US	Ω. Yes. Ψ.	special,unread
+en-US	$ # @	special,unread
+en-US	go $ now, Ω $.	special,unread
+en-US	Ω,\n\nyes.	special,unread
+en-US	yes.\n\nΩ, Ψ.	special,unread
+ko	한국어 값이 닭고기 읽다	special,translit
+ja	ひらがな カタカナ ゝゞ ヽヾ ー 漢字	special,translit
+en-US	The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why.	special,long
+en-US	The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. [[ab]] Ω, $5.\n\nThe old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. [[ab]] Ω, $5.\n\nThe old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. [[ab]] Ω, $5.\n\nThe old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. The old mill stands by the river, and its wheel still turns; nobody knows why. [[ab]] Ω, $5.	special,long
+zxx	həˈloʊ wɜːld	notation:ipa
+zxx	ˈwɔtɚ ˌbʌtɚ	notation:ipa
+zxx	tʃ dʒ ʃ ʒ θ ð ŋ	notation:ipa
+zxx	pa ta ka ba da ɡa	notation:ipa
+zxx	ɑ̃ ɛ̃ ɔ̃ œ̃ ʁ ɥ ɲ	notation:ipa
+zxx	ʎ ɾ r ʀ ɫ β ɣ x χ ħ ʕ ʔ	notation:ipa
+zxx	aː iː uː sˤ dˤ tˤ ðˤ q	notation:ipa
+zxx	e ø y ɯ ɤ ɨ ʉ ə ɘ ɵ ɜ ɞ	notation:ipa
+zxx	ɓ ɗ ʄ ɠ ʛ ʘ ǀ ǃ ǂ ǁ	notation:ipa
+zxx	pʰ tʷ kʲ nˠ lˤ m̩ n̥ d̪ t̺ s̻	notation:ipa
+zxx	t͡s d͡z t͜ʃ	notation:ipa
+zxx	eɪ aɪ ɔɪ aʊ oʊ əʊ ɪə ʊə	notation:ipa
+zxx	ˈkæt ↗ ↘ | ‖ . ʼ	notation:ipa
+zxx	ɶ ɒ ʌ æ ɐ ɝ ɚ ᵻ ᵊ	notation:ipa
+zxx	unknown ☃ Q 7	notation:ipa
+zxx	ʈ ɖ ɳ ʂ ʐ ɻ ɭ ɽ c ɟ ç ʝ ɦ ʍ w ɰ ʋ ɹ j l	notation:ipa
+zxx	HH AH0 L OW1 W ER1 L D	notation:arpa
+zxx	AA AE AH AO AW AY B CH D DH EH ER EY F G HH IH IY JH K L M N NG OW OY P R S SH T TH UH UW V W Y Z ZH	notation:arpa
+zxx	AX AXR IX UX EM EN ENG EL DX NX Q WH	notation:arpa
+zxx	hh ah0 XX	notation:arpa
+zxx	h@"loU w3:ld	notation:x-sampa
+zxx	tS dZ S Z T D N	notation:x-sampa
+zxx	a~ E~ O~ 9~ R H J L 4 r R\\ 5 B G x X X\\ ?\\ ?	notation:x-sampa
+zxx	p_h t_w k_j s_?\\ m= n_0 d_d	notation:x-sampa
+zxx	b_< d_< O\\ |\\ !\\ =\\	notation:x-sampa
+zxx	i y 1 } M u I Y U e 2 @\\ 8 7 o @ E 9 3 3\\ V O { 6 a & A Q	notation:x-sampa
+zxx	ktAb mdrsp	notation:buckwalter
+zxx	'|>&<}AbptvjHxd*rzs$SDTZEg_fqklmnhwYyFNKaui~o`{PJVG	notation:buckwalter
+zxx	Alsalaamu Ealaykum ! 123	notation:buckwalter
+zxx	كتاب مدرسة	notation:arabic
+zxx	ءآأؤإئابةتثجحخدذرزسشصضطظعغـفقكلمنهوىيًٌٍَُِّْٰٱپچڤگ	notation:arabic
+zxx	السلام عليكم ، ١٢٣	notation:arabic
+zxx	bi§ZuR	notation:lexique
+zxx	paNimal G°R3 x8j w5@1	notation:lexique
+zxx	iEeaOoy29°uwj8§5@1pbtdkgfvszSZmnNlRxG3	notation:lexique
+zxx	h@'loU w3:ld	notation:kirshenbaum
+zxx	tS dZ S Z T D N	notation:kirshenbaum
+zxx	I E & A @ V U 0 O y Y W	notation:kirshenbaum
+zxx	tSe ll N J rr T jj dZ tS	notation:cotovia
+zxx	a E e i O o u j w kasa fIlo	notation:cotovia
+zxx	ĉ ŷ ñ ļ r̄ θ š	notation:rfe
+zxx	a e i o u j w ẹ ọ kasa	notation:rfe
+zxx	k a t a b a	notation:halabi
+zxx	< < aa ^ j H x * $ S D T Z E g q uu0 ii1 _dbl_ _+_ _sil_ sil _eos_ _pad_	notation:halabi
+zxx	bb t~ u1 i0 zz	notation:halabi
+zxx	həlˈO wˈɜɹld	notation:misaki
+zxx	A I W Y O Q ʤ ʧ ᵊ ᵻ	notation:misaki
+he	שָׁלוֹם עוֹלָם, מָה שְׁלוֹמְךָ?	convention,lang
+he	בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים׃	convention,lang
+ar	ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ ۝ ذَٰلِكَ ۛ فِيهِ ۛ	convention,lang
+ar	مـــرحبـــا بكم	convention,lang
+ru	Замо\u0301к и за\u0301мок на го\u0301ре.	convention,lang
+mk	Ѓорѓи ќе о\u0301ди.	convention,lang
+ja	わたし は がっこう へ いきます。	convention,lang
+zh	ni3 hao3 ma5, lv4 se4.	convention,lang
+zh	nǐ hǎo, lǜ sè.	convention,lang
+ko	ㅎㅏㄴㄱㅡㄹ and 한글	convention,lang
+pt-PT	A sede da empresa.	convention,lang

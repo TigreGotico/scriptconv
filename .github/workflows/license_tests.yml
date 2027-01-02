@@ -3,7 +3,27 @@ name: License Check
 on:
   pull_request:
     branches: [dev]
+    paths:
+      - 'pyproject.toml'
+      - 'setup.py'
+      - 'setup.cfg'
+      - 'requirements*.txt'
+      - 'requirements/**'
+      - 'MANIFEST.in'
+      - '**/LICENSE*'
+      - '**/LICENCE*'
+      - '**/NOTICE*'
+      - '**/COPYING*'
+      - 'scriptconv/data/**'
+      - '!scriptconv/data/**/*.py'
+      - 'scriptconv/phonemizers/_thirdparty/**'
+      - '!scriptconv/phonemizers/_thirdparty/**/*.py'
+      - '.github/workflows/license_tests.yml'
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   license_check:
