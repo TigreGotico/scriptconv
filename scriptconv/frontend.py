@@ -49,10 +49,8 @@ a time to tugaphone.
 With ``strict=False`` a failed stage logs a warning and the text continues
 without that stage. With ``strict=True`` it raises :class:`StageError`.
 
-A phoneme part reads as one word. A mark that ends a word between two
-letters, or whitespace, before the part is a word break. The closing marks
-right after the part are written as the clause symbol of that run. Nothing
-else is special.
+A phoneme part reads as one word, also for the sentence tokenizer. The closing
+marks after it are the marks of that word. Nothing else is special.
 """
 import copy
 import dataclasses
@@ -86,7 +84,8 @@ from scriptconv.phonemizers.base import (
     UnreadTextError,
 )
 from scriptconv.phonemizers.enums import Alphabet, Phonemizer
-from scriptconv.phonemizers.marks import _ENDS_WORD, _clause_mark, clause_texts, paragraphs, with_gaps
+from scriptconv.phonemizers.marks import (_ENDS_WORD, _TRAILING_PUNCTUATION, _clause_mark, clause_texts, paragraphs,
+                                          with_gaps)
 from scriptconv.phonemizers.registry import get_phonemizer, phonemizer_for_lang
 from scriptconv.phonemizers.segments import shifted_runs
 
@@ -107,6 +106,10 @@ normalisation."""
 WHOLE_TEXT_LIMIT = 1_750
 """The default of :attr:`FrontendConfig.whole_text_limit`."""
 
+# A lower-case word that stands for a part in the sentence tokenizer. No stage or phonemizer reads it.
+_PART_WORD = "casa"
+# The marks after a part, their symbols and their table streams.
+_MarkRun = Tuple[str, Sequence[str], Optional[Mapping]]
 # A text with none of these has nothing for the normaliser to leave unread.
 _UNREAD_CANDIDATE = re.compile(r"[\d%$€£¥°²³½+=<>@#&/§]")
 # linguatag puts "ar" with any region, and each individual Arabic language in
@@ -759,10 +762,12 @@ class TextFrontend:
         if len(parts) == 1:
             yield from self._text_pieces(parts[0], stages, clauses)
             return
-        reads = [self._text_pieces(part, stages, clauses) if index % 2 == 0 else iter(())
+        # each text after a part starts where the marks that the part writes end
+        runs = [self._mark_run(part) if index and index % 2 == 0 else ("", (), None)
+                for index, part in enumerate(parts)]
+        reads = [self._text_pieces(part[len(runs[index][0]):], stages, clauses) if index % 2 == 0 else iter(())
                  for index, part in enumerate(parts)]
-        # A block can extend the piece before it, so that piece is held
-        # until the next part is known.
+        # A block can extend the piece before it, so that piece is held until the next part is known.
         held = _Piece([])
         text_read, marks, gap = False, "", ""
         for index, part in enumerate(parts):
@@ -770,10 +775,9 @@ class TextFrontend:
                 if not text_read and held.bounds is None:
                     # a block before the first text has the bounds of the text after it
                     held.bounds = self._first_bounds(reads, index + 1)
-                if written := self._add_block(held, parts[index - 1], part, parts[index + 1]):
-                    reads[index + 1] = self._text_pieces(parts[index + 1][len(written):], stages, clauses)
-                # only a bounded piece moves marks from the text after it
-                marks = "" if held.bounds is None else self._leading_marks(parts[index + 1])
+                self._add_block(held, parts, index, runs[index + 1])
+                # with no symbol for the run, the backend may write the glued marks in the text after it
+                marks = "" if runs[index + 1][0] else self._leading_marks(parts[index + 1])
                 continue
             after_block = index > 0
             for piece in reads[index]:
@@ -795,43 +799,73 @@ class TextFrontend:
         if held.phonemes:
             yield held
 
-    def _add_block(self, held: _Piece, before: str, block: Phonemes, after: str) -> str:
-        """Append *block* to *held* as one word, and return the marks of *after* that it wrote as symbols."""
-        marks = self._leading_marks(after)
+    def _add_block(self, held: _Piece, parts: List[Part], index: int, mark_run: _MarkRun) -> None:
+        """Append the part at *index* of *parts* to *held* as one word, with *mark_run*, the marks after it."""
+        before, block, after = parts[index - 1:index + 2]
+        run, symbols, streams = mark_run
+        edges = functools.cache(lambda: self._sentence_edges(index > 1, before, after, index + 2 < len(parts)))
+        space = list(self._space.phonemes)
+        if held.phonemes:
+            trailing = _TRAILING_PUNCTUATION.search(before.rstrip())
+            mark = _clause_mark(trailing.group()) if trailing else None
+            starts = False
+            if held.ends_in_token and held.phonemes[-1] == mark:
+                # a mark before the part stays where a sentence ends there, or where it ends a clause
+                starts = edges()[0]
+                if not starts and (not before[-1:].isspace() or mark == "."):
+                    held.pop()
+                    held.ends_in_token = False
+            # whitespace or a mark that ends a word is a word break, but not between two sentences
+            ends_word = before[-1:].isspace() or before[-1:] in _ENDS_WORD
+            if ends_word and not starts and held.phonemes and held.phonemes[-len(space):] != space:
+                held.add(space, self._space.streams)
         if held.text is not None or not held.unread:
             written = "[[" + "".join(block.symbols) + "]]" if block.text is None else block.text
-            held.text = " ".join(filter(None, (held.text, written))) + marks
-        space = list(self._space.phonemes)
-        word_break = before[-1:].isspace()
-        if held.bounds is None:
-            line_end = held.ends_in_token and "\n" in before[len(before.rstrip()):]
-            word_break = (word_break or before[-1:] in _ENDS_WORD) and not line_end
-        if word_break and held.phonemes and held.phonemes[-len(space):] != space:
-            held.add(space, self._space.streams)
+            held.text = " ".join(filter(None, (held.text, written))) + (run or self._leading_marks(after))
         held.add(block.symbols)
-        symbols, streams = (), None
-        if marks and held.bounds is None:
-            table = self.backend.mark_symbols(marks)
-            if table is not None:
-                symbols, streams = table.phonemes, table.streams
-            elif self._keeps_punctuation() and (mark := _clause_mark(marks)):
-                symbols = (mark,)
         if symbols:
             held.add(symbols, streams)
             held.ends_in_token = True
-            if _clause_mark(marks) in _PAUSE_PUNCTUATION:
+            # a clause symbol that the frontend writes takes a word break where the sentence goes on
+            if streams is None and (symbols[0] in _PAUSE_PUNCTUATION or (
+                    any(c.isalnum() for c in after[len(run):]) and not edges()[1])):
                 held.add(space, self._space.streams)
-            return marks
-        held.ends_in_token = held.bounds is not None and not after[:1].isspace() and not marks
+            return
+        # a bounded piece with no whitespace or mark after its part joins the next piece with no space
+        held.ends_in_token = held.bounds is not None and not (after[:1].isspace() or self._leading_marks(after))
         if after[:1].isspace() and held.phonemes[-len(space):] != space:
             held.add(space, self._space.streams)
-        return ""
+
+    def _mark_run(self, after: str) -> _MarkRun:
+        """The marks that *after* starts with, also after whitespace. ``""`` when nothing writes a symbol for them."""
+        rest = after.lstrip()
+        marks = self._leading_marks(rest)
+        if marks:
+            run = after[:len(after) - len(rest) + len(marks)]
+            table = self.backend.mark_symbols(run)
+            if table is not None and table.phonemes:
+                return run, table.phonemes, table.streams
+            if self._keeps_punctuation() and (mark := _clause_mark(marks)):
+                return run, (mark,), None
+        return "", (), None
+
+    @staticmethod
+    def _sentence_edges(previous: bool, before: str, after: str, following: bool) -> Tuple[bool, bool]:
+        """Whether a sentence starts at the part between *before* and *after*, and whether it ends after its marks."""
+        head = (_PART_WORD if previous else "") + before
+        text = head + _PART_WORD + after + (_PART_WORD if following else "")
+        position = 0
+        for sentence in _sentence_tokenize(text):
+            start = text.index(sentence, position)
+            position = start + len(sentence)
+            if position > len(head):
+                break
+        word = len(head) - start
+        starts = (previous or any(c.isalnum() for c in before)) and not any(c.isalnum() for c in sentence[:word])
+        return starts, not any(c.isalnum() for c in sentence[word + len(_PART_WORD):])
 
     def _take_marks(self, held: _Piece, piece: _Piece, marks: str) -> None:
-        """Move the symbols at the start of *piece* that write the closing *marks* to the bounded *held*.
-
-        A word break right after them goes too, and the text of *piece* loses the marks.
-        """
+        """Move the symbols of *piece* that write the closing *marks*, and their text, to the end of *held*."""
         if piece.text is not None and piece.text.startswith(marks):
             cut = piece.text
             piece.text = cut[len(marks):].lstrip()
@@ -851,7 +885,8 @@ class TextFrontend:
         del piece.phonemes[:count]
         for values in piece.streams.values():
             del values[:count]
-        held.ends_in_token = True
+        held.ends_in_token = held.bounds is not None or (
+            self._keeps_punctuation() and held.phonemes[-1] in _CLAUSE_TOKENS)
 
     @staticmethod
     def _leading_marks(text: str) -> str:
