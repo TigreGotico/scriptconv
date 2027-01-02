@@ -1243,6 +1243,9 @@ class TestPhonemePartRule:
     def test_natural_lines(self, frontend, text, symbols):
         assert frontend.phonemize_flat(text) == list(symbols)
 
+    def test_a_long_whitespace_run_before_a_part_is_one_word_break(self, frontend):
+        assert frontend.phonemize_flat("a" + " " * 20000 + "[[QZ]] b") == list("a QZ b")
+
     # before the part
 
     def test_a_mark_before_a_part_that_starts_a_sentence_stays(self, frontend):
