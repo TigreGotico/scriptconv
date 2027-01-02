@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a262](https://github.com/TigreGotico/scriptconv/tree/0.0.4a262) (2027-01-02)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a261...0.0.4a262)
+
+**Merged pull requests:**
+
+- feat: a text for the frontend can be a sequence of text parts and Phonemes [\#677](https://github.com/TigreGotico/scriptconv/pull/677) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a261](https://github.com/TigreGotico/scriptconv/tree/0.0.4a261) (2027-01-02)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a260...0.0.4a261)
@@ -382,11 +390,6 @@
 ## [0.0.4a213](https://github.com/TigreGotico/scriptconv/tree/0.0.4a213) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a212...0.0.4a213)
-
-**Merged pull requests:**
-
-- fix: bound the reader cache of TextFrontend, and a strict xfail for each open defect [\#554](https://github.com/TigreGotico/scriptconv/pull/554) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- refactor: one language attribute and one lazy import for the backends [\#553](https://github.com/TigreGotico/scriptconv/pull/553) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a212](https://github.com/TigreGotico/scriptconv/tree/0.0.4a212) (2026-12-05)
 
