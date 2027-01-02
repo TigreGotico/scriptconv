@@ -80,6 +80,7 @@ from typing import Callable, Dict, Iterable, Iterator, List, Mapping, Optional, 
 from scriptconv.corrections import Corrections, corrected_segments, espeak_corrections
 from scriptconv.diacritics import _DIACRITIZER_PACKAGES, _diacritizer_family, diacritize
 from scriptconv.graph import ConversionGraph, Edge
+from scriptconv.parts import Part, Phonemes, Text, _normal_parts, parts_of
 from scriptconv.phonemizers.base import (
     _CLAUSE_TOKENS,
     _HYPHENS,
@@ -546,81 +547,6 @@ def _added_marks(text: str, marked: str) -> str:
         for k in range(size):
             added[i + k] = "".join(m for m in after[j + k][1] if m not in before[i + k][1])
     return unicodedata.normalize("NFC", "".join(char + own + extra for (char, own), extra in zip(before, added)))
-
-
-@dataclasses.dataclass(frozen=True)
-class Phonemes:
-    """Phoneme symbols that reach the output as given: no stage reads them.
-
-    ``text`` is what :attr:`~scriptconv.phonemizers.base.Segment.text` shows for the part.
-    ``None`` shows the symbols in double brackets.
-    """
-    symbols: Tuple[str, ...]
-    text: Optional[str] = dataclasses.field(default=None, compare=False)
-
-    def __post_init__(self):
-        object.__setattr__(self, "symbols", tuple(self.symbols))
-
-
-def parts_of(text: str) -> List[Union[str, Phonemes]]:
-    """*text* as parts: its written text, and each ``[[...]]`` block as :class:`Phonemes`."""
-    parts: List[Union[str, Phonemes]] = []
-    for index, piece in enumerate(_split_blocks(text)):
-        if index % 2:
-            parts.append(Phonemes(tuple(piece[2:-2].strip()), text=piece))
-        elif piece:
-            parts.append(piece)
-    return parts
-
-
-Part = Union[str, Phonemes]
-Text = Union[str, Sequence[Part]]
-
-
-def _split_blocks(text: str) -> List[str]:
-    r"""*text* split around its inline blocks, with text at even indices and blocks at odd ones.
-
-    The result is that of ``re.split(r"(\[\[.*?\]\])", text)``: a block is the
-    shortest ``[[...]]`` on one line. The scan is linear. An ``[[`` with no
-    ``]]`` after it on its line opens no block, and no later ``[[`` on that
-    line can either, so the scan goes on at the next line.
-    """
-    parts = []
-    start = search = 0
-    line_end = -1
-    while (opening := text.find("[[", search)) != -1:
-        if opening > line_end:
-            line_end = text.find("\n", opening)
-            if line_end == -1:
-                line_end = len(text)
-        closing = text.find("]]", opening + 2, line_end)
-        if closing == -1:
-            search = line_end
-            continue
-        parts += [text[start:opening], text[opening:closing + 2]]
-        start = search = closing + 2
-    parts.append(text[start:])
-    return parts
-
-
-def _normal_parts(parts: Sequence[Part], keep_empty: bool = False) -> List[Part]:
-    """*parts* with text at the even indices and a :class:`Phonemes` at each odd index.
-
-    Text parts side by side join into one. A ``Phonemes`` with no symbol goes, unless *keep_empty*.
-    A part of another type raises ``TypeError``.
-    """
-    normal: List[Part] = []
-    texts: List[str] = []
-    for part in parts:
-        if isinstance(part, str):
-            texts.append(part)
-        elif not isinstance(part, Phonemes):
-            raise TypeError(f"a part is a str or Phonemes, not {part!r}")
-        elif part.symbols or keep_empty:
-            normal += ["".join(texts), part]
-            texts = []
-    normal.append("".join(texts))
-    return normal
 
 
 class TextFrontend:

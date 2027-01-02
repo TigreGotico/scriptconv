@@ -17,6 +17,7 @@ import pytest
 from packaging.requirements import Requirement
 
 from scriptconv import frontend as frontend_module
+from scriptconv import parts as parts_module
 from scriptconv.frontend import Chunk, FrontendConfig, Stages, TextFrontend, spoken_normalizer
 from scriptconv.graph import ConversionGraph
 from scriptconv.phonemizers import (
@@ -686,7 +687,7 @@ class TestInlineBlocks:
         for size in range(8):
             for characters in itertools.product("[]a \n", repeat=size):
                 text = "".join(characters)
-                assert frontend_module._split_blocks(text) == pattern.split(text), text
+                assert parts_module._split_blocks(text) == pattern.split(text), text
                 checked += 1
         assert checked == sum(5 ** size for size in range(8))
 
@@ -698,7 +699,7 @@ class TestInlineBlocks:
 
     @pytest.mark.parametrize("path", ["phonemize_lazy", "phonemize", "phonemize_flat", "prepare"])
     def test_unclosed_blocks_cost_linear_time(self, path, monkeypatch):
-        split = frontend_module._split_blocks
+        split = parts_module._split_blocks
         costs = []
 
         def counted_split(text):
@@ -707,7 +708,7 @@ class TestInlineBlocks:
             costs.append((len(scanned), scanned.read))
             return parts
 
-        monkeypatch.setattr(frontend_module, "_split_blocks", counted_split)
+        monkeypatch.setattr(parts_module, "_split_blocks", counted_split)
         run = getattr(build(Echo(), stages=Stages(diacritize=False)), path)
         list(run("a [[ " * 10000))
         assert len(costs) == 1, costs
@@ -717,7 +718,7 @@ class TestInlineBlocks:
     @pytest.mark.parametrize("unit", ["a [[ ", "[[a]] b ", "a [[ \n", "[[a\n]] "])
     def test_the_split_costs_linear_time(self, unit):
         text = Scanned(unit * 10000)
-        frontend_module._split_blocks(text)
+        parts_module._split_blocks(text)
         assert len(text) <= text.read <= 3 * len(text), text.read
 
     # A text of empty blocks joins into one piece. When each piece is added
@@ -727,12 +728,12 @@ class TestInlineBlocks:
 
     @pytest.mark.parametrize("unit", ["ab[[]]", "a [[ ]] ", "[[x]] b[[]]"])
     def test_empty_blocks_join_in_linear_time(self, unit, monkeypatch):
-        split = frontend_module._split_blocks
+        split = parts_module._split_blocks
         monkeypatch.setattr(Joined, "copied", 0)
-        monkeypatch.setattr(frontend_module, "_split_blocks",
+        monkeypatch.setattr(parts_module, "_split_blocks",
                             lambda text: [Joined(part) for part in split(text)])
         text = unit * 10000
-        parts = frontend_module._normal_parts(frontend_module.parts_of(text))
+        parts = parts_module._normal_parts(parts_module.parts_of(text))
         assert "".join(parts[::2]) == re.sub(r"\[\[.*?\]\]", "", text)
         assert [part.text for part in parts[1::2]] == ["[[x]]"] * text.count("[[x]]")
         assert Joined.copied <= 2 * len(text), Joined.copied
@@ -747,7 +748,7 @@ class TestInlineBlocks:
     def test_a_long_unclosed_text_splits_in_well_under_two_seconds(self, unit):
         text = unit * 200000
         start = time.perf_counter()
-        frontend_module._split_blocks(text)
+        parts_module._split_blocks(text)
         assert time.perf_counter() - start < 2
 
     @pytest.mark.timeout(20)
@@ -755,7 +756,7 @@ class TestInlineBlocks:
     def test_a_long_text_of_empty_blocks_joins_in_well_under_two_seconds(self, unit):
         text = unit * 640000
         start = time.perf_counter()
-        frontend_module._normal_parts(frontend_module.parts_of(text))
+        parts_module._normal_parts(parts_module.parts_of(text))
         assert time.perf_counter() - start < 2
 
     def test_prepare_keeps_the_block_as_written(self, monkeypatch):

@@ -26,8 +26,8 @@ uv pip install --prerelease=allow "scriptconv[normalize,pt]"
 shows the order of the stages.
 
 ```python
-from scriptconv.frontend import (FRONTEND_VERSION, WHOLE_TEXT_LIMIT, Chunk, Corrections, FrontendConfig,
-                                 Stages, TextFrontend, espeak_corrections, spoken_normalizer)
+from scriptconv.frontend import (FRONTEND_VERSION, WHOLE_TEXT_LIMIT, Chunk, Corrections, FrontendConfig, Phonemes,
+                                 Stages, TextFrontend, espeak_corrections, parts_of, spoken_normalizer)
 from scriptconv.phonemizers import Alphabet, Phonemizer
 
 frontend = TextFrontend(FrontendConfig("en", Phonemizer.GRAPHEMES, Alphabet.GRAPHEMES))
@@ -35,7 +35,7 @@ frontend = TextFrontend(FrontendConfig("en", Phonemizer.GRAPHEMES, Alphabet.GRAP
 
 | Method | Returns | What it does |
 |---|---|---|
-| `prepare(text, stages=None)` | `str` | The text after the normalise, casing and diacritize stages, for an engine that reads text, not phonemes |
+| `prepare(text, stages=None)` | `str`, or a list of parts for a sequence | The text after the normalise, casing and diacritize stages, for an engine that reads text, not phonemes |
 | `phonemize(text, stages=None)` | `list[list[str]]` | One list of phonemes for each chunk |
 | `phonemize_lazy(text, stages=None)` | iterator of `list[str]` | The same chunks, each read when the caller asks for it |
 | `phonemize_flat(text, stages=None)` | `list[str]` | All the phonemes as one list, for training: the `none` chunk |
@@ -50,6 +50,15 @@ frontend.prepare("Hi there. Bye!")                  # 'Hi there. Bye!'
 frontend.phonemize("Hi there. Bye!")                # [['h', 'i', ' ', 't', 'h', 'e', 'r', 'e'], ['b', 'y', 'e']]
 frontend.phonemize_flat("Hi there. Bye!")           # ['h', 'i', ' ', 't', 'h', 'e', 'r', 'e', ' ', 'b', 'y', 'e']
 frontend.phonemize("Hi there. Bye!", Stages(chunk="none"))   # [['h', 'i', ' ', 't', 'h', 'e', 'r', 'e', ' ', 'b', 'y', 'e']]
+```
+
+The `text` of `prepare`, `phonemize`, `phonemize_lazy`, `phonemize_flat` and `segments` is a `str`, or a
+sequence of `str` and `Phonemes` parts. `Phonemes(symbols, text=None)` holds symbols that no stage reads, and
+`parts_of(text)` gives the parts of a `str` that writes them as `[[...]]` blocks.
+
+```python
+parts_of("Say [[ab]] now.") == ["Say ", Phonemes("ab"), " now."]  # True
+frontend.phonemize_flat(["Say ", Phonemes(["X"]), " now."])  # ['s', 'a', 'y', ' ', 'X', ' ', 'n', 'o', 'w']
 ```
 
 `prepare` leaves a text that has no normaliser as it is. `phonemize` cuts at

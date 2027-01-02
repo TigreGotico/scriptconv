@@ -106,6 +106,17 @@ def test_a_block_of_parts_of_holds_its_source_text(text, parts):
         part.text or "[[" + "".join(part.symbols) + "]]" for part in parts if isinstance(part, P)]
 
 
+def test_an_empty_string_is_no_symbol(frontend):
+    assert P(["", "a", ""]).symbols == ("a",)
+    assert P([""]) == P([])
+    assert list(frontend.segments(["ab ", P([""]), " cd. ef"])) == list(frontend.segments("ab  cd. ef"))
+
+
+def test_equal_blocks_of_a_text_are_one_object():
+    first, second, other = parts_of("[[ab]] x [[ab]] y [[ ab ]]")[::2]
+    assert first is second and other == first and other is not first and other.text == "[[ ab ]]"
+
+
 def test_parts_of_has_no_empty_text_part():
     assert parts_of("") == []
     assert parts_of("plain words") == ["plain words"]
