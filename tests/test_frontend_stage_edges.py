@@ -2,6 +2,7 @@
 import pytest
 
 import scriptconv.frontend as frontend_module
+from scriptconv.corrections import Corrections
 from scriptconv.frontend import FrontendConfig, Stages, TextFrontend
 from scriptconv.phonemizers import Alphabet
 from scriptconv.phonemizers.base import BasePhonemizer, StageError
@@ -150,7 +151,8 @@ class PositionOnly(Echo):
         return super().phonemize_segments(text, lang)
 
 
+@pytest.mark.parametrize("corrections", [None, Corrections(respell=lambda text, voice: text)], ids=["off", "on"])
 @pytest.mark.parametrize("backend", [OtherName, PositionOnly])
-def test_the_backend_gets_the_language_by_position(backend):
-    segments = TextFrontend(FrontendConfig("en-US"), backend()).phonemize("Hi, there. Go.")
+def test_the_backend_gets_the_language_by_position(backend, corrections):
+    segments = TextFrontend(FrontendConfig("en-US", corrections=corrections), backend()).phonemize("Hi, there. Go.")
     assert ["".join(segment) for segment in segments] == ["Hi there", "Go"]

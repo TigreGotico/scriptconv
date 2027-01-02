@@ -118,7 +118,7 @@ def test_a_failed_correction_follows_the_failure_policy(name):
         frontend(corrections, strict=True).phonemize("Hi there")
 
 
-@pytest.mark.parametrize("result", [None, 3, ["H", "i"]], ids=["None", "an int", "a list"])
+@pytest.mark.parametrize("result", [None, 3, ["H", "i"], b"Hi"], ids=["None", "an int", "a list", "bytes"])
 @pytest.mark.parametrize("name", ["respell", "correct"])
 def test_a_correction_whose_result_is_no_text_follows_the_failure_policy(name, result):
     corrections = Corrections(**{name: lambda *_: result})
