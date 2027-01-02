@@ -25,12 +25,13 @@ _LANG_TAG = re.compile(r"[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*")
 
 
 def _joins_word(char: str) -> bool:
-    """A combining mark or a joiner (ZWNJ, ZWJ): \\w holds neither, and each is inside a word."""
-    return bool(char) and (char in "\u200c\u200d" or unicodedata.category(char).startswith("M"))
+    """A combining mark, a joiner (ZWNJ, ZWJ, word joiner) or a soft hyphen: \\w holds none, and each is inside a word."""
+    return bool(char) and (char in "\u200c\u200d\u2060\u00ad" or unicodedata.category(char).startswith("M"))
 
 
 def _continues_word(char: str) -> bool:
-    return bool(char) and (char.isalnum() or char == "_" or _joins_word(char))
+    # a skin tone modifier (U+1F3FB to U+1F3FF) belongs to the emoji before it
+    return bool(char) and (char.isalnum() or char == "_" or _joins_word(char) or "\U0001f3fb" <= char <= "\U0001f3ff")
 
 
 @dataclass(frozen=True)
@@ -67,6 +68,7 @@ class Spellings:
         tag = lang.replace("_", "-")
         rows = {}
         if not _LANG_TAG.fullmatch(tag):  # a name with a path separator or a drive leaves the directory
+            LOG.warning("No spellings file is read for %r: it is not a language tag", lang)
             return cls(rows)
         for name in dict.fromkeys((tag.split("-")[0], tag)):
             for candidate in dict.fromkeys((name, name.lower())):

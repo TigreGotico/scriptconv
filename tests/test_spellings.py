@@ -270,3 +270,60 @@ def test_a_language_that_is_no_tag_gives_an_empty_table(tmp_path, lang):
         except OSError:
             pass
     assert Spellings.from_dir(tmp_path, lang).replacements == {}
+
+
+@pytest.mark.parametrize("lang", ["pt_BR.UTF-8", "fr-", "fré", ""])
+def test_a_language_that_is_no_tag_gives_one_warning(tmp_path, caplog, lang):
+    write(tmp_path, "pt.txt", "foo: fuh\n")
+    write(tmp_path, "fr.txt", "foo: fuh\n")
+    with caplog.at_level(logging.WARNING, logger="scriptconv.spellings"):
+        assert Spellings.from_dir(tmp_path, lang).replacements == {}
+    assert [record.getMessage() for record in caplog.records] == [
+        f"No spellings file is read for {lang!r}: it is not a language tag"]
+
+
+def test_a_language_tag_with_no_file_gives_no_warning(tmp_path, caplog):
+    with caplog.at_level(logging.WARNING, logger="scriptconv.spellings"):
+        assert Spellings.from_dir(tmp_path, "fr-CA").replacements == {}
+    assert caplog.records == []
+
+
+@pytest.mark.parametrize("lang, names", [
+    ("es-419", ["es.txt", "es-419.txt"]),  # a region of digits
+    ("zh-Hant-TW", ["zh.txt", "zh-Hant-TW.txt"]),  # three parts: the primary language and the full tag, no file between
+    ("zh_Hant_TW", ["zh.txt", "zh-Hant-TW.txt"]),
+])
+def test_the_files_of_a_tag_with_digits_or_three_parts(tmp_path, lang, names):
+    write(tmp_path, names[0], "foo: first\nbar: bah\n")
+    write(tmp_path, names[1], "foo: second\n")
+    write(tmp_path, "zh-Hant.txt", "foo: between\nbaz: no\n")
+    assert Spellings.from_dir(tmp_path, lang).replacements == {"foo": "second", "bar": "bah"}
+
+
+def test_a_zero_width_space_ends_a_word():
+    # U+200B is a place where a line can break, as between two Thai words
+    assert Spellings({"cab": "X"}).apply("cab\u200bin \u200bcab") == "X\u200bin \u200bX"
+
+
+@pytest.mark.parametrize("word, text", [
+    ("cab", "cab\u00adin"),  # soft hyphen after the word
+    ("in", "cab\u00adin"),  # soft hyphen before the word
+    ("cab", "cab\u2060in"),  # word joiner
+    ("in", "cab\u2060in"),
+    ("\U0001f44d", "\U0001f44d\U0001f3fb"),  # thumbs up with the first skin tone modifier
+    ("\U0001f44d", "\U0001f44d\U0001f3fd"),
+    ("\U0001f44d", "\U0001f44d\U0001f3ff"),  # the last one
+])
+def test_a_soft_hyphen_a_word_joiner_and_a_skin_tone_are_part_of_their_word(word, text):
+    assert Spellings({word: "X"}).apply(text) == text
+    assert Spellings({text: "X"}).apply(f"a {text}.") == "a X."
+
+
+@pytest.mark.parametrize("after", ["\U0001f3fa", "\U0001f400", "\U0001f600"])
+def test_an_emoji_that_is_no_skin_tone_ends_a_word(after):
+    # the code points before and after the five modifiers, and a face
+    assert Spellings({"\U0001f44d": "X", "cab": "Y"}).apply(f"\U0001f44d{after} cab{after}") == f"X{after} Y{after}"
+
+
+def test_a_word_after_an_emoji_with_a_skin_tone_matches():
+    assert Spellings({"cab": "X"}).apply("\U0001f44d\U0001f3fdcab") == "\U0001f44d\U0001f3fdX"

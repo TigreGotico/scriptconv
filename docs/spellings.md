@@ -50,8 +50,12 @@ case. `_` in the tag counts as `-`. The full tag wins over the primary
 language: a word of the second file replaces each word of the first file that
 differs from it only in case. The reader skips a file that is not UTF-8 and logs
 a warning. A directory with no file for the language, or a directory that does
-not exist, gives an empty table. So does a language that is not a language tag
-(letters, digits and `-`): the reader never leaves the directory.
+not exist, gives an empty table.
+
+A language tag has parts of ASCII letters and digits, with one `-` between two
+parts: `fr`, `es-419`, `zh-Hant-TW`. For another value, such as `pt_BR.UTF-8`,
+`fr-` or `../fr`, the reader reads no file, gives an empty table and logs a
+warning. So the reader never leaves the directory.
 
 ## The replacement
 
@@ -61,7 +65,8 @@ not exist, gives an empty table. So does a language that is not a language tag
   `New York` takes the row `New York`.
 - **One pass.** A spelling is not matched again. In the example above, `cat`
   gives `dog`, and the row `dog` does not change that `dog`.
-- **Whole words.** No letter, digit, `_`, combining mark or joiner can touch the match.
+- **Whole words.** No letter, digit, `_`, combining mark, joiner or soft hyphen
+  can touch the match, and no skin tone modifier can follow it.
   So `cab` does not match inside `cabin`. A word with punctuation in it or at
   its edge, such as `C++`, `St.` or `AT&T`, does match. When the longest word
   does not apply at a place, a shorter word of the table applies there.
@@ -77,8 +82,9 @@ not change `replacements` after that: make a new `Spellings`.
 
 The step does not normalise text. A table word in one Unicode form (NFC or NFD)
 does not match the other form. A combining mark is part of the word of its
-letter, and so is a joiner (ZWNJ, ZWJ). So the row `cafe` does not match an NFD `café`, and the row `क` does
-not match inside `का`. Where Python ignores case between two characters that `casefold()`
+letter, and so is a joiner (ZWNJ, ZWJ, word joiner) or a soft hyphen. So the row `cafe` does not match
+an NFD `café`, and the row `क` does not match inside `का`. A skin tone modifier is part of the emoji
+before it. A zero width space ends a word. Where Python ignores case between two characters that `casefold()`
 keeps apart, such as `i` and `İ`, the text stays as written.
 
 `from_path` raises `FileNotFoundError` for a file that does not exist and
