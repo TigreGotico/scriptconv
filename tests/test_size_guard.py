@@ -18,7 +18,7 @@ COPIED_ENGINES = ("scriptconv/phonemizers/_thirdparty/", "scriptconv/phonemizers
 # The value is the largest size that the module or function may have.
 # An entry leaves a list when it is within the limit.
 LONG_MODULES = {
-    "scriptconv/frontend.py": 1473,  # tasks S30 to S34 remove it
+    "scriptconv/frontend.py": 1433,  # tasks S30 to S34 remove it
 }
 
 LONG_FUNCTIONS = {}  # key: "path::function" or "path::Class.method"

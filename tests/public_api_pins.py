@@ -1,8 +1,8 @@
 """The expected public API of scriptconv, for ``tests/test_public_api.py``."""
 
-# Python 3.14 prints ``Optional[X]`` as ``X | None``, so the constructor signatures of these classes are
-# pinned without annotations: parameter names, kinds and defaults.
-UNANNOTATED = {"BasePhonemizer", "GraphemePhonemizer", "TextFrontend"}
+# Python 3.14 prints ``Optional[X]`` as ``X | None`` and a ``Union`` with ``|``, so the signatures of
+# these classes and functions are pinned without annotations: parameter names, kinds and defaults.
+UNANNOTATED = {"BasePhonemizer", "GraphemePhonemizer", "TextFrontend", "parts_of"}
 
 CORE = {
     "CONVENTION_REGISTRY": None,
@@ -281,6 +281,10 @@ FRONTEND = {
         ("whole_text_limit", "1750"),
         ("corrections", "None"),
     ],
+    "Phonemes": [
+        ("symbols", "required"),
+        ("text", "None"),
+    ],
     "Stages": [
         ("normalize", "None"),
         ("diacritize", "None"),
@@ -292,6 +296,7 @@ FRONTEND = {
     "TextFrontend": "(config, backend=None)",
     "WHOLE_TEXT_LIMIT": None,
     "espeak_corrections": "() -> scriptconv.corrections.Corrections",
+    "parts_of": "(text)",
     "spoken_normalizer": "() -> Callable[[str, str], str]",
 }
 

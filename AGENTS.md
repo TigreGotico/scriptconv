@@ -12,6 +12,7 @@ core has no dependencies, and each phonemizer engine sits behind an extra.
 | `scriptconv/diacritics.py` | `diacritize` and `strip_diacritics`, and the diacritics graph edges |
 | `scriptconv/spellings.py` | `Spellings`, the text step that replaces words with their spellings ([docs/spellings.md](docs/spellings.md)) |
 | `scriptconv/frontend.py` | `TextFrontend`, the stage order for a voice |
+| `scriptconv/parts.py` | `Phonemes` and `parts_of`: a text as parts of written text and phoneme symbols |
 | `scriptconv/corrections.py` | `Corrections`, what a caller corrects around an engine |
 | `scriptconv/phonemizers/base.py` | `BasePhonemizer`, the contract of a backend |
 | `scriptconv/phonemizers/builtin.py` | `GraphemePhonemizer` and `UnicodeCodepointPhonemizer` |
