@@ -416,7 +416,8 @@ class TestInlineBlocks:
             "pt", Phonemizer.GRAPHEMES, keep_punctuation=True, stages=Stages(diacritize=False),
             normalizer=lambda text, lang: text.replace("§", "parágrafo")))
         # the normaliser gives the comma a word, so the comma ends that word's clause
-        assert kept.phonemize("Olá [[x]]§, sim.") == [list("olá x"), list("parágrafo, sim.")]
+        # "§" is a word for the normaliser, so a word break follows the block
+        assert kept.phonemize("Olá [[x]]§, sim.") == [list("olá x "), list("parágrafo, sim.")]
         assert kept.phonemize_flat("Olá [[x]]§, sim.") == list("olá x parágrafo, sim.")
 
     @pytest.mark.parametrize("text, casing", [
@@ -1295,6 +1296,36 @@ class TestPhonemePartRule:
                                                ("Is it [[ab]] != null?", "is it ab null?")])
     def test_a_run_that_does_not_end_the_word_stays_with_the_text(self, frontend, text, symbols):
         assert frontend.phonemize_flat(text) == list(symbols)
+
+    def test_a_mark_before_the_last_space_keeps_the_word_break(self, frontend):
+        assert frontend.phonemize_flat("Sim .[[x]] vem.") == list("sim x vem.")
+
+    def test_a_sentence_that_ends_before_the_part_joins_as_two_sentences(self, frontend):
+        assert frontend.phonemize_flat("Fim. ... [[rui]] vem.") == list("fim.rui vem.")
+
+    def test_a_symbol_word_is_no_mark_of_the_part(self):
+        frontend = TextFrontend(FrontendConfig("pt", Phonemizer.GRAPHEMES, keep_punctuation=True,
+                                               normalizer=lambda text, lang: text.replace("§", "parágrafo")))
+        assert frontend.phonemize_flat("Olá [[x]]§, sim.") == list("olá x parágrafo, sim.")
+
+    def test_a_text_with_no_word_after_a_part_keeps_its_text(self, frontend):
+        first, _ = frontend.segments("[[wʌn]]/[[tuː]] of them.")
+        assert first.text == "[[wʌn]]/ [[tuː]]"
+
+    @pytest.mark.parametrize("text, chunks", [("a [[ab]](c) d.", ["a ab ", "c d."]),
+                                              ("a [[ab]]\u0301 d.", ["a ab", "\u0301 d."])])
+    def test_punctuation_after_a_part_is_a_word_break_and_a_combining_mark_is_none(self, frontend, text, chunks):
+        assert ["".join(chunk) for chunk in frontend.phonemize(text)] == chunks
+
+    def test_a_part_that_ends_in_a_clause_symbol_takes_a_word_break(self, frontend):
+        chunks = frontend.phonemize("Sim [[x.]]vem.")
+        assert chunks == [list("sim x. "), list("vem.")]
+        assert join_sentences(chunks, True) == frontend.phonemize_flat("Sim [[x.]]vem.")
+
+    def test_a_mark_after_whitespace_goes_with_the_part_for_a_backend_that_writes_it(self):
+        frontend = TextFrontend(FrontendConfig("ru-RU", Phonemizer.VOSK, alphabet=Alphabet.VOSK,
+                                               keep_punctuation=True, stages=Stages(diacritize=False)))
+        assert ["".join(c) for c in frontend.phonemize("Жди [[ab]] , иди.")] == ["zhdji0 ab,", "i0dji0."]
 
     # a piece with bounds keeps the marks that its backend wrote
 
