@@ -65,6 +65,13 @@ def corrected_segments(corrections: Corrections, text: str, voice: str,
     """
     if corrections.respell is not None:
         text = run_respell(lambda written: corrections.respell(written, voice), text)
+
+    def correct(found: str) -> str:
+        corrected = corrections.correct(text, found, voice)
+        if not isinstance(corrected, str):
+            raise TypeError(f"correct must return str, not {type(corrected).__name__}")
+        return corrected
+
     for segment in read(text):
         if (corrections.correct is not None and not segment.streams
                 and all(len(symbol) == 1 for symbol in segment.phonemes)):
@@ -72,7 +79,7 @@ def corrected_segments(corrections: Corrections, text: str, voice: str,
             if not phonemes.strip():
                 yield segment
                 continue
-            corrected = run_correct(lambda found: corrections.correct(text, found, voice), phonemes)
+            corrected = run_correct(correct, phonemes)
             if corrected != phonemes:
                 segment = dataclasses.replace(segment, phonemes=tuple(corrected))
         yield segment

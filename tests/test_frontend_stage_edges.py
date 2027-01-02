@@ -2,9 +2,10 @@
 import pytest
 
 import scriptconv.frontend as frontend_module
+from scriptconv.corrections import Corrections
 from scriptconv.frontend import FrontendConfig, Stages, TextFrontend
 from scriptconv.phonemizers import Alphabet
-from scriptconv.phonemizers.base import BasePhonemizer
+from scriptconv.phonemizers.base import BasePhonemizer, StageError
 from scriptconv.phonemizers.dizione import DizionePhonemizer
 
 FATHA = "َ"
@@ -119,3 +120,39 @@ def test_a_stage_reads_the_core_and_the_edges_go_back_around_the_result(text, st
     frontend = TextFrontend(FrontendConfig("en-US"), Echo())
     assert frontend._stage("casing", frontend._resolve(None), upper, text) == staged
     assert received == ([text.strip()] if text.strip() else [])
+
+
+NOT_TEXT = {"None": None, "a list": ["H", "i"], "bytes": b"Hi", "an int": 3}
+
+
+@pytest.mark.parametrize("result", NOT_TEXT.values(), ids=NOT_TEXT)
+@pytest.mark.parametrize("stage", ["normalize", "casing"])
+def test_a_stage_whose_result_is_no_text_follows_the_failure_policy(caplog, stage, result):
+    def frontend(strict):
+        config = FrontendConfig("en-US", normalizer=(lambda text, lang: result) if stage == "normalize" else None,
+                                strict=strict)
+        return TextFrontend(config, Echo()), Stages(casing=(lambda text: result) if stage == "casing" else None)
+
+    lenient, stages = frontend(strict=False)
+    assert "".join(lenient.phonemize_flat(" Hi there. ", stages)) == "Hi there"
+    assert f"{stage} failed for lang='en-US'" in caplog.text
+    strict, stages = frontend(strict=True)
+    with pytest.raises(StageError, match=f"{stage} failed for lang='en-US'"):
+        strict.phonemize_flat(" Hi there. ", stages)
+
+
+class OtherName(Echo):
+    def phonemize_segments(self, text, language):
+        return super().phonemize_segments(text, language)
+
+
+class PositionOnly(Echo):
+    def phonemize_segments(self, text, lang, /):
+        return super().phonemize_segments(text, lang)
+
+
+@pytest.mark.parametrize("corrections", [None, Corrections(respell=lambda text, voice: text)], ids=["off", "on"])
+@pytest.mark.parametrize("backend", [OtherName, PositionOnly])
+def test_the_backend_gets_the_language_by_position(backend, corrections):
+    segments = TextFrontend(FrontendConfig("en-US", corrections=corrections), backend()).phonemize("Hi, there. Go.")
+    assert ["".join(segment) for segment in segments] == ["Hi there", "Go"]
