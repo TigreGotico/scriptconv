@@ -37,7 +37,7 @@ from scriptconv.phonemizers.shami import ShamiPhonemizer
 
 SIZES = [Chunk.SENTENCE, Chunk.CLAUSE, Chunk.PARAGRAPH, Chunk.NONE]
 
-KNOWN_PART_DIFFERENCES = "TigreGotico/scriptconv#ISSUE: a phoneme part and the backend's own read"
+KNOWN_PART_DIFFERENCES = "TigreGotico/scriptconv#680: a phoneme part and the backend's own read"
 KNOWN_PART_DIFFERENCE = pytest.mark.xfail(strict=True, reason=KNOWN_PART_DIFFERENCES)
 
 
