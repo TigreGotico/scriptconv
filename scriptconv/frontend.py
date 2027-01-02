@@ -603,24 +603,6 @@ def _split_blocks(text: str) -> List[str]:
     return parts
 
 
-def _split_blocks_to_read(text: str) -> List[str]:
-    """*text* split as by :func:`_split_blocks`, with no empty block.
-
-    An empty block, or one of only whitespace, reads as no text, so the text
-    on its two sides joins into one piece.
-    """
-    parts = _split_blocks(text)
-    joined: List[str] = []
-    pieces = parts[:1]
-    for block, after in zip(parts[1::2], parts[2::2]):
-        if block[2:-2].strip():
-            joined += ["".join(pieces), block]
-            pieces = []
-        pieces.append(after)
-    joined.append("".join(pieces))
-    return joined
-
-
 def _normal_parts(parts: Sequence[Part], keep_empty: bool = False) -> List[Part]:
     """*parts* with text at the even indices and a :class:`Phonemes` at each odd index.
 

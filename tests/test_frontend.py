@@ -732,9 +732,9 @@ class TestInlineBlocks:
         monkeypatch.setattr(frontend_module, "_split_blocks",
                             lambda text: [Joined(part) for part in split(text)])
         text = unit * 10000
-        parts = frontend_module._split_blocks_to_read(text)
-        assert "".join(parts) == re.sub(r"\[\[\s*\]\]", "", text)
-        assert len(parts) == 2 * text.count("[[x]]") + 1
+        parts = frontend_module._normal_parts(frontend_module.parts_of(text))
+        assert "".join(parts[::2]) == re.sub(r"\[\[.*?\]\]", "", text)
+        assert [part.text for part in parts[1::2]] == ["[[x]]"] * text.count("[[x]]")
         assert Joined.copied <= 2 * len(text), Joined.copied
 
     # The counter sees only find. Time sees every way to read the text. The
@@ -755,7 +755,7 @@ class TestInlineBlocks:
     def test_a_long_text_of_empty_blocks_joins_in_well_under_two_seconds(self, unit):
         text = unit * 640000
         start = time.perf_counter()
-        frontend_module._split_blocks_to_read(text)
+        frontend_module._normal_parts(frontend_module.parts_of(text))
         assert time.perf_counter() - start < 2
 
     def test_prepare_keeps_the_block_as_written(self, monkeypatch):
