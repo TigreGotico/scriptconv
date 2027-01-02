@@ -37,6 +37,8 @@ _HYPHENS = frozenset("-\u058a\u05be\u2010\u2011\ufe63\uff0d")
 _DASHES = frozenset("\u2012\u2013\u2014\u2015\u2e3a\u2e3b\ufe31\ufe32\ufe58")
 # Every hyphen and dash. A run of two or more between words is one dash.
 _DASH_RUN = _HYPHENS | _DASHES
+# What ends the word before an inline phoneme part, besides whitespace.
+_ENDS_WORD = _WORD_BREAK_MARKS | _DASH_RUN | _SEPARATING_MARKS | _JOINED_CLAUSE_MARKS
 # A clause ends at punctuation followed by whitespace, as in espeak-ng, so the
 # "," in "10,4" or the ":" in "16:30" never splits. A lone "." is left to the
 # sentence tokenizer, which knows abbreviations. An ellipsis or "|" ends a
