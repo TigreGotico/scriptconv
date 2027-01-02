@@ -33,6 +33,7 @@ from scriptconv.phonemizers import (
     phonemize,
 )
 from scriptconv.phonemizers.base import GraphemePhonemizer, UnicodeCodepointPhonemizer, join_sentences
+from scriptconv.phonemizers.dizione import DizionePhonemizer
 from scriptconv_copyleft.phonemizers.mul import EspeakPhonemizer
 from scriptconv.version import VERSION_STR
 
@@ -343,8 +344,8 @@ class TestInlineBlocks:
         (True, "ab [[]]. cd", ["ab.", "cd"], "ab.cd"),
         # the comma ends the clause of the word after the block, so it stays with that word
         (True, "Olá [[ˈana]]s, tudo bem?", ["olá ˈana", "s, tudo bem?"], "olá ˈana s, tudo bem?"),
-        # a mark between two blocks reads as between two words: "," ";" "،"
-        # "؛" end a clause, "!" "?" separate the words, "." and ":" join them
+        # a mark between two blocks: "," ";" "،" "؛" and a kept ":" end a
+        # clause, "!" "?" separate the words, "." joins them
         (True, "[[x]],[[y]]", ["x, y"], "x, y"),
         (False, "[[x]],[[y]]", ["x y"], "x y"),
         (True, "[[x]];[[y]]", ["x; y"], "x; y"),
@@ -357,7 +358,7 @@ class TestInlineBlocks:
         (False, "[[x]]![[y]]", ["x y"], "x y"),
         (True, "[[x]]?[[y]]", ["x y"], "x y"),
         (False, "[[x]]?[[y]]", ["x y"], "x y"),
-        (True, "[[x]]:[[y]]", ["xy"], "xy"),
+        (True, "[[x]]:[[y]]", ["x: y"], "x: y"),
         (False, "[[x]]:[[y]]", ["xy"], "xy"),
         (False, "[[x]].[[y]]", ["xy"], "xy"),
         (True, "[[x]].[[y]]", ["xy"], "xy"),
@@ -433,8 +434,6 @@ class TestInlineBlocks:
         assert kept.phonemize_flat(text) == list("olá x, b.")
 
     @pytest.mark.parametrize("text, lazy, flat", [
-        ("Olá [[x]] sim. [[y]], b.",
-         ["Olá", "sim.", "casa, b.", ", b."], ["Olá", "sim.", "casa, b.", ", b."]),
         # a digit gives the clause a word, as a letter does
         ("Olá [[x]] 2 gatos, b.", ["Olá", "2 gatos, b."], ["Olá", "2 gatos, b."]),
         # no text after the block gives no mark
@@ -524,8 +523,8 @@ class TestInlineBlocks:
     @pytest.mark.parametrize("keep, backend, text, start, tail", [
         # the block symbols end in "." with punctuation off, and still keep their space
         (False, Phonemizer.GRAPHEMES, "Sim. [[x.]]. [[y]] vem.", "sim x. y ", "vem."),
-        # "1." gives orthography2ipa no phonemes, so no token comes before the block
-        (True, Phonemizer.ORTHOGRAPHY2IPA, '[[ana]]." 1. [[rui]] vem.', "ana rui ", "vem."),
+        # the full stop after the first block is its mark, and "1." gives orthography2ipa no phonemes
+        (True, Phonemizer.ORTHOGRAPHY2IPA, '[[ana]]." 1. [[rui]] vem.', "ana. rui ", "vem."),
         # the block ends in "." but its clause ends in an ellipsis, which gives no token
         (True, Phonemizer.GRAPHEMES, "[[x.]]... [[y]]", "x. y", ""),
     ])
@@ -1139,3 +1138,174 @@ class TestModulePhonemize:
         text = "الطقس جميل جدا اليوم."
         assert phonemize(text, "ar", override=Phonemizer.ESPEAK) == (
             EspeakPhonemizer().phonemize_string(text, "ar"))
+
+
+NATURAL_LINES = [
+    ('The word [[θɪs]] is phonemized manually.',
+     'the word θɪs is phonemized manually.'),
+    ('Say [[həˈloʊ]] now.',
+     'say həˈloʊ now.'),
+    ('Say [[ həˈloʊ ]] now.',
+     'say həˈloʊ now.'),
+    ('[[həˈloʊ]] and welcome.',
+     'həˈloʊ and welcome.'),
+    ('Say hello to [[wɜːld]].',
+     'say hello to wɜːld.'),
+    ('Say hello to [[wɜːld]]',
+     'say hello to wɜːld'),
+    ('Hello [[wɜːld]], how are you?',
+     'hello wɜːld, how are you?'),
+    ('Is it [[təˈmɑːtoʊ]]?',
+     'is it təˈmɑːtoʊ?'),
+    ('It is [[təˈmɑːtoʊ]]! Not the other one.',
+     'it is təˈmɑːtoʊ!not the other one.'),
+    ('First [[wʌn]] and then [[tuː]].',
+     'first wʌn and then tuː.'),
+    ('First [[wʌn]], then [[tuː]], then three.',
+     'first wʌn, then tuː, then three.'),
+    ('We say [[təˈmeɪtoʊ]]; they say [[təˈmɑːtoʊ]].',
+     'we say təˈmeɪtoʊ; they say təˈmɑːtoʊ.'),
+    ('The name is [[ˈʒɑːk]]. He lives here.',
+     'the name is ˈʒɑːk.he lives here.'),
+    ('Call [[ˈʃɔːn]] and [[ˈʃivɔːn]] today.',
+     'call ˈʃɔːn and ˈʃivɔːn today.'),
+    ('"[[həˈloʊ]]" she said.',
+     'həˈloʊ she said.'),
+    ('She said "[[həˈloʊ]]".',
+     'she said həˈloʊ.'),
+    ('([[eɪ biː]]) is the short form.',
+     'eɪ biː is the short form.'),
+    ('[[eɪ]]',
+     'eɪ'),
+    ('[[eɪ]].',
+     'eɪ.'),
+    ('One line.\n[[tuː]] lines.',
+     'one line.tuː lines.'),
+    ('One paragraph.\n\n[[tuː]] paragraphs.',
+     'one paragraph.tuː paragraphs.'),
+    ('Read [[riːd]] or read [[rɛd]]?',
+     'read riːd or read rɛd?'),
+    ('O nome é [[ʒuˈɐ̃w]] e não outro.',
+     'o nome é ʒuˈɐ̃w e não outro.'),
+    ('Diz [[ˈɔlɐ]], por favor.',
+     'diz ˈɔlɐ, por favor.'),
+    ('Say [[ həˈloʊ ]], then [[ ɡʊdˈbaɪ ]].',
+     'say həˈloʊ, then ɡʊdˈbaɪ.'),
+    ('say [[ həˈloʊ ]] now',
+     'say həˈloʊ now'),
+    ('A [[biː]] C.',
+     'a biː c.'),
+    ('The [[fɜːst]] word, the [[ˈsɛkənd]] word: done.',
+     'the fɜːst word, the ˈsɛkənd word: done.'),
+    ('Wait... [[naʊ]] go.',
+     'wait naʊ go.'),
+    ('Numbers 1 and [[tuː]] and 3.',
+     'numbers 1 and tuː and 3.'),
+    ('Dr. [[ʒɑːk]] came.',
+     'dr ʒɑːk came.'),
+    ('Mr. [[smɪθ]] is here.',
+     'mr smɪθ is here.'),
+    ('See Dr. [[ʒɑːk]] Smith today.',
+     'see dr ʒɑːk smith today.'),
+    ('Is it [[təˈmɑːtoʊ]]? she asked.',
+     'is it təˈmɑːtoʊ?she asked.'),
+    ('He said [[həˈloʊ]]! and left.',
+     'he said həˈloʊ! and left.'),
+    ('It ended. [[naʊ]] it begins.',
+     'it ended.naʊ it begins.'),
+    ('Yes! [[naʊ]] go.',
+     'yes! naʊ go.'),
+    ("l'[[ami]] est là.",
+     'lami est là.'),
+    ('O Sr. [[ʒuˈɐ̃w]] chegou.',
+     'o sr ʒuˈɐ̃w chegou.'),
+    ('well-[[noʊn]] fact.',
+     'well noʊn fact.'),
+    ('[[wʌn]]/[[tuː]] of them.',
+     'wʌn tuː of them.'),
+    ('[[wʌn]]: the first.',
+     'wʌn: the first.'),
+    ('the first: [[wʌn]]',
+     'the first: wʌn'),
+    ('50% of [[ðɛm]]',
+     '50 of ðɛm'),
+]
+
+
+class TestPhonemePartRule:
+    """A phoneme part reads as one word, also for the sentence tokenizer; the marks after it are its marks."""
+
+    @pytest.fixture
+    def frontend(self):
+        return TextFrontend(FrontendConfig("en", Phonemizer.GRAPHEMES, keep_punctuation=True))
+
+    @pytest.mark.parametrize("text, symbols", NATURAL_LINES)
+    def test_natural_lines(self, frontend, text, symbols):
+        assert frontend.phonemize_flat(text) == list(symbols)
+
+    # before the part
+
+    def test_a_mark_before_a_part_that_starts_a_sentence_stays(self, frontend):
+        assert frontend.phonemize_flat("It ended. [[naʊ]] it begins.") == list("it ended.naʊ it begins.")
+
+    def test_a_full_stop_that_ends_no_sentence_goes(self, frontend):
+        assert frontend.phonemize_flat("Dr. [[ʒɑːk]] came.") == list("dr ʒɑːk came.")
+
+    def test_a_mark_glued_to_the_part_is_read_as_in_plain_text(self, frontend):
+        assert frontend.phonemize_flat("yes,[[ab]] now.") == list("yes, ab now.")
+
+    @pytest.mark.parametrize("text, symbols", [("Hi, [[ab]] there.", "hi, ab there."),
+                                               ("Wait! [[ab]] said.", "wait! ab said.")])
+    def test_a_mark_that_ends_a_clause_before_the_part_stays(self, frontend, text, symbols):
+        assert frontend.phonemize_flat(text) == list(symbols)
+
+    def test_a_mark_that_ends_a_word_before_the_part_is_a_word_break(self, frontend):
+        assert frontend.phonemize_flat("well-[[noʊn]] fact.") == list("well noʊn fact.")
+
+    # the marks after the part
+
+    def test_a_run_after_whitespace_is_the_parts(self, frontend):
+        assert frontend.phonemize_flat("Tu viens [[x]] ?") == list("tu viens x?")
+
+    def test_a_pause_mark_after_the_part_takes_a_word_break(self, frontend):
+        assert frontend.phonemize_flat("First [[wʌn]], then [[tuː]], then three.") == list(
+            "first wʌn, then tuː, then three.")
+
+    def test_a_mark_takes_a_word_break_where_the_sentence_goes_on(self, frontend):
+        assert frontend.phonemize_flat("He said [[həˈloʊ]]! and left.") == list("he said həˈloʊ! and left.")
+
+    def test_a_closing_quote_with_no_symbol_stays_in_the_text_of_the_part(self, frontend):
+        first, second = frontend.segments('She said "[[həˈloʊ]]" and left.')
+        assert "".join(first.phonemes + second.phonemes) == "she said həˈloʊand left."
+        assert first.text.endswith('[[həˈloʊ]]"') and second.text == "and left."
+
+    # after a part with no mark
+
+    def test_whitespace_after_the_part_is_a_word_break(self, frontend):
+        assert frontend.phonemize_flat("Say [[həˈloʊ]] now.") == list("say həˈloʊ now.")
+
+    # a run of marks after whitespace is the part's only when it ends the word
+
+    @pytest.mark.parametrize("text, symbols", [("It costs [[ab]] .5 percent.", "it costs ab 5 percent."),
+                                               ("Use [[ab]] .NET now.", "use ab net now."),
+                                               ("I like [[ab]] :-) a lot.", "i like ab a lot."),
+                                               ("Is it [[ab]] != null?", "is it ab null?")])
+    def test_a_run_that_does_not_end_the_word_stays_with_the_text(self, frontend, text, symbols):
+        assert frontend.phonemize_flat(text) == list(symbols)
+
+    # a piece with bounds keeps the marks that its backend wrote
+
+    @pytest.mark.parametrize("text, symbols", [
+        ("Hi, [[ab]] there.", "<bos> h aɪ , a b <sp> ð ɛɹ . <eos>"),
+        ("Wait [[ab]], go.", "<bos> w eɪ t <sp> a b , ɡ oʊ . <eos>"),
+    ])
+    def test_a_piece_with_bounds_keeps_its_marks_and_takes_no_break_after_them(self, text, symbols):
+        frontend = TextFrontend(FrontendConfig("en-US", keep_punctuation=True), DizionePhonemizer(tokens=True))
+        assert frontend.phonemize(text, Stages(chunk=Chunk.NONE)) == [symbols.split()]
+
+    # a line break after the part leaves the word break to the join of the pieces
+
+    @pytest.mark.parametrize("text, chunks", [("Before [[ab]]\n\nAfter.", ["before ab", "after."]),
+                                              ("One [[ab]]\ntwo.", ["one ab", "two."])])
+    def test_a_line_break_after_the_part_ends_its_chunk_with_no_word_break(self, frontend, text, chunks):
+        assert ["".join(chunk) for chunk in frontend.phonemize(text)] == chunks

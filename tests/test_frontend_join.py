@@ -618,8 +618,8 @@ class TestDizioneTokensAndBlocks:
                                       "Wait [[QZ]]\nGo.", "[[QZ]] [[QZ]]. Hello there.", "[[QZ]]\n[[QZ]] Hello there.",
                                       "Wait [[QZ]]... go now.", "[[QZ]]... go now.", "Wait [[QZ]]...\n\ngo now.",
                                       "Wait [[QZ]] . go now.", "Wait [[QZ]]\t?! go now.", "[[QZ]]. [[QZ]] go now.",
-                                      "Wait [[QZ]] !go now.", 'Wait [[QZ]] ."go now."', "Wait [[QZ]]| go now.",
-                                      "Wait [[QZ]]\u203c go now.", "Wait [[QZ]]*. go now.", "Wait [[QZ]] ;* go now.",
+                                      "Wait [[QZ]]| go now.",
+                                      "Wait [[QZ]]\u203c go now.", "Wait [[QZ]]*. go now.",
                                       'He said "wait [[QZ]];*" Go.', "He left (see [[QZ]]); then came back.",
                                       'Wait [[QZ]]". "go now."', "Wait [[QZ]];* go now.", "Hi [[QZ]]. \u2026 [[QZ]] go."])
     def test_the_none_chunk_is_dizione_read_with_the_block_in_place(self, backend, text, keep):
@@ -637,10 +637,8 @@ class TestDizioneTokensAndBlocks:
         assert _ids(frontend, text, Chunk.NONE, "ids") == [self._with_block(backend, text)]
 
     @pytest.mark.parametrize("keep", [True, False])
-    @pytest.mark.parametrize("text", ["Wait [[QZ]]) ; go now.", "Wait [[QZ]]. , go now.", "He left (see [[QZ]]) ;",
-                                      "He left (see [[QZ]]). ) then came back.", 'Wait [[QZ]]. " go now.',
-                                      "Wait [[QZ]], \u2026 go now.", "Wait [[QZ]]. \uff02 go now.", 'Wait [[QZ]]. "',
-                                      "Wait [[QZ]]) ;go now.", "Wait [[QZ]]. !go now."])
+    @pytest.mark.parametrize("text", ["Wait [[QZ]]) ; go now.", "He left (see [[QZ]]) ;", 'Wait [[QZ]]. " go now.',
+                                      "Wait [[QZ]], \u2026 go now.", "Wait [[QZ]]. \uff02 go now."])
     def test_a_second_run_of_marks_after_whitespace_goes_with_the_block(self, backend, text, keep):
         # where a word follows, dizione starts a clause with a quote or an ellipsis after the whitespace
         frontend = TextFrontend(FrontendConfig("en-US", keep_punctuation=keep), backend)
@@ -651,9 +649,8 @@ class TestDizioneTokensAndBlocks:
             assert _after(frontend.phonemize(text, Stages(chunk=chunk)), ["Q", "Z"]) == _after(clauses, ["ɛ", "k", "s"])
 
     @pytest.mark.parametrize("keep", [True, False])
-    @pytest.mark.parametrize("text", ["Wait [[QZ]].);5 go.", "Wait [[QZ]]!):D go.", 'Wait [[QZ]]"):go now.',
-                                      "Wait [[QZ]]:')) go now.", "Wait [[QZ]]:']] go now.", "Wait [[QZ]]);'* go.",
-                                      "Wait [[QZ]]):'* go.", "Wait [[QZ]];') ' go.", "Wait [[QZ]]. );5 go."])
+    @pytest.mark.parametrize("text", ["Wait [[QZ]]!):D go.", "Wait [[QZ]]:')) go now.", "Wait [[QZ]]:']] go now.",
+                                      "Wait [[QZ]]);'* go.", "Wait [[QZ]]):'* go."])
     def test_no_mark_of_the_run_after_a_block_starts_the_next_chunk(self, backend, text, keep):
         # dizione reads a tail such as ");" or ":'))" at the end of a text as an emoticon, and with the next word as marks
         frontend = TextFrontend(FrontendConfig("en-US", keep_punctuation=keep), backend)
@@ -663,9 +660,7 @@ class TestDizioneTokensAndBlocks:
             assert [c[1] for c in chunks[1:] if c[1] in set(".,?!;:…)\"'")] == []
 
     @pytest.mark.parametrize("keep", [True, False])
-    @pytest.mark.parametrize("text", ["Wait [[QZ]]%. go now.", "Wait [[QZ]] %, go now.", 'He said "wait [[QZ]]&" Go.',
-                                      'He said "wait [[QZ]].%" Go.', "Wait [[QZ]]\u00a7. go now.", "Wait [[QZ]]%.",
-                                      "Wait [[QZ]].% go now.", "Wait [[QZ]]!& go."])
+    @pytest.mark.parametrize("text", ["Wait [[QZ]].% go now.", "Wait [[QZ]]!& go."])
     def test_a_symbol_that_dizione_reads_as_a_word_ends_the_marks(self, backend, text, keep):
         frontend = TextFrontend(FrontendConfig("en-US", keep_punctuation=keep), backend)
         assert _ids(frontend, text, Chunk.NONE, "ids") == [self._with_block(backend, text)]
@@ -683,6 +678,105 @@ class TestDizioneTokensAndBlocks:
     def test_a_quote_after_whitespace_reads_as_dizione_reads_it(self, backend, text, keep):
         frontend = TextFrontend(FrontendConfig("en-US", keep_punctuation=keep), backend)
         assert _ids(frontend, text, Chunk.NONE, "ids") == [self._with_block(backend, text)]
+
+    @pytest.mark.parametrize("text, keeps, whole, sentences", [
+        ('Wait [[QZ]] !go now.', (True, False),
+         '<bos> w eɪ t <sp> Q Z <sp> ! ɡ oʊ <sp> n aʊ . <eos>',
+         '<bos> w eɪ t <sp> Q Z <eos> | <bos> ! ɡ oʊ <sp> n aʊ . <eos>'),
+        ('Wait [[QZ]] ."go now."', (True, False),
+         '<bos> w eɪ t <sp> Q Z <sp> . " ɡ oʊ <sp> n aʊ . " <eos>',
+         '<bos> w eɪ t <sp> Q Z <eos> | <bos> . " ɡ oʊ <sp> n aʊ . " <eos>'),
+        ('Wait [[QZ]] ;* go now.', (True,),
+         '<bos> w eɪ t <sp> Q Z ; <sp> ɡ oʊ <sp> n aʊ . <eos>',
+         '<bos> w eɪ t <sp> Q Z ; <eos> | <bos> ɡ oʊ <sp> n aʊ . <eos>'),
+        ('Wait [[QZ]] ;* go now.', (False,),
+         '<bos> w eɪ t <sp> Q Z <sp> ɡ oʊ <sp> n aʊ . <eos>',
+         '<bos> w eɪ t <sp> Q Z <eos> | <bos> ɡ oʊ <sp> n aʊ . <eos>'),
+        ('Wait [[ab]] !Go.', (True, False),
+         '<bos> w eɪ t <sp> a b <sp> ! ɡ oʊ . <eos>',
+         '<bos> w eɪ t <sp> a b <eos> | <bos> ! ɡ oʊ . <eos>'),
+    ])
+    def test_a_run_after_whitespace_that_does_not_end_the_word_stays_with_the_text(self, backend, text, keeps, whole, sentences):
+        # the marks open the next word, or only the run that ends the word is the block's
+        for keep in keeps:
+            frontend = TextFrontend(FrontendConfig("en-US", keep_punctuation=keep), backend)
+            assert " ".join(frontend.phonemize(text, Stages(chunk=Chunk.NONE))[0]) == whole
+            assert " | ".join(" ".join(c) for c in frontend.phonemize(text)) == sentences
+
+    @pytest.mark.parametrize("text, keeps, whole, sentences", [
+        ('Wait [[QZ]]. , go now.', (True, False),
+         '<bos> w eɪ t <sp> Q Z . , ɡ oʊ <sp> n aʊ . <eos>',
+         '<bos> w eɪ t <sp> Q Z . <eos> | <bos> , ɡ oʊ <sp> n aʊ . <eos>'),
+        ('He left (see [[QZ]]). ) then came back.', (True, False),
+         '<bos> h iː <sp> l ɛ f t ( s iː <sp> Q Z ) . ) ð ɛ n <sp> k eɪ m <sp> b æ k . <eos>',
+         '<bos> h iː <sp> l ɛ f t ( s iː <sp> Q Z ) . <eos> | <bos> ) ð ɛ n <sp> k eɪ m <sp> b æ k . <eos>'),
+        ('Wait [[QZ]]. "', (True, False),
+         '<bos> w eɪ t <sp> Q Z . <eos>',
+         '<bos> w eɪ t <sp> Q Z . <eos>'),
+        ('Wait [[QZ]]) ;go now.', (True, False),
+         '<bos> w eɪ t <sp> Q Z ) ; ɡ oʊ <sp> n aʊ . <eos>',
+         '<bos> w eɪ t <sp> Q Z ) <eos> | <bos> ; ɡ oʊ <sp> n aʊ . <eos>'),
+        ('Wait [[QZ]]. !go now.', (True, False),
+         '<bos> w eɪ t <sp> Q Z . ! ɡ oʊ <sp> n aʊ . <eos>',
+         '<bos> w eɪ t <sp> Q Z . <eos> | <bos> ! ɡ oʊ <sp> n aʊ . <eos>'),
+    ])
+    def test_only_the_first_run_of_marks_is_the_blocks(self, backend, text, keeps, whole, sentences):
+        # the block takes one run, which after whitespace must end the word
+        for keep in keeps:
+            frontend = TextFrontend(FrontendConfig("en-US", keep_punctuation=keep), backend)
+            assert " ".join(frontend.phonemize(text, Stages(chunk=Chunk.NONE))[0]) == whole
+            assert " | ".join(" ".join(c) for c in frontend.phonemize(text)) == sentences
+
+    @pytest.mark.parametrize("text, keeps, whole, sentences", [
+        ('Wait [[QZ]].);5 go.', (True, False),
+         '<bos> w eɪ t <sp> Q Z . f aɪ v <sp> ɡ oʊ . <eos>',
+         '<bos> w eɪ t <sp> Q Z . <eos> | <bos> f aɪ v <sp> ɡ oʊ . <eos>'),
+        ('Wait [[QZ]]"):go now.', (True, False),
+         '<bos> w eɪ t <sp> Q Z " ɡ oʊ <sp> n aʊ . <eos>',
+         '<bos> w eɪ t <sp> Q Z " <eos> | <bos> ɡ oʊ <sp> n aʊ . <eos>'),
+        ("Wait [[QZ]];') ' go.", (True,),
+         "<bos> w eɪ t <sp> Q Z ; <sp> ' ɡ oʊ . <eos>",
+         "<bos> w eɪ t <sp> Q Z ; <eos> | <bos> ' ɡ oʊ . <eos>"),
+        ("Wait [[QZ]];') ' go.", (False,),
+         "<bos> w eɪ t <sp> Q Z <sp> ' ɡ oʊ . <eos>",
+         "<bos> w eɪ t <sp> Q Z <eos> | <bos> ' ɡ oʊ . <eos>"),
+        ('Wait [[QZ]]. );5 go.', (True, False),
+         '<bos> w eɪ t <sp> Q Z . ) ; f aɪ v <sp> ɡ oʊ . <eos>',
+         '<bos> w eɪ t <sp> Q Z . <eos> | <bos> ) ; f aɪ v <sp> ɡ oʊ . <eos>'),
+    ])
+    def test_a_glued_run_of_marks_is_the_blocks(self, backend, text, keeps, whole, sentences):
+        # the run glued to the block is written from the mark table of the marks alone
+        for keep in keeps:
+            frontend = TextFrontend(FrontendConfig("en-US", keep_punctuation=keep), backend)
+            assert " ".join(frontend.phonemize(text, Stages(chunk=Chunk.NONE))[0]) == whole
+            assert " | ".join(" ".join(c) for c in frontend.phonemize(text)) == sentences
+
+    @pytest.mark.parametrize("text, keeps, whole, sentences", [
+        ('Wait [[QZ]]%. go now.', (True, False),
+         '<bos> w eɪ t <sp> Q Z <sp> p ɚ s ɛ n t . ɡ oʊ <sp> n aʊ . <eos>',
+         '<bos> w eɪ t <sp> Q Z <sp> p ɚ s ɛ n t . <eos> | <bos> ɡ oʊ <sp> n aʊ . <eos>'),
+        ('Wait [[QZ]] %, go now.', (True, False),
+         '<bos> w eɪ t <sp> Q Z <sp> p ɚ s ɛ n t , ɡ oʊ <sp> n aʊ . <eos>',
+         '<bos> w eɪ t <sp> Q Z <sp> p ɚ s ɛ n t , <eos> | <bos> ɡ oʊ <sp> n aʊ . <eos>'),
+        ('He said "wait [[QZ]]&" Go.', (True, False),
+         '<bos> h iː <sp> s ɛ d " w eɪ t <sp> Q Z <sp> æ n d " ɡ oʊ . <eos>',
+         '<bos> h iː <sp> s ɛ d " w eɪ t <sp> Q Z <sp> æ n d " <eos> | <bos> ɡ oʊ . <eos>'),
+        ('He said "wait [[QZ]].%" Go.', (True, False),
+         '<bos> h iː <sp> s ɛ d " w eɪ t <sp> Q Z . p ɚ s ɛ n t " ɡ oʊ . <eos>',
+         '<bos> h iː <sp> s ɛ d " w eɪ t <sp> Q Z . p ɚ s ɛ n t " <eos> | <bos> ɡ oʊ . <eos>'),
+        ('Wait [[QZ]]§. go now.', (True, False),
+         '<bos> w eɪ t <sp> Q Z <sp> s ɛ k ʃ ə n . ɡ oʊ <sp> n aʊ . <eos>',
+         '<bos> w eɪ t <sp> Q Z <sp> s ɛ k ʃ ə n . <eos> | <bos> ɡ oʊ <sp> n aʊ . <eos>'),
+        ('Wait [[QZ]]%.', (True, False),
+         '<bos> w eɪ t <sp> Q Z <sp> p ɚ s ɛ n t . <eos>',
+         '<bos> w eɪ t <sp> Q Z <sp> p ɚ s ɛ n t . <eos>'),
+    ])
+    def test_a_symbol_word_after_a_block_is_read_as_after_a_word(self, backend, text, keeps, whole, sentences):
+        # the sentence tokenizer reads the block as a word, so the symbol word is in its sentence
+        for keep in keeps:
+            frontend = TextFrontend(FrontendConfig("en-US", keep_punctuation=keep), backend)
+            assert " ".join(frontend.phonemize(text, Stages(chunk=Chunk.NONE))[0]) == whole
+            assert " | ".join(" ".join(c) for c in frontend.phonemize(text)) == sentences
 
     @pytest.mark.parametrize("keep", [True, False])
     @pytest.mark.parametrize("text", [text for mark in (".", ",", "?", "!", ";", ":", "…", "...", "?!", "!»", "),",
@@ -804,7 +898,7 @@ class TestAMarkAfterABlock:
     @pytest.mark.parametrize("keep", [True, False])
     @pytest.mark.parametrize("chunk", [Chunk.SENTENCE, Chunk.CLAUSE, Chunk.PARAGRAPH])
     @pytest.mark.parametrize("text", ["Wait [[ab]]... Go.", "Wait [[ab]]...\n\nGo.", "Wait [[ab]] . Go.",
-                                      "Wait [[ab]]\n\n. Go.", "Wait [[ab]] ?!\n\nGo.", "Wait [[ab]] !Go."])
+                                      "Wait [[ab]]\n\n. Go.", "Wait [[ab]] ?!\n\nGo."])
     def test_no_dizione_token_chunk_starts_with_a_closing_mark(self, text, chunk, keep):
         frontend = TextFrontend(FrontendConfig("en-US", keep_punctuation=keep), DizionePhonemizer(tokens=True))
         assert [c[:3] for c in frontend.phonemize(text, Stages(chunk=chunk)) if c[1] in (".", "?", "!", "…")] == []
@@ -830,12 +924,12 @@ class TestAMarkAfterABlock:
         assert second[1] != "'"
 
     @pytest.mark.parametrize("chunk", [Chunk.SENTENCE, Chunk.CLAUSE])
-    def test_a_symbol_word_after_a_block_starts_the_next_chunk(self, chunk):
-        # dizione reads "%" as the word "percent", so it is no mark of the block's sentence
+    def test_a_symbol_word_after_a_block_is_in_its_sentence(self, chunk):
+        # dizione reads "%" as the word "percent", and the sentence tokenizer reads the block as a word before it
         frontend = TextFrontend(FrontendConfig("en-US"), DizionePhonemizer(tokens=True))
-        first, second, *_ = frontend.phonemize("Wait [[ab]]%. Go now.", Stages(chunk=chunk))
-        assert first[-3:] == ["a", "b", "<eos>"]
-        assert second[:3] == ["<bos>", "p", "ɚ"]
+        first, second = frontend.phonemize("Wait [[ab]]%. Go now.", Stages(chunk=chunk))
+        assert first == "<bos> w eɪ t <sp> a b <sp> p ɚ s ɛ n t . <eos>".split()
+        assert second[:2] == ["<bos>", "ɡ"]
 
     @pytest.mark.parametrize("chunk", [Chunk.SENTENCE, Chunk.CLAUSE])
     def test_an_opening_quote_after_the_mark_starts_the_next_chunk(self, chunk):
