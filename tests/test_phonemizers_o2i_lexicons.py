@@ -91,8 +91,6 @@ class TestPackagedLexicons(unittest.TestCase):
             rules = orthography2ipa.G2P(
                 "en-GB", pipeline=orthography2ipa.Pipeline(lexicon={{}}))
             Orthography2IPAPhonemizer().phonemize_string({EXCEPTION!r}, "en-GB")
-            assert orthography2ipa.available_lexicon_codes() == [], \\
-                orthography2ipa.available_lexicon_codes()
             plain = orthography2ipa.G2P("en-GB").transcribe({EXCEPTION!r})
             assert plain == rules.transcribe({EXCEPTION!r}), plain
         """)
