@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a259](https://github.com/TigreGotico/scriptconv/tree/0.0.4a259) (2027-01-02)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a258...0.0.4a259)
+
+**Merged pull requests:**
+
+- feat\(frontend\): add an opt-in step that corrects what an engine misreads [\#608](https://github.com/TigreGotico/scriptconv/pull/608) ([goldyfruit](https://github.com/goldyfruit))
+
 ## [0.0.4a258](https://github.com/TigreGotico/scriptconv/tree/0.0.4a258) (2027-01-02)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a257...0.0.4a258)
@@ -381,17 +389,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a209...0.0.4a210)
 
-**Merged pull requests:**
-
-- fix: the Arabic diacritizer restores a hamza that the text does not spell [\#548](https://github.com/TigreGotico/scriptconv/pull/548) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.4a209](https://github.com/TigreGotico/scriptconv/tree/0.0.4a209) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a208...0.0.4a209)
-
-**Merged pull requests:**
-
-- fix: a mark glued between two words ends the word [\#547](https://github.com/TigreGotico/scriptconv/pull/547) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a208](https://github.com/TigreGotico/scriptconv/tree/0.0.4a208) (2026-12-03)
 
