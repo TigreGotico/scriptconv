@@ -649,7 +649,8 @@ class TestDizioneTokensAndBlocks:
             assert _after(frontend.phonemize(text, Stages(chunk=chunk)), ["Q", "Z"]) == _after(clauses, ["ɛ", "k", "s"])
 
     @pytest.mark.parametrize("keep", [True, False])
-    @pytest.mark.parametrize("text", ["Wait [[QZ]]!):D go.", "Wait [[QZ]]:')) go now.", "Wait [[QZ]]:']] go now."])
+    @pytest.mark.parametrize("text", ["Wait [[QZ]]!):D go.", "Wait [[QZ]]:')) go now.", "Wait [[QZ]]:']] go now.",
+                                      "Wait [[QZ]]);'* go.", "Wait [[QZ]]):'* go."])
     def test_no_mark_of_the_run_after_a_block_starts_the_next_chunk(self, backend, text, keep):
         # dizione reads a tail such as ");" or ":'))" at the end of a text as an emoticon, and with the next word as marks
         frontend = TextFrontend(FrontendConfig("en-US", keep_punctuation=keep), backend)
@@ -738,12 +739,6 @@ class TestDizioneTokensAndBlocks:
         ('Wait [[QZ]]. );5 go.', (True, False),
          '<bos> w eɪ t <sp> Q Z . ) ; f aɪ v <sp> ɡ oʊ . <eos>',
          '<bos> w eɪ t <sp> Q Z . <eos> | <bos> ) ; f aɪ v <sp> ɡ oʊ . <eos>'),
-        ("Wait [[QZ]]);'* go.", (True, False),
-         "<bos> w eɪ t <sp> Q Z ) ; ' ɡ oʊ . <eos>",
-         "<bos> w eɪ t <sp> Q Z ) ; ' <eos> | <bos> ɡ oʊ . <eos>"),
-        ("Wait [[QZ]]):'* go.", (True, False),
-         "<bos> w eɪ t <sp> Q Z ) : ' ɡ oʊ . <eos>",
-         "<bos> w eɪ t <sp> Q Z ) : ' <eos> | <bos> ɡ oʊ . <eos>"),
     ])
     def test_a_glued_run_of_marks_is_the_blocks(self, backend, text, keeps, whole, sentences):
         # the run glued to the block is written from the mark table of the marks alone
