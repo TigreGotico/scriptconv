@@ -53,6 +53,7 @@ _WORD_OR_MARK = re.compile(r"(?P<word>[^\W_]+)|(?P<mark>[\W_])", re.DOTALL)
 # One or more blank lines: a paragraph break.
 _PARAGRAPH_BREAK = re.compile(r"(\n(?:[^\S\n]*\n)+)")
 _WHITESPACE = re.compile(r"\s")
+_SPACES = re.compile(r"\s*")
 # The text before the first letter or digit: whitespace and marks.
 _WORDLESS_START = re.compile(r"[\W_]*")
 
@@ -155,6 +156,44 @@ def split_clauses(sentence: str) -> List[Tuple[str, Optional[str]]]:
     trailing = _TRAILING_PUNCTUATION.search(tail)
     clauses.append((tail, _clause_mark(trailing.group()) if trailing else None))
     return clauses
+
+
+def clause_texts(sentence: str) -> List[str]:
+    """*sentence* cut after each clause break of :func:`split_clauses`.
+
+    Each clause keeps the marks that end it and the whitespace after them, so
+    the backend reads the break as it reads it inside the sentence: ``|``
+    and an ellipsis give no symbol, and the next clause starts at a word.
+    """
+    clauses = []
+    start = 0
+    for _, end in clause_breaks(sentence):
+        end = _SPACES.match(sentence, end).end()
+        clauses.append(sentence[start:end])
+        start = end
+    clauses.append(sentence[start:])
+    return clauses
+
+
+def with_gaps(text: str, chunks: List[str]) -> List[Tuple[str, str]]:
+    """*text* as ``(gap, chunk)`` pairs, for *chunks* found in order in *text*.
+
+    The gaps and chunks joined give *text* back.
+    """
+    pairs = []
+    start = 0
+    for chunk in chunks:
+        found = text.find(chunk, start)
+        pairs.append((text[start:found], chunk))
+        start = found + len(chunk)
+    if start < len(text):
+        pairs.append((text[start:], ""))
+    return pairs
+
+
+def paragraphs(text: str) -> List[str]:
+    """*text* cut at its blank-line breaks."""
+    return _PARAGRAPH_BREAK.split(text)[::2]
 
 
 @functools.lru_cache(maxsize=64)

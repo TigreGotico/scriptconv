@@ -1,7 +1,7 @@
 """What a backend gives for one stretch of text: the segment and the runs of text that it leaves unread."""
 import dataclasses
 import unicodedata
-from typing import Container, List, Mapping, Optional, Tuple
+from typing import Container, Iterable, List, Mapping, Optional, Tuple
 
 from scriptconv.scripts import char_script
 
@@ -31,6 +31,12 @@ def letter_runs_outside(text: str, scripts: Container[str], reason: str = "backe
     if start is not None:
         runs.append(UnreadRun(text[start:], start, len(text), reason))
     return runs
+
+
+def shifted_runs(runs: Iterable[UnreadRun], by: int) -> Tuple[UnreadRun, ...]:
+    """*runs* moved by *by* characters, and the runs that start before 0 after the move dropped."""
+    return tuple(dataclasses.replace(run, start=run.start + by, end=run.end + by)
+                 for run in runs if run.start + by >= 0)
 
 
 @dataclasses.dataclass(frozen=True)

@@ -2,7 +2,7 @@
 
 <!-- agent-hint
 covers: every option of TextFrontend: the stage order, whole-text backends, chunk sizes, inline blocks, configuration, stages, methods, failures and the identity
-source: scriptconv/frontend.py, scriptconv/phonemizers/segments.py (Segment, UnreadRun), marks.py (join_sentences), errors.py (the error classes), identity.py (PhonemizerIdentity)
+source: scriptconv/frontend.py, scriptconv/corrections.py, scriptconv/phonemizers/segments.py (Segment, UnreadRun), marks.py (join_sentences), errors.py (the error classes), identity.py (PhonemizerIdentity)
 generated: no
 verify: python scripts/check_doc_page.py docs/frontend.md
 see: docs/stack.md, docs/phonemizers.md, docs/ovos.md
@@ -310,6 +310,7 @@ A backend can still cut inside a chunk that is too long for its own limit.
 | `model` | `None` | The model of a model-backed backend |
 | `stages` | `Stages()` | The stage settings of the frontend |
 | `normalizer` | `None` | A `(text, lang) -> str` hook. `None` means no normalisation |
+| `corrections` | `None` | The `Corrections` of what the engine misreads. `None` means the engine's own phonemes |
 | `phonemizer_lang` | `None` | The language the backend reads, when it is not `lang`. The normaliser, the diacritizer and casing read `lang` |
 | `keep_punctuation` | `False` | Keep clause punctuation, as the voice was trained |
 | `strict` | `False` | Raise on a failure, instead of a warning |
@@ -409,6 +410,41 @@ frontend.register(graph)
 list(graph.convert("ab. cd.", "text", "ipa", stages=Stages(normalize=False)))
 # [['a', 'b'], ['c', 'd']]
 ```
+
+## Corrections
+
+An engine can misread a word, a homograph or a liaison. A backend gives the
+phonemes of its engine and corrects none of them, because a voice learned
+those phonemes. `corrections=` puts the corrections around the backend. The
+step is off by default, and the caller sets it. `respell` spells the text so
+that the engine reads it right, and `correct` changes the phonemes after, for
+what no spelling can fix:
+
+```python
+from scriptconv.frontend import Corrections
+
+close = Corrections(respell=lambda text, voice: text.replace("close the", "cloze the"))
+corrected = TextFrontend(FrontendConfig("en", Phonemizer.GRAPHEMES, corrections=close))
+["".join(chunk) for chunk in corrected.phonemize("Please close the door. It is close.")]
+# ['please cloze the door', 'it is close']
+[segment.text for segment in corrected.segments("Please close the door.")]
+# ['Please close the door.']
+```
+
+Each function takes the name that the backend gives to the language, such as
+`en-us`, as its last argument. `correct` gets every symbol of the segment, also
+the space after a mark at its end. The text of a segment and `prepare` keep the
+text as the caller wrote it, because only the engine reads the respelling. A
+failed function follows the failure policy of the stages.
+
+`espeak_corrections()` returns the corrections for the espeak backend. They
+need `scriptconv-copyleft`, because their word lists have a copyleft licence.
+Use them for the training text of a voice and for its inference, or for its
+inference alone: they keep to the phonemes that espeak-ng writes. A backend
+that reads whole text, or that runs text stages inside its engine, takes no
+corrections, and the constructor raises `ValueError`: the frontend never sees
+the text that such an engine reads. The `corrections` field of `identity()`
+tells whether a frontend corrects, also when its `revision` is `None`.
 
 ## Normalisation
 
@@ -607,6 +643,7 @@ The `revision` of a frontend is the `revision` of its backend, then one
   with the default model: `text2tashkeel` for Arabic, `stressonnx` for the
   stress languages, `bifonia` for European Portuguese and `phonikud-onnx` for
   Hebrew. A backend that owns `diacritize` adds nothing.
+- the `revision` of the corrections, when the configuration sets any.
 
 ```text
 scriptconv==X;text2tashkeel==Y

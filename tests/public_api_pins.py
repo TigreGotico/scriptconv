@@ -224,6 +224,7 @@ PHONEMIZERS = {
         ("lang", "required"),
         ("revision", "None"),
         ("frontend", "None"),
+        ("corrections", "None"),
     ],
     "RawPhonemizedChunks": None,
     "Segment": [
@@ -261,6 +262,11 @@ FRONTEND = {
         ("PARAGRAPH", "paragraph"),
         ("SENTENCE", "sentence"),
     ],
+    "Corrections": [
+        ("respell", "None"),
+        ("correct", "None"),
+        ("revision", "None"),
+    ],
     "FRONTEND_VERSION": None,
     "FrontendConfig": [
         ("lang", "required"),
@@ -273,6 +279,7 @@ FRONTEND = {
         ("keep_punctuation", "False"),
         ("strict", "False"),
         ("whole_text_limit", "1750"),
+        ("corrections", "None"),
     ],
     "Stages": [
         ("normalize", "None"),
@@ -284,6 +291,7 @@ FRONTEND = {
     ],
     "TextFrontend": "(config, backend=None)",
     "WHOLE_TEXT_LIMIT": None,
+    "espeak_corrections": "() -> scriptconv.corrections.Corrections",
     "spoken_normalizer": "() -> Callable[[str, str], str]",
 }
 
