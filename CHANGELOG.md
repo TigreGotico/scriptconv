@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a260](https://github.com/TigreGotico/scriptconv/tree/0.0.4a260) (2027-01-02)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a259...0.0.4a260)
+
+**Merged pull requests:**
+
+- fix: a stage or a correction whose result is no text follows the failure policy; the backend gets the language by position [\#671](https://github.com/TigreGotico/scriptconv/pull/671) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a259](https://github.com/TigreGotico/scriptconv/tree/0.0.4a259) (2027-01-02)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a258...0.0.4a259)
@@ -383,7 +391,6 @@
 **Merged pull requests:**
 
 - feat: a version for each Phonemizer value, and tests for the consumer surface and the revision promise [\#551](https://github.com/TigreGotico/scriptconv/pull/551) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-- feat: the frontend returns the unread runs of each chunk [\#549](https://github.com/TigreGotico/scriptconv/pull/549) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.4a210](https://github.com/TigreGotico/scriptconv/tree/0.0.4a210) (2026-12-05)
 
