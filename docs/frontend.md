@@ -242,22 +242,26 @@ def read_blocks(text):
     return "".join(inline.phonemize_flat(text))
 ```
 
-Before a block, whitespace is a word break. A mark that ends a word, such as a
-hyphen, is a word break too. A mark that wrote its clause symbol stays where a
-sentence ends before the block. It also stays when it is `!`, `?`, `,`, `;` or
-`:` with whitespace after it. Other marks give no symbol there, such as the
-full stop of `Dr.`:
+The text before a block that follows its last letter or digit gives the word
+break. Whitespace in it is a word break, and so is a mark that ends a word, such
+as a hyphen. Where a sentence ends before the block, the two join as two
+sentences. Where it does not, a mark that wrote its clause symbol stays only
+when it is `!`, `?`, `,`, `;` or `:` with whitespace after it. Other marks give
+no symbol there, such as the full stop of `Dr.`:
 
 ```python
 read_blocks("well-[[noʊn]] fact.")           # 'well noʊn fact.'
+read_blocks("Sim .[[x]] vem.")               # 'sim x vem.'
 read_blocks("It ended. [[naʊ]] it begins.")  # 'it ended.naʊ it begins.'
 read_blocks("Hi, [[ab]] there.")             # 'hi, ab there.'
 read_blocks("Dr. [[ʒɑːk]] came.")            # 'dr ʒɑːk came.'
 ```
 
 A closing mark is `|` or a mark of the Unicode categories that end or close
-(Po, Pe, Pf), such as `.`, `…`, `?`, `)` or `”`. The block takes one run of
-these marks:
+(Po, Pe, Pf), such as `.`, `…`, `?`, `)` or `”`. A symbol that a normaliser
+reads as a word is not a closing mark: `%`, `‰`, `&`, `§`, `@`, `#`, `*`, `/`,
+`\` and `¶`. It stays with the text after the block. The block takes one run of
+closing marks:
 
 - A run that touches the block belongs to it.
 - A run after whitespace belongs to it only when whitespace or the end of the
@@ -276,12 +280,21 @@ read_blocks("It costs [[ab]] .5 percent.")    # 'it costs ab 5 percent.'
 ```
 
 A run with no symbol, such as a closing quote, is read with the text after the
-block. There the symbols that the backend writes for a run that touches the
-block move to the block, and the text of the run stays in the block's segment.
+block. There the symbols that the backend writes for the run move to the block,
+and the text of the run stays in the block's segment. A stretch of text with no
+word, such as the `/` of `[[wʌn]]/[[tuː]]`, gives no chunk. Its text goes to the
+segment of the block before it.
 
-After a block with no mark symbol, whitespace is a word break. Where that
-whitespace holds a line break, the join of the chunks decides, as between two
-pieces of plain text:
+After a block with no mark symbol, there is a word break in these cases:
+
+- Whitespace with no line break follows the block.
+- A punctuation mark or a symbol that is not a closing mark follows it, such as
+  `(`, `-` or `§`.
+- The block ends in a clause symbol, the piece has no bounds, the frontend keeps
+  punctuation and a word follows.
+
+Where the whitespace holds a line break, the join of the chunks decides, as
+between two pieces of plain text:
 
 ```python
 read_blocks("Say [[həˈloʊ]] now.")                                      # 'say həˈloʊ now.'
@@ -303,9 +316,6 @@ token_frontend = TextFrontend(FrontendConfig("en-US", keep_punctuation=True), Di
 A block before the first text takes the start and end symbols of the text
 after it. A text that holds only blocks gives no start and end symbols,
 because the backend reads no text.
-
-A mark table can write a word for a mark. dizione's token mode reads `%` as
-`percent`, and the frontend writes that word with the block.
 
 A backend can still cut inside a chunk that is too long for its own limit.
 
