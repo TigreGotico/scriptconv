@@ -3,7 +3,8 @@
 :class:`TextFrontend` takes text to phonemes. Every path runs the same order:
 
 1. Split out inline ``[[phonemes]]`` blocks. No stage reads the text inside a
-   block, and its symbols reach the output as written.
+   block, and its symbols reach the output as written. A text can also be a
+   sequence of text and :class:`Phonemes`.
 2. Run the normalisation hook on the whole text, if the caller set one.
    Every stage reads its text without the whitespace at its edges, and that
    whitespace goes back around the result.
@@ -74,7 +75,7 @@ import re
 import threading
 import unicodedata
 from importlib import metadata
-from typing import Callable, Dict, Iterable, Iterator, List, Mapping, Optional, Sequence, Tuple
+from typing import Callable, Dict, Iterable, Iterator, List, Mapping, Optional, Sequence, Tuple, Union
 
 from scriptconv.corrections import Corrections, corrected_segments, espeak_corrections
 from scriptconv.diacritics import _DIACRITIZER_PACKAGES, _diacritizer_family, diacritize
@@ -100,7 +101,7 @@ from scriptconv.phonemizers.registry import get_phonemizer, phonemizer_for_lang
 from scriptconv.phonemizers.segments import shifted_runs
 
 __all__ = ["Chunk", "Stages", "FrontendConfig", "Corrections", "TextFrontend", "spoken_normalizer",
-           "espeak_corrections",
+           "espeak_corrections", "Phonemes", "parts_of",
            "FRONTEND_VERSION", "WHOLE_TEXT_LIMIT"]
 
 LOG = logging.getLogger(__name__)
@@ -547,6 +548,35 @@ def _added_marks(text: str, marked: str) -> str:
     return unicodedata.normalize("NFC", "".join(char + own + extra for (char, own), extra in zip(before, added)))
 
 
+@dataclasses.dataclass(frozen=True)
+class Phonemes:
+    """Phoneme symbols that reach the output as given: no stage reads them.
+
+    ``text`` is what :attr:`~scriptconv.phonemizers.base.Segment.text` shows for the part.
+    ``None`` shows the symbols in double brackets.
+    """
+    symbols: Tuple[str, ...]
+    text: Optional[str] = dataclasses.field(default=None, compare=False)
+
+    def __post_init__(self):
+        object.__setattr__(self, "symbols", tuple(self.symbols))
+
+
+def parts_of(text: str) -> List[Union[str, Phonemes]]:
+    """*text* as parts: its written text, and each ``[[...]]`` block as :class:`Phonemes`."""
+    parts: List[Union[str, Phonemes]] = []
+    for index, piece in enumerate(_split_blocks(text)):
+        if index % 2:
+            parts.append(Phonemes(tuple(piece[2:-2].strip()), text=piece))
+        elif piece:
+            parts.append(piece)
+    return parts
+
+
+Part = Union[str, Phonemes]
+Text = Union[str, Sequence[Part]]
+
+
 def _split_blocks(text: str) -> List[str]:
     r"""*text* split around its inline blocks, with text at even indices and blocks at odd ones.
 
@@ -589,6 +619,26 @@ def _split_blocks_to_read(text: str) -> List[str]:
         pieces.append(after)
     joined.append("".join(pieces))
     return joined
+
+
+def _normal_parts(parts: Sequence[Part], keep_empty: bool = False) -> List[Part]:
+    """*parts* with text at the even indices and a :class:`Phonemes` at each odd index.
+
+    Text parts side by side join into one. A ``Phonemes`` with no symbol goes, unless *keep_empty*.
+    A part of another type raises ``TypeError``.
+    """
+    normal: List[Part] = []
+    texts: List[str] = []
+    for part in parts:
+        if isinstance(part, str):
+            texts.append(part)
+        elif not isinstance(part, Phonemes):
+            raise TypeError(f"a part is a str or Phonemes, not {part!r}")
+        elif part.symbols or keep_empty:
+            normal += ["".join(texts), part]
+            texts = []
+    normal.append("".join(texts))
+    return normal
 
 
 class TextFrontend:
@@ -674,7 +724,7 @@ class TextFrontend:
         """A frontend with this configuration and another backend instance."""
         return TextFrontend(self.config, backend)
 
-    def phonemize_lazy(self, text: str, stages: Optional[Stages] = None) -> Iterator[List[str]]:
+    def phonemize_lazy(self, text: Text, stages: Optional[Stages] = None) -> Iterator[List[str]]:
         """Phonemes of *text*, one list per chunk, as each chunk is read.
 
         :attr:`Stages.chunk` sets the chunk: a sentence, a clause, the
@@ -696,11 +746,11 @@ class TextFrontend:
         for chunk in self._chunk_pieces(text, self._resolve(stages)):
             yield chunk.phonemes
 
-    def phonemize(self, text: str, stages: Optional[Stages] = None) -> List[List[str]]:
+    def phonemize(self, text: Text, stages: Optional[Stages] = None) -> List[List[str]]:
         """Phonemes of *text*, one list per chunk."""
         return list(self.phonemize_lazy(text, stages))
 
-    def segments(self, text: str, stages: Optional[Stages] = None,
+    def segments(self, text: Text, stages: Optional[Stages] = None,
                  join_sentences: bool = False) -> Iterator[Segment]:
         """The chunks of :meth:`phonemize_lazy` as :class:`~scriptconv.phonemizers.base.Segment`, with the backend's side streams.
 
@@ -727,7 +777,7 @@ class TextFrontend:
                     for chunk in self._chunk_pieces(text, self._resolve(stages)))
         yield from _join_bounded_sentences(segments) if join_sentences else segments
 
-    def phonemize_flat(self, text: str, stages: Optional[Stages] = None) -> List[str]:
+    def phonemize_flat(self, text: Text, stages: Optional[Stages] = None) -> List[str]:
         """Phonemes of *text* as one list, for training: the ``none`` chunk.
 
         The sentences join by the rule of tts-punctuation, as
@@ -738,22 +788,25 @@ class TextFrontend:
         stages = dataclasses.replace(self._resolve(stages), chunk=Chunk.SENTENCE)
         return _join(self._pieces(text, stages, clauses=False), self._space).closed(self._space).phonemes
 
-    def prepare(self, text: str, stages: Optional[Stages] = None) -> str:
+    def prepare(self, text: Text, stages: Optional[Stages] = None) -> Union[str, List[Part]]:
         """*text* after the stages, for an engine that reads text, not phonemes.
 
-        Blocks stay as written, and the chunks stay joined as the text writes
-        them. The stages read each piece of text between blocks without the
-        whitespace at its edges, and that whitespace stays around the result.
+        A ``str`` gives a ``str``: blocks stay as written, and the chunks stay joined as the text
+        writes them. A sequence gives its parts: text parts side by side join, and each
+        :class:`Phonemes` stays as it is. The stages read each piece of text between blocks without
+        the whitespace at its edges, and that whitespace stays around the result.
         """
         stages = self._resolve(stages)
-        parts = _split_blocks(text)
+        parts = _normal_parts(parts_of(text) if isinstance(text, str) else text, keep_empty=True)
         for index in range(0, len(parts), 2):
             part = parts[index]
             if core := part.strip():
                 start = len(part) - len(part.lstrip())
                 parts[index] = (part[:start] + self._staged(core, stages)
                                 + part[start + len(core):])
-        return "".join(parts)
+        if isinstance(text, str):
+            return "".join(part if isinstance(part, str) else part.text for part in parts)
+        return [part for part in parts if part != ""]
 
     @functools.cached_property
     def _normalizer_params(self) -> dict:
@@ -897,7 +950,7 @@ class TextFrontend:
             chunk=stages.chunk or own.chunk or Chunk.SENTENCE,
         )
 
-    def _chunk_pieces(self, text: str, stages: Stages) -> Iterator[_Piece]:
+    def _chunk_pieces(self, text: Text, stages: Stages) -> Iterator[_Piece]:
         """The chunks of :meth:`phonemize_lazy`, each with its streams."""
         if stages.chunk in (Chunk.SENTENCE, Chunk.CLAUSE):
             yield from (piece.closed(self._space) for piece in self._pieces(text, stages, stages.chunk == Chunk.CLAUSE)
@@ -913,9 +966,9 @@ class TextFrontend:
         if (joined := _join(paragraph, self._space)).phonemes:
             yield joined.closed(self._space)
 
-    def _pieces(self, text: str, stages: Stages, clauses: bool) -> Iterator[_Piece]:
+    def _pieces(self, text: Text, stages: Stages, clauses: bool) -> Iterator[_Piece]:
         """Steps 1 to 5: the sentences of *text*, or its clauses with *clauses*, with the blocks."""
-        parts = _split_blocks_to_read(text)
+        parts = _normal_parts(parts_of(text) if isinstance(text, str) else text)
         if len(parts) == 1:
             yield from self._text_pieces(parts[0], stages, clauses)
             return
@@ -1238,7 +1291,7 @@ class TextFrontend:
         limit = self.config.whole_text_limit
         return [text] if limit is None or len(text) <= limit else paragraphs(text)
 
-    def _add_block(self, piece: _Piece, parts: List[str], index: int, stages: Stages) -> None:
+    def _add_block(self, piece: _Piece, parts: List[Part], index: int, stages: Stages) -> None:
         """Append the symbols of the inline block at *index* of a split text to *piece*.
 
         Whitespace before the block (also with marks between), a hyphen,
@@ -1255,9 +1308,12 @@ class TextFrontend:
         whitespace or a mark, for :meth:`_take_marks` to replace.
         """
         text, after = parts[index - 1], parts[index + 1]
-        symbols = parts[index][2:-2].strip()
+        symbols = parts[index].symbols
+        written = parts[index].text
+        if written is None:
+            written = "[[" + "".join(symbols) + "]]"
         if piece.text is not None or not piece.unread:
-            piece.text = " ".join(filter(None, (piece.text, parts[index])))
+            piece.text = " ".join(filter(None, (piece.text, written)))
         phonemes = piece.phonemes
         space, space_streams = self._space.phonemes, self._space.streams
         tail = text.rsplit(None, 1)[-1] if text[-1:].strip() else ""

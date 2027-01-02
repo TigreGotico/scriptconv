@@ -281,6 +281,10 @@ FRONTEND = {
         ("whole_text_limit", "1750"),
         ("corrections", "None"),
     ],
+    "Phonemes": [
+        ("symbols", "required"),
+        ("text", "None"),
+    ],
     "Stages": [
         ("normalize", "None"),
         ("diacritize", "None"),
@@ -292,6 +296,7 @@ FRONTEND = {
     "TextFrontend": "(config, backend=None)",
     "WHOLE_TEXT_LIMIT": None,
     "espeak_corrections": "() -> scriptconv.corrections.Corrections",
+    "parts_of": "(text: str) -> List[Union[str, scriptconv.frontend.Phonemes]]",
     "spoken_normalizer": "() -> Callable[[str, str], str]",
 }
 
