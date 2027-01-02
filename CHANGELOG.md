@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.4a258](https://github.com/TigreGotico/scriptconv/tree/0.0.4a258) (2027-01-02)
+
+[Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a257...0.0.4a258)
+
+**Merged pull requests:**
+
+- fix: a spellings value that is no language tag gives a warning; more characters are part of their word [\#668](https://github.com/TigreGotico/scriptconv/pull/668) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.4a257](https://github.com/TigreGotico/scriptconv/tree/0.0.4a257) (2027-01-01)
 
 [Full Changelog](https://github.com/TigreGotico/scriptconv/compare/0.0.4a256...0.0.4a257)
