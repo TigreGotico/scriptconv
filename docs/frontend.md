@@ -297,7 +297,7 @@ Where the whitespace holds a line break, the join of the chunks decides, as
 between two pieces of plain text:
 
 ```python
-read_blocks("Say [[həˈloʊ]] now.")                                      # 'say həˈloʊ now.'
+read_blocks("Say [[həˈloʊ]] twice.")                                    # 'say həˈloʊ twice.'
 ["".join(c) for c in inline.phonemize("Before [[ab]]\n\nAfter.")]  # ['before ab', 'after.']
 ```
 
